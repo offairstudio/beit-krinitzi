@@ -1,8 +1,10 @@
+import { demoFontsRequested, enableDemoFonts } from "./demo-fonts.js";
 import { setupMayors } from "./mayors.js";
 import { enableFilms } from "./motion.js";
 
 const root = document.documentElement;
 root.classList.add("enhanced");
+if (demoFontsRequested()) enableDemoFonts();
 const menu = document.querySelector(".menu-toggle");
 const links = document.querySelector(".nav-links");
 function closeMenu() {
