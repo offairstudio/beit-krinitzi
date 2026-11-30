@@ -11,9 +11,19 @@ export function createScrollVideo(video, schedule, signal) {
     expired = false;
   }
 
-  function watch() {
+  function watch(target) {
     if (timer) return;
-    const delay = video.readyState < video.HAVE_METADATA ? 3500 : 1200;
+    const ranges = video.buffered;
+    let buffered = false;
+    for (let index = 0; index < ranges.length; index += 1) {
+      if (target >= ranges.start(index) && target <= ranges.end(index)) {
+        buffered = true;
+        break;
+      }
+    }
+    // A seek within downloaded media should settle quickly. Allow time to fetch
+    // the first frame or a new byte range on a slow connection.
+    const delay = buffered && video.readyState >= video.HAVE_CURRENT_DATA ? 1200 : 12000;
     timer = setTimeout(() => {
       timer = 0;
       expired = true;
@@ -81,7 +91,7 @@ export function createScrollVideo(video, schedule, signal) {
         video.currentTime = target;
         schedule();
       }
-      watch();
+      watch(target);
     },
     suspend: clearWatchdog,
     resume() {
