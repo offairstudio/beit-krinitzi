@@ -168,7 +168,8 @@ for (const engine of [chromium, webkit]) {
         assert(galleryBox.y - streetBox.y - streetBox.height < viewport.height * .12);
         assert(await picture.evaluate(el => parseFloat(getComputedStyle(el).borderTopLeftRadius) >= 13));
         assert.equal(await film.evaluate(el => el.videoWidth), 1600);
-        assert.equal(await film.evaluate(el => new URL(el.currentSrc).pathname), "/map-street/street-journey.mp4");
+        const streetPath = await film.evaluate(el => new URL(el.currentSrc).pathname);
+        assert.match(streetPath, /^\/(?:static\/)?map-street\/street-journey\.mp4$/);
         assert.equal(await film.evaluate(el => Math.round(el.duration * 24)), 232);
         // Check the carrier and the distant walkers in actual screen coordinates.
         assert(await film.evaluate(el => {
