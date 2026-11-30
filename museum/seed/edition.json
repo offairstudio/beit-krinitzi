@@ -6,7 +6,7 @@
     "compare-stadium-reconstruction": "שחזור AI של אצטדיון רמת גן מזווית תצלום הארכיון",
     "compare-school-archive": "חזית גימנסיה אהל שם בתצלום ארכיון",
     "compare-school-reconstruction": "שחזור AI של חזית בית ספר יהל״ם מזווית תצלום הגימנסיה",
-    "feature": "פעילות ילדים במוזיאון",
+    "feature-keyboard": "פעילות ילדים במוזיאון",
     "portrait-rise": "אברהם קריניצי עומד לפני משפחתו בחצר הבית",
     "desk": "קריניצי מעיין בתכנית",
     "map": "תכנית היישוב",
@@ -20,7 +20,7 @@
     "interior": "חפצים בבית",
     "groups": "משפחה בסדנה",
     "tours": "שביל בגן",
-    "children": "פעילות יצירה בבית",
+    "children-workshop": "פעילות יצירה בבית",
     "mayors": "ראשי הרשות בחדר אחד",
     "chapter": "בכניסה למוזיאון",
     "entry": "המבואה וקיר התמונות",
@@ -46,7 +46,7 @@
         "rise": "/static/museum/films/hero-rise.mp4",
         "caption": "מסע אל רמת גן דרך בית משפחת קריניצי, מראשיתה ועד היום.",
         "credit": "אילוסטרציה מבוססת AI על פי תצלומי הבית והמשפחה",
-        "feature_image": "image:feature",
+        "feature_image": "image:feature-keyboard",
         "feature_title": "פעילות עם ילדים במוזיאון",
         "feature_url": "https://www.beit-krinitzi.org.il/?catid=%7B8C706DDA-50C3-4A7D-9DC6-D8D1FE6CFB4A%7D",
         "intro_poster": "image:intro_poster"
@@ -164,7 +164,7 @@
           {
             "title": "פעילויות בבית קריניצי",
             "text": "חוזרים בזמן ומגלים איך חיו, שיחקו ובנו את העיר של פעם, דרך משחקים, יצירה והתנסות.",
-            "image": "image:children",
+            "image": "image:children-workshop",
             "cta": "לכל הפעילויות",
             "url": "https://www.beit-krinitzi.org.il/?catid=%7B8C706DDA-50C3-4A7D-9DC6-D8D1FE6CFB4A%7D"
           },

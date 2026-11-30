@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "django",
+  "buildCommand": "python tools/build_share.py",
   "functions": {
     "config/wsgi.py": {
       "includeFiles": "share_data/museum.sqlite3",

@@ -1,2 +1,0 @@
-[tool.vercel.scripts]
-build = "python tools/build_share.py"
