@@ -25,8 +25,8 @@
   --radius-button: 6px;
   --mast-clearance: 5rem;
   --body: clamp(16px, 1.042vw, 18px);
-  --display: "Museum BarLev", "BarLev AAA", serif;
-  --editorial: "Museum Atzofen", "Fb Atzofen", "Rubik", sans-serif;
+  --display: "Museum BarLev", "Noto Sans Hebrew", Rubik, Arial, sans-serif;
+  --editorial: "Museum Atzofen", Rubik, Arial, sans-serif;
   --ease: cubic-bezier(0.22, 0.68, 0.16, 1);
   --hover-time: 180ms;
   --scene-time: 650ms;

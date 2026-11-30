@@ -2,7 +2,7 @@
   font-family: Heebo;
   font-weight: 400;
   font-display: swap;
-  src: url("fonts/heebo-regular.woff2") format("woff2");
+  src: url("fonts/heebo-regular.ttf") format("truetype");
 }
 .interior-site {
   --interior-paper: #f5f2ea;

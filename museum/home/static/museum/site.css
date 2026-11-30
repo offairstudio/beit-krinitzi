@@ -1,13 +1,29 @@
 @import url("tokens.css");
 @font-face {
+  font-family: "Noto Sans Hebrew";
+  src: url("fonts/noto-sans-hebrew.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62.5% 100%;
+  font-display: swap;
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: "Noto Sans Hebrew";
+  src: url("fonts/noto-sans-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62.5% 100%;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
   font-family: Rubik;
-  src: url("fonts/rubik-0.woff2") format("truetype");
+  src: url("fonts/rubik-0.ttf") format("truetype");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: Rubik;
-  src: url("fonts/rubik-1.woff2") format("truetype");
+  src: url("fonts/rubik-1.ttf") format("truetype");
   font-weight: 500 800;
   font-display: swap;
 }
@@ -71,6 +87,7 @@ h3,
 .fact strong,
 .person-label b {
   font-family: var(--display);
+  font-stretch: 75%;
   font-weight: 400;
   line-height: 0.99;
 }
@@ -411,8 +428,29 @@ summary:focus-visible {
   font-size: clamp(58px, 7.64vw, 146px);
   line-height: 0.9;
 }
-.portrait-copy h2 small {
-  font: 400 0.27em var(--editorial);
+.portrait-copy .portrait-lockup {
+  display: grid;
+  align-content: center;
+  row-gap: .1em;
+  font-stretch: 62.5%;
+  font-weight: 600;
+  line-height: 1;
+}
+.portrait-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: .12em;
+}
+.portrait-line > span {
+  white-space: nowrap;
+}
+.portrait-lockup .small-word {
+  font-size: .38em;
+}
+.has-display-fonts .portrait-lockup {
+  font-weight: 400;
 }
 .portrait-copy p {
   max-width: 26vw;
@@ -1597,6 +1635,12 @@ dialog::backdrop {
   .portrait-copy h2 {
     font-size: clamp(44px, 11vw, 68px);
   }
+  .portrait-copy .portrait-lockup {
+    font-size: clamp(30px, 8.5vw, 57px);
+  }
+  .has-display-fonts .portrait-copy .portrait-lockup {
+    font-size: clamp(44px, 11vw, 68px);
+  }
   .portrait-copy p {
     max-width: none;
     margin: 12px auto;
@@ -1861,43 +1905,14 @@ dialog::backdrop {
   .portrait-copy h2 {
     font-size: calc(var(--portrait-copy-width) * 7.64 / 29.5);
   }
-  .portrait-lockup {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 510/253;
-    font-family: var(--display);
-    line-height: 1;
+  .portrait-copy .portrait-lockup {
+    width: 112%;
+    min-height: calc(var(--portrait-copy-width) * 253 / 510);
+    margin-inline: -6%;
+    font-size: calc(var(--portrait-copy-width) * .158);
   }
-  .portrait-lockup span {
-    position: absolute;
-    white-space: nowrap;
-  }
-  .portrait-lockup .word-a {
-    left: 90%;
-    top: 28%;
-  }
-  .portrait-lockup .word-b {
-    left: 47.5%;
-    top: 1.4%;
-  }
-  .portrait-lockup .word-c {
-    left: 39%;
-    top: 29.6%;
-  }
-  .portrait-lockup .word-d {
-    left: 0;
-    top: 0;
-  }
-  .portrait-lockup .word-e {
-    left: 68.4%;
-    top: 75%;
-  }
-  .portrait-lockup .word-f {
-    left: 21.2%;
-    top: 46.7%;
-  }
-  .portrait-lockup .small-word {
-    font-size: .318em;
+  .has-display-fonts .portrait-copy .portrait-lockup {
+    font-size: calc(var(--portrait-copy-width) * 7.64 / 29.5);
   }
   .portrait-copy p {
     max-width: min(100%, 42ch);
@@ -1909,9 +1924,6 @@ dialog::backdrop {
   .hero-image video {
     object-fit: cover;
     object-position: 50% 43%;
-  }
-  .portrait-lockup .small-word {
-    font-size: 0.42em;
   }
 }
 @media (max-width: 700px) {

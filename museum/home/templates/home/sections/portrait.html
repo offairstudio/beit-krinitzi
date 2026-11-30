@@ -12,7 +12,10 @@
   </div>
   <div class="portrait-copy">
     {% if v.title == "האיש שהנהיג את רמת גן במשך 43 שנים" %}
-      <h2 class="portrait-lockup"><span class="word-a small-word">האיש</span> <span class="word-b">שהנהיג</span> <span class="word-c small-word">את</span> <span class="word-d">רמת גן</span> <span class="word-e small-word">במשך</span> <span class="word-f">43 שנים</span></h2>
+      <h2 class="portrait-lockup">
+        <span class="portrait-line"><span class="small-word">האיש</span> <span>שהנהיג</span> <span class="small-word">את</span> <span>רמת גן</span></span>
+        <span class="portrait-line"><span class="small-word">במשך</span> <span>43 שנים</span></span>
+      </h2>
     {% else %}
       <h2>{{ v.title }}</h2>
     {% endif %}
