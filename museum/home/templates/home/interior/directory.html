@@ -1,0 +1,62 @@
+<div class="interior-widget">
+  <form class="interior-form" action="#{{ part.anchor }}" method="get" role="search" aria-label="מאגר העיר">
+    <label>שם או מילת חיפוש
+      <input type="search" name="q" maxlength="100" value="{{ directory_query }}" placeholder="למשל קריניצי">
+    </label>
+    <label>סוג רשומה
+      <select name="kind">
+        <option value="">כל האוספים</option>
+        {% for value, label in directory_types.items %}
+          <option value="{{ value }}"{% if value == directory_kind %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="interior-submit">חיפוש</button>
+  </form>
+  <div class="directory-grid">
+    <div class="directory-results" id="results">
+      <h3>תוצאות החיפוש <small>({{ directory_results.paginator.count }})</small></h3>
+      <ul>
+        {% for entry in directory_results %}
+          <li>
+            <a href="{% querystring record=entry.key %}#record"{% if directory_record.pk == entry.pk %} aria-current="true"{% endif %}>
+              <strong>{{ entry.title }}</strong>{% if entry.group %}<span>{{ entry.group }}</span>{% else %}<span>{{ entry.get_kind_display }}</span>{% endif %}
+            </a>
+          </li>
+        {% empty %}
+          <li>לא נמצאו רשומות שמתאימות לחיפוש.</li>
+        {% endfor %}
+      </ul>
+      {% if directory_results.has_other_pages %}
+        <nav class="interior-pagination" aria-label="עמודי תוצאות">
+          {% if directory_results.has_previous %}<a href="{% querystring p=directory_results.previous_page_number record=None %}#results">הקודם</a>{% endif %}
+          <span>עמוד {{ directory_results.number }} מתוך {{ directory_results.paginator.num_pages }}</span>
+          {% if directory_results.has_next %}<a href="{% querystring p=directory_results.next_page_number record=None %}#results">הבא</a>{% endif %}
+        </nav>
+      {% endif %}
+    </div>
+    <div class="directory-detail{% if directory_record %} directory-detail--selected{% endif %}" id="record" tabindex="-1">
+      {% if directory_record %}
+        <h3>{{ directory_record.title }}</h3>
+        {% if directory_record.group %}<p class="entry-meta">{{ directory_record.group }}</p>{% endif %}
+        {% if directory_record.subtitle %}<p>{{ directory_record.subtitle }}</p>{% endif %}
+        {% if directory_record.image %}{% include "home/interior/photo.html" with picture=directory_record.image caption=directory_record.caption enlarge=True %}{% endif %}
+        {{ directory_record.text|linebreaks }}
+        {% if directory_record.key == "krinitzi-street" or directory_record.key == "abraham-krinitzi" %}
+          <p><a href="/the-house/">אל הבית והמוזיאון</a></p>
+        {% endif %}
+        {% if directory_record.source and directory_record.kind == "families" %}
+          <p><a href="{{ directory_record.source }}">לתעודות המשפחה באתר המקורי</a></p>
+        {% endif %}
+        <p><a href="#results">בחזרה לתוצאות</a></p>
+      {% else %}
+        <h3>רשומות מתוך האוסף</h3>
+        <ul class="interior-featured">
+          {% for entry in featured_records %}
+            <li><a href="?record={{ entry.key }}#record">{{ entry.title }} <span aria-hidden="true">←</span></a></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </div>
+</div>

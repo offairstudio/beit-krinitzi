@@ -1,0 +1,228 @@
+.city-passage {
+  position: relative;
+  isolation: isolate;
+  background: var(--page);
+}
+.city-passage.to-comparison + .comparison {
+  margin-block-start: calc(-1 * var(--street-overlap, 0px));
+}
+.city-passage > .opening-sequence {
+  position: sticky;
+  top: calc(0px - var(--rise-distance));
+  z-index: 1;
+}
+.opening-sequence.portrait-leaving > .scene {
+  transform: translateY(var(--portrait-departure)) rotate(calc(-4.68deg * var(--portrait-fold)))
+    scale(var(--portrait-scale));
+  clip-path: inset(var(--portrait-crop-y) var(--portrait-crop-x)
+    round calc(var(--radius-hero) * var(--portrait-fold) / var(--portrait-scale)));
+}
+.opening-sequence.portrait-leaving .archives {
+  max-width: calc(100% - 2 * var(--portrait-crop-x));
+}
+.map-journey {
+  --travel: 460svh;
+  --handoff-distance: calc(var(--handoff-screens, 0) * 100dvh);
+  position: relative;
+  z-index: 2;
+  height: calc(100dvh + var(--travel) + var(--handoff-distance));
+  margin-block-start: -100dvh;
+  pointer-events: none;
+}
+.map-journey[data-map-preview]:not([data-map-preview=""]) {
+  --travel: 530svh;
+}
+.journey-surround:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--page);
+  filter: blur(24px) brightness(.42) saturate(.7);
+  transform: scale(1.15);
+}
+.journey-take {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+}
+.journey-take.ready {
+  opacity: 1;
+}
+.journey-picture.desk-awaiting-film .journey-take {
+  visibility: hidden;
+}
+.desk-arrival,
+.junction-arrival,
+.street-arrival {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+}
+.desk-arrival {
+  top: calc(var(--handoff-distance) - 71dvh + var(--mast-clearance));
+}
+.junction-arrival {
+  top: calc(var(--handoff-distance) + .41 * var(--travel) + var(--mast-clearance));
+}
+.street-arrival {
+  top: calc(var(--handoff-distance) + .82 * var(--travel) + var(--mast-clearance));
+}
+.journey-stage {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  isolation: isolate;
+}
+.journey-picture,
+.journey-landscape,
+.journey-landscape::after,
+.journey-picture > .map-frame {
+  position: absolute;
+  inset: 0;
+}
+.journey-picture {
+  isolation: isolate;
+  overflow: clip;
+  border-radius: calc(max(var(--desk-card, 0), var(--street-retreat, 0)) * var(--radius-hero));
+  transform: rotate(calc(2.32deg * var(--desk-card, 0) - 1.47deg * var(--street-retreat, 0)));
+}
+.journey-landscape {
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--page);
+}
+.journey-landscape > img.cover {
+  inset: 0 auto auto 0;
+  width: 1672px;
+  height: 941px;
+  max-width: none;
+  z-index: auto;
+  transform-origin: 0 0;
+}
+.journey-landscape > img:nth-child(2) {
+  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent),
+    linear-gradient(to bottom, transparent, black 5%, black 95%, transparent);
+  mask-composite: intersect;
+}
+.journey-landscape::after {
+  content: "";
+  z-index: 1;
+  background: var(--page);
+  opacity: var(--street-shade, 0);
+}
+.journey-picture > .map-frame {
+  min-height: 0;
+  height: 100%;
+  aspect-ratio: auto;
+  background: transparent;
+  opacity: 0;
+  overflow: visible;
+}
+.map-journey > .desk {
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  height: var(--handoff-distance);
+  min-height: 0;
+  aspect-ratio: auto;
+  padding-block-end: min(18.5dvh, max(76px, calc(30dvh - 110px)));
+  background: transparent;
+}
+.map-journey > .desk .desk-copy {
+  position: static;
+  width: min(calc(100% - 2 * var(--margin)), 480px);
+  padding: 0;
+  background: none;
+  text-align: center;
+}
+.map-journey > .desk h2 {
+  font-size: clamp(48px, min(7.64vw, 13svh), 132px);
+  opacity: var(--desk-heading-reveal, 0);
+}
+.map-journey > .desk .desk-copy p {
+  max-width: none;
+  margin: 0;
+  font-family: Rubik, sans-serif;
+  font-size: 14px;
+  line-height: 27px;
+  opacity: var(--desk-body-reveal, 0);
+}
+.map-journey > .desk .desk-copy .btn {
+  margin-block-start: clamp(16px, 1.39vw, 24px);
+  opacity: var(--desk-link-reveal, 0);
+  pointer-events: auto;
+}
+.map-journey > .desk:focus-within .desk-copy > * {
+  opacity: 1;
+}
+.journey-stage .map-mat {
+  inset: 0;
+  transform: none;
+}
+.journey-stage .fact {
+  display: none;
+}
+.journey-stage .map-pin {
+  pointer-events: auto;
+}
+.journey-stage [inert] .map-pin {
+  pointer-events: none;
+}
+.journey-stage .map-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: 5px 5px 5px .8rem;
+  min-height: 44px;
+  height: auto;
+  color: var(--cream);
+  background: var(--glass);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgb(253 230 197 / 55%);
+  border-radius: var(--radius-small);
+  transform: translate(-50%, calc(-100% - 15px));
+  font: 500 1rem/1 Rubik, sans-serif;
+  white-space: nowrap;
+}
+.journey-stage .map-pin::before,
+.journey-stage .map-pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  background: var(--cream);
+}
+.journey-stage .map-pin::before {
+  top: 100%;
+  width: 1px;
+  height: 15px;
+}
+.journey-stage .map-pin::after {
+  top: calc(100% + 12px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+.journey-stage .map-pin .plus {
+  min-width: 30px;
+  height: 30px;
+}
+.journey-stage .map-pin:is(:hover, :focus-visible) .plus {
+  background: var(--action);
+}
+@media (max-width: 700px) {
+  .map-journey > .desk {
+    padding-block-end: 25dvh;
+  }
+  .map-journey > .desk h2 {
+    font-size: clamp(34px, 12.8vw, 55px);
+    white-space: normal;
+  }
+}

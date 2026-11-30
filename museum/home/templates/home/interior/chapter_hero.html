@@ -1,0 +1,34 @@
+{% load static wagtailcore_tags wagtailimages_tags %}
+<header class="chapter-hero chapter-hero--{{ chapter_design.style|default:'index' }}"{% if chapter_design %} data-art="{{ chapter_design.image }}"{% endif %}>
+  {% if chapter_design %}
+    <figure class="chapter-hero-media" aria-hidden="true">
+      {% with prefix="museum/art/chapters/"|add:chapter_design.image %}
+        <picture>
+          <source media="(max-width: 700px)" srcset="{% static prefix|add:'-small.webp' %}">
+          <img src="{% static prefix|add:'.webp' %}" alt="" fetchpriority="high" decoding="async">
+        </picture>
+      {% endwith %}
+    </figure>
+  {% elif page.image %}
+    <figure class="chapter-hero-media" aria-hidden="true">
+      {% image page.image max-1600x1100 format-webp alt="" fetchpriority="high" %}
+    </figure>
+  {% endif %}
+  <div class="chapter-hero-main">
+    <nav class="chapter-trail" aria-label="מיקום באתר">
+      <a href="/">דף הבית</a>
+      {% if interior_parent.depth > 2 %}
+        <span aria-hidden="true">/</span>
+        <a href="{% pageurl interior_parent %}">{{ interior_parent.title }}</a>
+      {% endif %}
+    </nav>
+    <div class="chapter-hero-copy">
+      <h1>{{ page.title }}</h1>
+      {% if page.introduction %}<p>{{ page.introduction }}</p>{% endif %}
+      <a class="btn primary chapter-hero-action" href="#{{ chapter_target }}">{{ chapter_action }}<span class="arr" aria-hidden="true"></span></a>
+    </div>
+  </div>
+  {% if chapter_design.credit %}
+    <p class="chapter-hero-credit">{{ chapter_design.credit }}{% if chapter_design.image == 'events-source' %}<span class="chapter-hero-production"> · הרקע הורחב ב־AI</span>{% endif %}</p>
+  {% endif %}
+</header>

@@ -1,0 +1,35 @@
+{% load museum_links %}
+{% load static %}
+<section class="hero scene"
+         id="opening"
+         aria-labelledby="hero-title"
+         {% if v.rise %}data-rise="{{ v.rise }}"{% endif %}>
+  <div class="hero-stage">
+    <div class="hero-image">
+      {% include "home/photo.html" with picture=v.image loading="eager" class="cover" sizes="(max-aspect-ratio: 100/61) 164vh, 100vw" %}
+      {% if v.intro or v.loop or v.rise %}
+        <video muted playsinline preload="none"
+               data-intro="{{ v.intro|default:'' }}"
+               data-loop="{{ v.loop|default:'' }}"></video>
+      {% endif %}
+    </div>
+    <div class="hero-lockup">
+      <h1 id="hero-title">
+        <span class="sr">סיפורה של עיר</span>
+        <img class="hero-right" src="{% static 'museum/art/hero_right.svg' %}" alt="">
+        <img class="hero-left" src="{% static 'museum/art/hero_left.svg' %}" alt="">
+      </h1>
+      <span class="year first">1925</span>
+      <span class="year last">2027</span>
+    </div>
+    <a class="feature glass" href="{{ v.feature_url|museum_link }}">
+      {% include "home/photo.html" with picture=v.feature_image sizes="225px" loading="eager" %}
+      <small>לאחרונה</small>
+      <strong>{{ v.feature_title }}</strong>
+      <span class="feature-arrow" aria-hidden="true"><img src="{% static 'museum/art/feature-arrow.svg' %}" alt=""></span>
+    </a>
+    <div class="hero-foot"><img class="city-crest"
+                                src="{% static 'museum/art/city.svg' %}"
+                                alt="עיריית רמת גן"><div class="hero-foot-inner"><div class="hero-caption"><strong>{{ v.caption }}</strong><a class="btn scroll-btn" href="#portrait">גללו לסיפור<span class="arr"></span></a></div><div class="credits"><span>מאת עיריית רמת גן</span><span>{{ v.credit }}</span></div></div></div>
+  </div>
+</section>

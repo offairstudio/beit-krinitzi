@@ -1,0 +1,28 @@
+<section class="mayors scene" id="mayors">
+  <div class="mayors-ambience" aria-hidden="true">
+    {% include "home/photo.html" with picture=v.image class="cover" %}
+  </div>
+  <div class="mayors-art">
+    {% include "home/photo.html" with picture=v.image class="cover" %}
+    <h2 class="mayors-title">{{ v.title }}</h2>
+    {% include "home/photo.html" with picture=v.foreground class="people-front" %}
+    <div class="mayors-focus" aria-hidden="true"></div>
+    <div class="people">
+      {% for person in v.people %}
+        <button class="person" type="button"
+                style="--x:{{ person.x|stringformat:'g' }}%; --y:{{ person.y|stringformat:'g' }}%"
+                aria-label="{{ person.name }}, {{ person.term }}"
+                data-name="{{ person.name }}" data-term="{{ person.term }}"></button>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="mayor-copy">
+    <p>{{ v.text }}</p>
+    <button class="btn" data-open="leaders">להיסטוריה של ראשי העיר<span class="arr"></span></button>
+  </div>
+  <div class="person-label glass" aria-hidden="true"><b></b><small></small></div>
+  <template id="leaders">
+    <h2>{{ v.title }}</h2>
+    <ul class="leaders">{% for person in v.people %}<li><b>{{ person.name }}</b> {{ person.term }}</li>{% endfor %}</ul>
+  </template>
+</section>

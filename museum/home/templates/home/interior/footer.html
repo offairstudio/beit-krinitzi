@@ -1,0 +1,18 @@
+{% load wagtailcore_tags %}
+<footer class="interior-footer" id="site-map">
+  <div class="interior-wrap">
+    <nav aria-label="עץ האתר">
+      <h2>עץ האתר</h2>
+      <ul>
+        <li><a href="/">דף הבית</a></li>
+        {% for root_section in interior_root_links %}
+          <li><a href="{% pageurl root_section %}">{{ root_section.title }}</a>
+            {% with children=root_section.get_children.live.public %}
+              {% if children %}<ul>{% for child in children %}<li><a href="{% pageurl child %}">{{ child.title }}</a></li>{% endfor %}</ul>{% endif %}
+            {% endwith %}
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </div>
+</footer>

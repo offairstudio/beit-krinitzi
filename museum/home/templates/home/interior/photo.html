@@ -1,0 +1,13 @@
+{% load wagtailimages_tags %}
+{% image picture max-1100x850 as photo %}
+<figure class="interior-photo">
+  {% if enlarge %}
+    <a href="{{ photo.url }}" data-enlarge aria-label="הגדלת תצלום: {{ caption|default:picture.title }}">
+      {% image picture max-420x290 alt="" loading="lazy" decoding="async" %}
+    </a>
+  {% else %}
+    <img src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}"
+         alt="{{ caption|default:picture.title }}" loading="lazy" decoding="async">
+  {% endif %}
+  {% if caption %}<figcaption>{{ caption }}</figcaption>{% endif %}
+</figure>

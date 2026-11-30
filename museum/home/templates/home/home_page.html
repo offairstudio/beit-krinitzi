@@ -1,0 +1,12 @@
+{% extends "home/base.html" %}
+{% block main %}
+  {% for section in page.sections %}
+    {% with name=section.block_type %}
+      {% include "home/sections/"|add:name|add:".html" with v=section.value %}
+    {% endwith %}
+  {% endfor %}
+  <dialog id="information">
+    <button class="close" type="button" autofocus aria-label="סגירה">×</button>
+    <div class="dialog-content"></div>
+  </dialog>
+{% endblock %}

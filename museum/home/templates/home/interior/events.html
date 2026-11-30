@@ -1,0 +1,39 @@
+<div class="interior-widget">
+  <form class="interior-form" action="#{{ part.anchor }}" method="get">
+    <label>סוג פעילות
+      <select name="type">
+        <option value="">כל הפעילויות</option>
+        {% for value, label in event_types.items %}
+          <option value="{{ value }}"{% if value == event_type %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>קהל
+      <select name="audience">
+        <option value="">כל הקהלים</option>
+        {% for value, label in event_audiences.items %}
+          <option value="{{ value }}"{% if value == event_audience %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>מועד
+      <select name="period">
+        <option value="">כל המועדים</option>
+        <option value="month"{% if event_period == "month" %} selected{% endif %}>החודש</option>
+      </select>
+    </label>
+    <button class="interior-submit">סינון</button>
+  </form>
+  <div class="event-list">
+    {% for event in upcoming_events %}
+      <article class="interior-card">
+        <h3>{{ event.title }}</h3>
+        <p class="entry-meta"><time datetime="{{ event.date|date:"Y-m-d" }}{% if event.time %}T{{ event.time|time:"H:i" }}{% endif %}">{{ event.date|date:"j בF Y" }}{% if event.time %} · {{ event.time|time:"H:i" }}{% endif %}</time> · {{ event.get_kind_display }} · {{ event.get_audience_display }}</p>
+        {{ event.description|linebreaks }}
+        {% if event.registration %}<a href="{{ event.registration }}">להרשמה</a>{% endif %}
+      </article>
+    {% empty %}
+      <p>לא פורסמו מועדים שמתאימים לסינון שבחרתם.</p>
+    {% endfor %}
+  </div>
+</div>

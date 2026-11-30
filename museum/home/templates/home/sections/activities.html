@@ -1,0 +1,2 @@
+{% load museum_links %}
+<section class="activities dark scene" id="activities"><h2 class="section-title">{{ v.title }}</h2><p class="section-intro">{{ v.text }}</p><div class="activity-grid">{% for card in v.cards %}<article><a href="{{ card.url|museum_link }}" tabindex="-1" aria-hidden="true">{% include "home/photo.html" with picture=card.image sizes="(max-width:700px) 92vw,32vw" %}</a><h3>{{ card.title }}</h3><p>{{ card.text }}</p><a class="btn" href="{{ card.url|museum_link }}">{{ card.cta }}<span class="arr"></span></a></article>{% endfor %}</div></section>

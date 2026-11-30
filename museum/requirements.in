@@ -1,0 +1,6 @@
+Django>=5.2.19,<5.3
+wagtail>=7.4.4,<7.5
+psycopg[binary]>=3.3.9,<4
+django-axes>=8,<10
+whitenoise>=6.12,<7
+gunicorn>=27,<28

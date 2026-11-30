@@ -1,0 +1,42 @@
+/* Figma desktop frame 202:6101, 1728 CSS pixels. */
+:root {
+  --page: #161615;
+  --hero-surround: #1b1b1b;
+  --ink: #161615;
+  --cream: #fde6c5;
+  --paper: #f2e8cc;
+  --nav-text: #fff1de;
+  --action: #f8973c;
+  --glass: rgb(27 27 27 / 60%);
+  --columns: 12;
+  --layout-max: 1728px;
+  --layout-width: min(100vw, var(--layout-max));
+  --layout-unit: calc(var(--layout-width) / 100);
+  --layout-offset: calc((100vw - var(--layout-width)) / 2);
+  --layout-edge: calc(var(--layout-offset) + var(--margin));
+  --margin: clamp(20px, 2.315vw, 40px);
+  --gutter: clamp(12px, 1.1574vw, 20px);
+  --inset: clamp(8px, 0.695vw, 12px);
+  --card-padding: clamp(12px, 0.926vw, 16px);
+  --card-gap: 10px;
+  --radius-hero: 20px;
+  --radius-card: 16px;
+  --radius-small: 8px;
+  --radius-button: 6px;
+  --mast-clearance: 5rem;
+  --body: clamp(16px, 1.042vw, 18px);
+  --display: "Museum BarLev", "BarLev AAA", serif;
+  --editorial: "Museum Atzofen", "Fb Atzofen", "Rubik", sans-serif;
+  --ease: cubic-bezier(0.22, 0.68, 0.16, 1);
+  --hover-time: 180ms;
+  --scene-time: 650ms;
+}
+@media (max-width: 700px) {
+  :root {
+    --columns: 4;
+    --margin: 16px;
+    --gutter: 12px;
+    --radius-hero: 14px;
+    --mast-clearance: 74px;
+  }
+}

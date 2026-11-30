@@ -1,0 +1,10 @@
+.venv
+.env
+.var
+__pycache__
+**/__pycache__
+*.pyc
+.git
+.ruff_cache
+e2e
+tools

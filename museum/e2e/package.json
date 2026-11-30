@@ -1,0 +1,11 @@
+{
+  "name": "museum-browser-checks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test homepage.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

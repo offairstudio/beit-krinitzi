@@ -1,0 +1,10 @@
+{% load static %}
+<figure class="archive-card a{{ n }}" data-side="{{ side }}" data-row="{{ row }}" data-order="{{ order }}">
+  <button type="button" class="archive-trigger" aria-label="{{ title }}" aria-expanded="false" aria-controls="archive-caption-{{ n }}">
+    <span class="archive-print">
+      <img class="archive" alt="" loading="lazy" src="{% static 'museum/art/archive-'|add:n|add:'.webp' %}">
+      <span class="archive-link-point" aria-hidden="true"></span>
+    </span>
+  </button>
+  <figcaption class="archive-caption" id="archive-caption-{{ n }}">{{ title }}</figcaption>
+</figure>

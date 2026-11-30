@@ -1,0 +1,26 @@
+{% load museum_links %}
+<div class="map-story"
+     id="city"
+     {% if v.video %}data-film="{{ v.video }}"{% endif %}>
+  <section class="desk scene">{% include "home/photo.html" with picture=v.desk class="cover" %}<div class="desk-copy"><h2>{{ v.title }}</h2><p>{{ v.text }}</p><a class="btn" href="{{ v.url|museum_link }}">לסיפורה של רמת גן<span class="arr"></span></a></div>
+  </section>
+  {% if v.video %}
+    <div class="map-film" hidden>
+      <video muted playsinline preload="none">
+      </video>
+    </div>
+  {% endif %}
+  {% for fact in v.facts %}
+    <section class="map-frame scene map-{{ forloop.counter }} {% if forloop.last %}map-end{% endif %}"
+             {% if forloop.first %}id="junction"{% elif forloop.last %}id="street"{% endif %}
+             aria-label="{{ fact.title }}">
+      <div class="map-mat">
+        {% include "home/photo.html" with picture=fact.image class="cover" %}
+        <button class="map-pin"
+                data-open="fact-{{ forloop.counter }}"
+                aria-label="הידעת? {{ fact.title }}">+</button>
+        <button class="fact glass" data-open="fact-{{ forloop.counter }}"><strong>{{ fact.title }}</strong><p>{{ fact.text }}</p>{% include "home/photo.html" with picture=fact.detail_image sizes="225px" %}</button></div>
+      <template id="fact-{{ forloop.counter }}"><h2>{{ fact.title }}</h2><p>{{ fact.text }}</p>{% include "home/photo.html" with picture=fact.detail_image sizes="500px" %}</template>
+    </section>
+  {% endfor %}
+</div>

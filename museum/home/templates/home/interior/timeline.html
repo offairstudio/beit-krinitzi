@@ -1,0 +1,41 @@
+<div class="interior-widget timeline-browser">
+  <form class="interior-form" action="#{{ part.anchor }}" method="get">
+    <label>עשור
+      <select name="decade">
+        <option value="">כל העשורים</option>
+        {% for decade in timeline_decades %}
+          <option value="{{ decade }}"{% if decade == timeline_decade %} selected{% endif %}>שנות ה־{{ decade }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>נושא
+      <select name="subject">
+        <option value="">כל הנושאים</option>
+        {% for value, label in timeline_subjects.items %}
+          <option value="{{ value }}"{% if value == timeline_subject %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="interior-submit">סינון</button>
+  </form>
+  <div class="timeline-grid">
+    <nav class="interior-pills timeline-years" aria-label="בחירת שנה">
+      {% for year in timeline_years %}
+        <a href="{% querystring year=year %}#{{ part.anchor }}"{% if year == timeline_year %} aria-current="true"{% endif %}>{{ year }}</a>
+      {% endfor %}
+    </nav>
+    <div class="timeline-result">
+      {% if timeline_year %}<h3>{{ timeline_year }}</h3>{% endif %}
+      {% for entry in timeline_entries %}
+        <article class="timeline-entry">
+          <h4>{{ entry.title }}</h4>
+          {% if entry.subtitle and entry.subtitle != timeline_year|stringformat:"s" %}<p class="entry-meta">{{ entry.subtitle }}</p>{% endif %}
+          {% if entry.text and entry.text != entry.title %}{{ entry.text|linebreaks }}{% endif %}
+          {% if entry.image %}{% include "home/interior/photo.html" with picture=entry.image caption=entry.caption enlarge=True %}{% endif %}
+        </article>
+      {% empty %}
+        <p>אין רשומות שמתאימות לסינון שבחרתם.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>

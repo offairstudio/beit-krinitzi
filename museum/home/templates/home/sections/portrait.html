@@ -1,0 +1,22 @@
+{% load museum_links %}
+<section class="portrait scene" id="portrait">
+  {% include "home/photo.html" with picture=v.image class="cover" sizes="(max-aspect-ratio: 100/61) 164vh, 100vw" %}
+  <div class="archives">
+    <svg class="archive-lines" aria-hidden="true" focusable="false"></svg>
+    {% include "home/sections/archive_card.html" with n="0" title="מפגש על גשר האבן" side="left" row="top" order="1" %}
+    {% include "home/sections/archive_card.html" with n="1" title="נסיעה במכונית פתוחה" side="right" row="top" order="0" %}
+    {% include "home/sections/archive_card.html" with n="2" title="דיוקן ליד שולחן העבודה" side="right" row="middle" order="2" %}
+    {% include "home/sections/archive_card.html" with n="3" title="סביב שולחן האירוח" side="right" row="bottom" order="5" %}
+    {% include "home/sections/archive_card.html" with n="4" title="מפגש על המדרגות" side="left" row="bottom" order="4" %}
+    {% include "home/sections/archive_card.html" with n="5" title="מעיינים בעיתון" side="left" row="middle" order="3" %}
+  </div>
+  <div class="portrait-copy">
+    {% if v.title == "האיש שהנהיג את רמת גן במשך 43 שנים" %}
+      <h2 class="portrait-lockup"><span class="word-a small-word">האיש</span> <span class="word-b">שהנהיג</span> <span class="word-c small-word">את</span> <span class="word-d">רמת גן</span> <span class="word-e small-word">במשך</span> <span class="word-f">43 שנים</span></h2>
+    {% else %}
+      <h2>{{ v.title }}</h2>
+    {% endif %}
+    <p>{{ v.text }}</p>
+    <a class="btn" href="{{ v.url|museum_link }}">אודות אברהם קריניצי<span class="arr"></span></a>
+  </div>
+</section>

@@ -1,0 +1,12 @@
+{% load museum_links %}
+{% load static wagtailcore_tags %}
+<div class="visit-reveal">
+<footer class="visit" id="visit"><div class="visit-main"><div><h2>{{ v.title }}</h2><p>{{ v.address }}</p><p>{{ v.text }}</p><a class="btn" href="{{ v.url|museum_link }}">לתכנון ביקור<span class="arr"></span></a></div><nav aria-label="ניווט תחתון"><a href="/the-house/">הבית והמוזיאון</a><a href="/city/">סיפורה של רמת גן</a><a href="/events/">אירועים ופעילויות</a><a href="{{ v.url|museum_link }}">לביקור במוזיאון</a><a href="/public-information/#jobs">דרושים</a></nav></div>
+<div class="visit-social"><img src="{% static 'museum/art/city-footer.webp' %}" alt="עיריית רמת גן"><div><a href="https://he-il.facebook.com/kriniziblog/"><img src="{% static 'museum/art/fb.svg' %}" alt="">פייסבוק</a><a href="https://www.youtube.com/watch?v=JyRtHZkf9LA"><img src="{% static 'museum/art/yt.svg' %}" alt="">יוטיוב</a></div></div><div class="legal"><span>© כל הזכויות שמורות לעמותת בית הראשונים ע״ש קריניצי (ע״ר)</span><a href="https://www.ramat-gan.muni.il/">עיריית רמת גן</a><a href="/public-information/#terms">תנאי שימוש</a><a href="/public-information/#accessibility">הצהרת נגישות</a></div></footer>
+<a class="next-chapter" href="{% pageurl v.chapter %}">
+  {% include "home/photo.html" with picture=v.chapter_image class="cover" %}
+  <h2><span>הבית</span> <span>והמוזיאון</span></h2>
+  <span class="btn primary">איך הכל התחיל<span class="arr"></span></span>
+  <small>פרק ראשון</small>
+</a>
+</div>

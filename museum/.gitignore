@@ -1,0 +1,9 @@
+.venv/
+.var/
+__pycache__/
+*.pyc
+.env
+node_modules/
+.ruff_cache/
+.vercel/
+share_data/

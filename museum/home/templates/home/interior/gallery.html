@@ -1,0 +1,14 @@
+<div class="interior-widget">
+  <nav class="interior-pills" aria-label="אלבומים">
+    {% for value, label in gallery_albums.items %}
+      <a href="{% querystring album=value %}#{{ part.anchor }}"{% if value == gallery_album %} aria-current="true"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <div class="interior-gallery">
+    {% for entry in gallery_entries %}
+      {% if entry.image %}{% include "home/interior/photo.html" with picture=entry.image caption=entry.caption enlarge=True %}{% endif %}
+    {% empty %}
+      <p>אין תצלומים באלבום זה.</p>
+    {% endfor %}
+  </div>
+</div>

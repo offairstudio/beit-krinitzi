@@ -1,0 +1,40 @@
+{% extends "home/base.html" %}
+{% load static wagtailcore_tags wagtailimages_tags %}
+{% block styles %}{% if interior_page %}<link rel="stylesheet" href="{% static 'museum/interior.css' %}">
+    <link rel="stylesheet" href="{% static 'museum/chapter.css' %}">{% endif %}{% endblock %}
+{% block main %}
+  {% if interior_page %}
+    <article class="interior interior--{{ page.presentation }}">
+      <div class="chapter-design">
+        {% include "home/interior/chapter_hero.html" %}
+        {% if interior_shortcuts %}
+          {% include "home/interior/chapter_shortcuts.html" %}
+        {% endif %}
+        <div class="chapter-body{% if chapter_programs %} chapter-body--programs{% endif %}">
+          {% for section in chapter_sections %}
+            {% include "home/interior/section.html" with part=section.part %}
+          {% endfor %}
+        </div>
+        {% if page.body or page.image and chapter_design %}
+          <div class="interior-wrap interior-prose chapter-afterword">
+            {% if page.image and chapter_design %}{% include "home/interior/photo.html" with picture=page.image caption=page.image.title %}{% endif %}
+            {{ page.body|richtext }}
+          </div>
+        {% endif %}
+      </div>
+      {% include "home/interior/footer.html" %}
+    </article>
+    <script type="module" src="{% static 'museum/interior.js' %}"></script>
+  {% else %}
+    <article class="chapter-page">
+      {% if page.image %}{% image page.image width-1728 as pic %}<img class="chapter-cover" src="{{ pic.url }}" alt="">{% endif %}
+      <div class="reading">
+        <a href="/">חזרה לדף הבית</a>
+        <h1>{{ page.title }}</h1>
+        {% if page.introduction %}<p class="intro">{{ page.introduction }}</p>{% endif %}
+        {{ page.body|richtext }}
+        <a class="btn" href="/#house">לסיור בבית <span class="arr"></span></a>
+      </div>
+    </article>
+  {% endif %}
+{% endblock %}

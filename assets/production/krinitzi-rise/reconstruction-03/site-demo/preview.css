@@ -1,0 +1,63 @@
+.opening-sequence > .portrait {
+  /* A cut lets each composition be judged at its own camera position. */
+  --portrait-plate-opacity: clamp(0, calc((var(--end-frame, 0) - 0.5) * 100000), 1);
+}
+.opening-sequence .portrait > .cover {
+  object-position: 50% 0%;
+}
+/* Hold the actual last video frame while the archive and title appear. */
+.opening-sequence:not(.portrait-awaiting-film):has(.hero-image video.ready) .portrait > .cover[src$="/frames/standing.webp"],
+.opening-sequence:not(.portrait-awaiting-film):has(.hero-image video.ready) .portrait:has(> .cover[src$="/frames/standing.webp"])::after {
+  visibility: hidden;
+}
+.opening-sequence .hero-image :is(video, img[src$="/frames/rise-first.webp"]) {
+  object-position: 50% 50%;
+}
+.hero[data-leaves] .hero-image {
+  container-type: size;
+}
+.entrance-camera {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  /* The measured camera pivot in the 2560 x 1080 cover image. */
+  transform-origin: calc(50% + max(4.7cqw, 11.1cqh)) calc(50% - max(8.87cqw, 21cqh));
+}
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .entrance-camera { transform: scale(1.316); }
+}
+.hero-image .entrance-leaves {
+  pointer-events: none;
+  mask: url("../frames/leaves-mask.png") center / cover no-repeat;
+}
+.opening-sequence.at-bench .entrance-camera video:not(.entrance-leaves) {
+  /* The exact seated still sits beneath the independent foliage loop. */
+  visibility: hidden;
+}
+.opening-sequence .hero-image .entrance-leaves.playing {
+  opacity: clamp(0, calc(1 - var(--rise-progress, 0) / .08), 1);
+}
+.portrait {
+  container-type: size;
+}
+/* Keep the original Figma plate available at its original framing for comparison. */
+.portrait:has(> img[src$="/frames/standing.webp"])::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 0 auto 0 50%;
+  transform: translateX(-50%);
+  /* The hairline is 7.9% down this plate. Fit the person uniformly from the bottom. */
+  --extra-top: max(0px, calc((var(--mast-clearance) + var(--gutter) - 7.9cqh) / .921));
+  --photo-height: calc(100cqh - var(--extra-top));
+  width: max(100%, calc(var(--photo-height) * 1672 / 941));
+  /* Only foliage above the hair and the two outer edges expand to fill the stage. */
+  opacity: var(--portrait-plate-opacity, 1);
+  border-image-source: url("../frames/standing.webp");
+  border-image-slice: 48 150 0 fill;
+  border-image-width:
+    calc(var(--extra-top) + var(--photo-height) * 48 / 941)
+    calc((100% - var(--photo-height) * 1372 / 941) / 2)
+    0;
+}

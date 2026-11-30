@@ -1,0 +1,252 @@
+{
+  "description": "מסע אל רמת גן דרך בית משפחת קריניצי, מראשיתה ועד היום.",
+  "images": {
+    "hero": "משפחת קריניצי בחזית הבית",
+    "compare-stadium-archive": "תצלום אוויר ארכיוני של אצטדיון רמת גן",
+    "compare-stadium-reconstruction": "שחזור AI של אצטדיון רמת גן מזווית תצלום הארכיון",
+    "compare-school-archive": "חזית גימנסיה אהל שם בתצלום ארכיון",
+    "compare-school-reconstruction": "שחזור AI של חזית בית ספר יהל״ם מזווית תצלום הגימנסיה",
+    "feature": "פעילות ילדים במוזיאון",
+    "portrait-rise": "אברהם קריניצי עומד לפני משפחתו בחצר הבית",
+    "desk": "קריניצי מעיין בתכנית",
+    "map": "תכנית היישוב",
+    "settlement": "דרך ופרדסים קמים מתוך המפה",
+    "street": "בתי היישוב לאורך דרך עפר",
+    "card_photo": "צילום מתוך האוסף",
+    "factory_then": "מפעל עלית בתצלום ארכיון",
+    "factory_now": "חזית עלית לצד המגדלים",
+    "house": "מודל קווי של בית קריניצי",
+    "house_archive": "חזית בית המשפחה",
+    "interior": "חפצים בבית",
+    "groups": "משפחה בסדנה",
+    "tours": "שביל בגן",
+    "children": "פעילות יצירה בבית",
+    "mayors": "ראשי הרשות בחדר אחד",
+    "chapter": "בכניסה למוזיאון",
+    "entry": "המבואה וקיר התמונות",
+    "dining": "חדר האוכל והמזנון",
+    "salon": "חדר התצוגה",
+    "people_front": "דמויות ראשי הרשות, שכבה שקופה",
+    "intro_poster": "פריים פתיחת הסרט על משפחת קריניצי"
+  },
+  "chapter": {
+    "title": "הבית והמוזיאון",
+    "slug": "the-house",
+    "introduction": "מבית המשפחה לבית העיר רמת גן",
+    "image_id": "image:chapter",
+    "body": "<p>בית האבן של משפחת קריניצי היה במשך שנים בית מגורים ומקום מפגש. אברהם קריניצי הוריש את הבית לעיר, והחדרים ששימשו את המשפחה נפתחו למבקרים.</p><h2>מה נשאר בבית</h2><p>תצלומים, רהיטים וחפצים מלווים את הסיור בין החדרים. בארכיון שנוסף לבית נשמרו מסמכים ועדויות על האנשים והמקומות שעיצבו את רמת גן.</p>"
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "value": {
+        "image": "image:hero",
+        "intro": "/static/museum/films/hero-intro.mp4",
+        "loop": "/static/museum/films/hero-loop.mp4",
+        "rise": "/static/museum/films/hero-rise.mp4",
+        "caption": "מסע אל רמת גן דרך בית משפחת קריניצי, מראשיתה ועד היום.",
+        "credit": "אילוסטרציה מבוססת AI על פי תצלומי הבית והמשפחה",
+        "feature_image": "image:feature",
+        "feature_title": "פעילות עם ילדים במוזיאון",
+        "feature_url": "https://www.beit-krinitzi.org.il/?catid=%7B8C706DDA-50C3-4A7D-9DC6-D8D1FE6CFB4A%7D",
+        "intro_poster": "image:intro_poster"
+      }
+    },
+    {
+      "type": "portrait",
+      "value": {
+        "title": "האיש שהנהיג את רמת גן במשך 43 שנים",
+        "text": "אברהם קריניצי עמד בראש רמת גן מימיה כיישוב קטן ועד שהייתה לעיר. בתקופתו קמו בה מפעלים, מוסדות ציבור והפארק הלאומי.",
+        "image": "image:portrait-rise",
+        "url": "https://www.beit-krinitzi.org.il/?catid=%7B37DCB569-4145-451A-BA26-CE2AB7194710%7D"
+      }
+    },
+    {
+      "type": "map",
+      "value": {
+        "title": "איך מתחילה עיר?",
+        "text": "רמת גן תוכננה כעיר גנים, עם בתים, גינות ושטחים פתוחים. ככל שהיישוב גדל, הוא נזקק גם למקומות עבודה ולמרחבים ציבוריים.",
+        "desk": "image:desk",
+        "video": "",
+        "url": "https://www.beit-krinitzi.org.il/?catid=%7BF8DD09FE-2AA5-4CA6-B296-1CD556B2E130%7D",
+        "facts": [
+          {
+            "title": "מהי עיר גנים?",
+            "text": "בתוכנית של ריכרד קאופמן, גינות ושטחים פתוחים היו חלק מהיישוב כבר על הנייר.",
+            "image": "image:map",
+            "detail_image": "image:card_photo"
+          },
+          {
+            "title": "מה היה כאן בהתחלה?",
+            "text": "רמת גן של שנות העשרים הייתה יישוב קטן, ובו בתים, גינות ופרדסים.",
+            "image": "image:settlement"
+          },
+          {
+            "title": "מפרדסים למפעלים",
+            "text": "ככל שרמת גן גדלה, נוספו לפרדסים גם בתי מלאכה ומפעלים. אחד מהם היה מפעל השוקולד של עלית.",
+            "image": "image:street"
+          }
+        ]
+      }
+    },
+    {
+      "type": "compare",
+      "value": {
+        "title": "ממושבת גנים לעיר מפותחת",
+        "url": "https://www.beit-krinitzi.org.il/?catid=%7BC6C5E6B8-0F64-4279-B2D9-05A122AF62E5%7D",
+        "pairs": [
+          {
+            "title": "מפעל עלית",
+            "text": "החזית המעוגלת נשארה מזוהה עם מפעל השוקולד. מסביב לה צמחו המגדלים של רמת גן.",
+            "before": "image:factory_then",
+            "after": "image:factory_now",
+            "before_label": "1933",
+            "after_label": "2025"
+          },
+          {
+            "title": "אצטדיון רמת גן",
+            "text": "תצלום הארכיון מציג את האצטדיון בראשיתו. השחזור מדגים את מראה היציעים והמסלול כיום מזווית הצילום ההיסטורית.",
+            "before": "image:compare-stadium-archive",
+            "before_label": "תצלום ארכיון",
+            "after": "image:compare-stadium-reconstruction",
+            "after_label": "שחזור עכשווי · AI",
+            "photo_credit": "<p>ארכיון: בית קריניצי · <a href=\"https://commons.wikimedia.org/wiki/File:Ramat_Gan_Stadium_and_Ayalon_Mall_01.jpg\">תצלום ייחוס: Ynhockey, 2022</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a></p>"
+          },
+          {
+            "title": "גימנסיה אהל שם",
+            "text": "במבנה שבו שכנה הגימנסיה פועל בית ספר יהל״ם. השחזור מציב את השלט העכשווי בחזית הנראית בתצלום הארכיון.",
+            "before": "image:compare-school-archive",
+            "before_label": "תצלום ארכיון",
+            "after": "image:compare-school-reconstruction",
+            "after_label": "שחזור עכשווי · AI",
+            "photo_credit": "<p>ארכיון: בית קריניצי · <a href=\"https://commons.wikimedia.org/wiki/File:Yahalam_School_in_Ramat_Gan,_May_2024_01.jpg\">תצלום ייחוס: Chenspec, 2024</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a></p>"
+          }
+        ]
+      }
+    },
+    {
+      "type": "house",
+      "value": {
+        "title": "מבית משפחתי למוזיאון עירוני",
+        "text": "קריניצי הוריש את ביתו לעיר. היום החדרים, החפצים והתצלומים שבו מספרים איך רמת גן השתנתה.",
+        "image": "image:house",
+        "archive": "image:house_archive",
+        "interior": "image:interior",
+        "url": "https://www.beit-krinitzi.org.il/?catid=%7B69C30C9C-ABF8-4363-96B0-975630602FA8%7D",
+        "rooms": [
+          {
+            "anchor": "entry",
+            "title": "קיר התמונות",
+            "text": "במבואה פוגשים את האנשים שתועדו באוסף הבית.",
+            "image": "image:entry"
+          },
+          {
+            "anchor": "dining",
+            "title": "חדר האוכל והמזנון",
+            "text": "המזנון והחפצים סביבו מלווים את המעבר מחיי משפחה לתצוגה מוזיאלית.",
+            "image": "image:dining"
+          },
+          {
+            "anchor": "salon",
+            "title": "הסלון וארון הרדיו",
+            "text": "מבט אל חלל האירוח ואל החפצים שנשמרו בבית.",
+            "image": "image:salon"
+          }
+        ]
+      }
+    },
+    {
+      "type": "activities",
+      "value": {
+        "title": "לגלות ולחוות את ההיסטוריה",
+        "text": "פעילויות, סיורים וחוויות שמחברים בין האנשים, המקומות והסיפורים של רמת גן.",
+        "cards": [
+          {
+            "title": "פעילויות בבית קריניצי",
+            "text": "חוזרים בזמן ומגלים איך חיו, שיחקו ובנו את העיר של פעם, דרך משחקים, יצירה והתנסות.",
+            "image": "image:children",
+            "cta": "לכל הפעילויות",
+            "url": "https://www.beit-krinitzi.org.il/?catid=%7B8C706DDA-50C3-4A7D-9DC6-D8D1FE6CFB4A%7D"
+          },
+          {
+            "title": "סיורים ברחבי העיר",
+            "text": "יוצאים לגלות את רמת גן דרך הרחובות, הגנים והסיפורים שהפכו אותה למה שהיא היום.",
+            "image": "image:tours",
+            "cta": "לכל הסיורים",
+            "url": "https://www.beit-krinitzi.org.il/?catid=%7BFCEE2315-665A-41BA-B7B8-0BE8CE6D55F6%7D"
+          },
+          {
+            "title": "חוויות לקבוצות ולכיתות",
+            "text": "מפגשים ופעילויות מיוחדות המשלבים היסטוריה, משחק, עשייה וחוויה משותפת.",
+            "image": "image:groups",
+            "cta": "לגלות את החוויות",
+            "url": "https://www.beit-krinitzi.org.il/?catid=%7BD25C6981-F851-40F6-B638-964155B8EBE6%7D"
+          }
+        ]
+      }
+    },
+    {
+      "type": "mayors",
+      "value": {
+        "title": "מי עמדו בראש רמת גן?",
+        "text": "מימי המועצה הראשונה ועד ימינו, האנשים שעמדו בראש רמת גן קיבלו החלטות שעיצבו את העיר. בחרו דמות בתמונה כדי לגלות את תקופת כהונתה.",
+        "image": "image:mayors",
+        "people": [
+          {
+            "name": "ישראל מלך שמרלינג",
+            "term": "ראש המועצה · 1925–1926",
+            "x": 9.5,
+            "y": 32
+          },
+          {
+            "name": "אברהם קריניצי",
+            "term": "ראש המועצה וראש העיר · 1926–1969",
+            "x": 21,
+            "y": 32
+          },
+          {
+            "name": "ישראל פלד",
+            "term": "ראש העיר · 1969–1983",
+            "x": 34,
+            "y": 32
+          },
+          {
+            "name": "אורי עמית",
+            "term": "ראש העיר · 1983–1989",
+            "x": 48,
+            "y": 32
+          },
+          {
+            "name": "צבי בר",
+            "term": "ראש העיר · 1989–2013",
+            "x": 62,
+            "y": 32
+          },
+          {
+            "name": "ישראל זינגר",
+            "term": "ראש העיר · 2013–2018",
+            "x": 75,
+            "y": 32
+          },
+          {
+            "name": "כרמל שאמה הכהן",
+            "term": "ראש העיר · מ־2018",
+            "x": 89,
+            "y": 32
+          }
+        ],
+        "foreground": "image:people_front"
+      }
+    },
+    {
+      "type": "visit",
+      "value": {
+        "title": "בואו לבקר",
+        "address": "רחוב קריניצי 64, רמת גן",
+        "text": "בבית משפחת קריניצי פועל מוזיאון לתולדות העיר. לתיאום ביקור, שעות פתיחה ודרכי הגעה.",
+        "url": "https://www.beit-krinitzi.org.il/ways_to_arrive/",
+        "chapter_image": "image:chapter"
+      }
+    }
+  ]
+}

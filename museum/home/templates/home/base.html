@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#161615">
+    <meta name="description"
+          content="{{ page.search_description|default:page.title }}">
+    <title>{{ page.seo_title|default:page.title }}{% if page.slug != "museum" %} · בית קריניצי{% endif %}</title>
+    <link rel="icon" href="{% static 'museum/art/palms.svg' %}">
+    <link rel="stylesheet" href="{% static 'museum/site.css' %}">
+    {% block styles %}{% endblock %}
+    {% if webfont_stylesheet %}
+      <link rel="stylesheet" href="{% static webfont_stylesheet %}">
+    {% endif %}
+    <script type="module" src="{% static 'museum/site.js' %}"></script>
+  </head>
+  <body{% if interior_page %} class="interior-site"{% endif %}>
+    <a class="skip" href="#main">דילוג לתוכן</a>
+    <header class="mast">
+      <nav class="glass" aria-label="ניווט ראשי">
+        <a class="brand" href="/" aria-label="בית קריניצי, דף הבית">
+          <img src="{% static 'museum/art/palms.svg' %}"
+               alt=""><img src="{% static 'museum/art/wordmark.svg' %}"
+                           alt="">
+        </a>
+        <button class="menu-toggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="nav-links">תפריט</button>
+        <div class="nav-links" id="nav-links">
+          <a href="{% if interior_page %}/the-house/{% else %}/#house{% endif %}">הבית והמוזיאון</a>
+          <a href="{% if interior_page %}/city/{% else %}/#city{% endif %}">סיפורה של רמת גן</a>
+          <a href="{% if interior_page %}/events/{% else %}/#activities{% endif %}">אירועים ופעילויות</a>
+        </div>
+        <a class="btn primary" href="{% if interior_page %}/visit/{% else %}/#visit{% endif %}">לביקור במוזיאון<span class="arr"></span></a>
+      </nav>
+    </header>
+    <main id="main">
+      {% block main %}{% endblock %}
+    </main>
+  </body>
+</html>

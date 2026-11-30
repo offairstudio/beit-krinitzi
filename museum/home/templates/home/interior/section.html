@@ -1,0 +1,34 @@
+{% load static wagtailcore_tags %}
+<section class="interior-band chapter-section{% if section.paper %} chapter-section--paper{% elif part.tinted %} chapter-section--tint{% endif %}{% if part.layout == 'wide' %} chapter-section--wide{% endif %}{% if part.widget %} chapter-section--widget{% endif %}{% if part.picture or section.photo %} chapter-section--picture{% endif %}" id="{{ part.anchor }}" aria-labelledby="heading-{{ part.anchor }}">
+  <div class="chapter-wrap chapter-section-grid">
+    <header class="chapter-section-heading">
+      <h2 id="heading-{{ part.anchor }}">{{ part.title }}</h2>
+      {% if part.subtitle %}<p class="interior-subtitle">{{ part.subtitle }}</p>{% endif %}
+    </header>
+    {% if part.picture or section.photo %}
+      <div class="chapter-section-media">
+        {% if part.picture %}
+          {% include "home/interior/photo.html" with picture=part.picture caption=part.caption %}
+        {% else %}
+          <figure class="chapter-print">
+            <img src="{% static 'museum/art/chapters/'|add:section.photo.0|add:'.webp' %}"
+                 alt="{% firstof section.photo.1 part.title %}" loading="lazy" decoding="async">
+            {% if section.photo.1 %}<figcaption>{{ section.photo.1 }}</figcaption>{% endif %}
+          </figure>
+        {% endif %}
+      </div>
+    {% endif %}
+    {% if part.text %}<div class="interior-prose chapter-section-copy">{{ part.text|richtext }}</div>{% endif %}
+    {% if part.widget == "floor_plan" %}
+      {% include "home/interior/floor_plan.html" %}
+    {% elif part.widget == "timeline" %}
+      {% include "home/interior/timeline.html" %}
+    {% elif part.widget == "directory" %}
+      {% include "home/interior/directory.html" %}
+    {% elif part.widget == "gallery" %}
+      {% include "home/interior/gallery.html" %}
+    {% elif part.widget == "events" %}
+      {% include "home/interior/events.html" %}
+    {% endif %}
+  </div>
+</section>
