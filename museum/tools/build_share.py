@@ -36,14 +36,7 @@ def main():
     copy_assets(PRODUCTION / "krinitzi-rise/reconstruction-03/site-demo", "shot", ("preview.css",))
     copy_assets(PRODUCTION / "map-journey/street-take-01/site-demo", "map-street", ("street-journey.mp4",))
     (STATE / "media/images").mkdir(parents=True, exist_ok=True)
-    if encoded_font := os.getenv("MUSEUM_BARLEV_WOFF2"):
-        font = b64decode(encoded_font, validate=True)
-        if len(font) < 48 or font[:4] != b"wOF2" or int.from_bytes(font[8:12], "big") != len(font):
-            raise ValueError("MUSEUM_BARLEV_WOFF2 must contain a complete WOFF2 file.")
-        webfonts = STATE / "webfonts"
-        webfonts.mkdir()
-        (webfonts / "barlev-aaa-bold.woff2").write_bytes(font)
-        copyfile(MUSEUM / "tools/barlev-share.css", webfonts / "barlev-share.css")
+    stage_webfonts()
 
     import django
 
@@ -68,6 +61,33 @@ def main():
     for image in get_image_model().objects.filter(pk__in=used_images).iterator(chunk_size=100):
         image.get_renditions("max-1100x850", "max-420x290")
     call_command("collectstatic", interactive=False, verbosity=0)
+
+
+def stage_webfonts():
+    output = STATE / "webfonts"
+    faces = []
+    for variable, style, weight in (
+        ("MUSEUM_BARLEV_REGULAR_WOFF2", "regular", 400),
+        ("MUSEUM_BARLEV_WOFF2", "bold", 700),
+    ):
+        encoded = os.getenv(variable)
+        if not encoded:
+            continue
+        font = b64decode(encoded, validate=True)
+        if len(font) < 48 or font[:4] != b"wOF2" or int.from_bytes(font[8:12], "big") != len(font):
+            raise ValueError(f"{variable} must contain a complete WOFF2 file.")
+        filename = f"barlev-aaa-{style}.woff2"
+        output.mkdir(exist_ok=True)
+        (output / filename).write_bytes(font)
+        faces.append(
+            f'@font-face {{\n  font-family: "Museum BarLev";\n'
+            f'  src: url("{filename}") format("woff2");\n'
+            f"  font-weight: {weight};\n  font-display: swap;\n}}"
+        )
+    if faces:
+        if not os.getenv("MUSEUM_BARLEV_REGULAR_WOFF2"):
+            faces.append(":root:not(.has-demo-fonts) { --portrait-display-scale: .78; }")
+        (output / "barlev-share.css").write_text("\n\n".join(faces) + "\n", encoding="utf-8")
 
 
 def copy_assets(source, folder, names):

@@ -143,6 +143,8 @@
   text-align: center;
 }
 .map-journey > .desk h2 {
+  display: flex;
+  justify-content: unsafe center;
   font-size: clamp(48px, min(7.64vw, 13svh), 132px);
   opacity: var(--desk-heading-reveal, 0);
 }

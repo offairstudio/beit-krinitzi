@@ -27,6 +27,10 @@ async function handoff(page) {
     const scale = Number(portraitStyle.getPropertyValue("--portrait-scale"));
     const crop = parseFloat(portraitStyle.getPropertyValue("--portrait-crop-x"));
     const textBox = copy.getBoundingClientRect();
+    const heading = copy.querySelector("h2");
+    const headingRange = document.createRange();
+    headingRange.selectNodeContents(heading);
+    const headingText = headingRange.getBoundingClientRect();
     const link = copy.querySelector("a");
     const svg = portrait.querySelector(".archive-lines");
     const line = svg.querySelector("path");
@@ -41,7 +45,8 @@ async function handoff(page) {
       textTop: textBox.top,
       textBottom: textBox.bottom,
       textX: textBox.x + textBox.width / 2,
-      copyOpacity: +getComputedStyle(copy.querySelector("h2")).opacity,
+      headingX: headingText.x + headingText.width / 2,
+      copyOpacity: +getComputedStyle(heading).opacity,
       bodyOpacity: +getComputedStyle(copy.querySelector("p")).opacity,
       linkOpacity: +getComputedStyle(link).opacity,
       linkGap: link.getBoundingClientRect().top - copy.querySelector("p").getBoundingClientRect().bottom,
@@ -96,6 +101,7 @@ for (const engine of [chromium, webkit]) {
         assert(reading.linkReachable && reading.linkGap >= 15);
         assert.equal(reading.linkOpacity, 1);
         assert(Math.abs(reading.textX - viewport.width / 2) < 1);
+        assert(Math.abs(reading.headingX - viewport.width / 2) < 1);
         assert(reading.portraitBottom + viewport.height * .08 < reading.textTop);
         assert(reading.textBottom + viewport.height * .08 < reading.deskTop && reading.deskTop < viewport.height);
         const scrollDistance = reading.textTop - held.textTop;
