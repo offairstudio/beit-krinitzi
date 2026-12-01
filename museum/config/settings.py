@@ -185,6 +185,7 @@ if SHARE:
             ("frames", STATE / "frames"),
             ("shot", STATE / "shot"),
             ("map-street", STATE / "map-street"),
+            ("museum/fonts", STATE / "webfonts"),
         ) if folder.is_dir()
     )
 STORAGES = {
@@ -215,6 +216,8 @@ MUSEUM_WEBFONT_STYLESHEET = (
     if font_dir or (LOCAL and (STATE / "dev-fonts/museum/fonts/display.css").exists())
     else ""
 )
+if SHARE and os.getenv("MUSEUM_BARLEV_WOFF2"):
+    MUSEUM_WEBFONT_STYLESHEET = "museum/fonts/barlev-share.css"
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 10000
 
 FILM_ORIGINS = [

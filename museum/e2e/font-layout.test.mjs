@@ -16,7 +16,7 @@ for (const engine of [chromium, webkit]) {
             reducedMotion: "reduce",
           });
           // Exercise the public font stack even when the local licensed CSS is configured.
-          await page.route("**/fonts/display.css", route => route.abort());
+          await page.route(/\/fonts\/(display|barlev-share)\.css$/, route => route.abort());
           if (blocked) await page.route("**/fonts/*.{woff2,ttf}", route => route.abort());
           await page.goto(portrait.href);
           await page.evaluate(() => document.fonts.ready);

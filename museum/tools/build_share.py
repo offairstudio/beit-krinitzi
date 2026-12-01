@@ -1,5 +1,6 @@
 """Build the public, read-only sharing edition from versioned release inputs."""
 
+from base64 import b64decode
 import json
 import os
 from pathlib import Path
@@ -35,6 +36,14 @@ def main():
     copy_assets(PRODUCTION / "krinitzi-rise/reconstruction-03/site-demo", "shot", ("preview.css",))
     copy_assets(PRODUCTION / "map-journey/street-take-01/site-demo", "map-street", ("street-journey.mp4",))
     (STATE / "media/images").mkdir(parents=True, exist_ok=True)
+    if encoded_font := os.getenv("MUSEUM_BARLEV_WOFF2"):
+        font = b64decode(encoded_font, validate=True)
+        if len(font) < 48 or font[:4] != b"wOF2" or int.from_bytes(font[8:12], "big") != len(font):
+            raise ValueError("MUSEUM_BARLEV_WOFF2 must contain a complete WOFF2 file.")
+        webfonts = STATE / "webfonts"
+        webfonts.mkdir()
+        (webfonts / "barlev-aaa-bold.woff2").write_bytes(font)
+        copyfile(MUSEUM / "tools/barlev-share.css", webfonts / "barlev-share.css")
 
     import django
 

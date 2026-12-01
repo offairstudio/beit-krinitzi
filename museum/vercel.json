@@ -5,7 +5,7 @@
   "functions": {
     "config/wsgi.py": {
       "includeFiles": "share_data/museum.sqlite3",
-      "excludeFiles": "{seed/**,share_data/media/**,share_data/static/**,share_data/frames/**,share_data/shot/**,share_data/map-street/**,e2e/**}"
+      "excludeFiles": "{seed/**,share_data/media/**,share_data/static/**,share_data/frames/**,share_data/shot/**,share_data/map-street/**,share_data/webfonts/**,e2e/**}"
     }
   }
 }

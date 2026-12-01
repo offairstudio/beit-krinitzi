@@ -2,8 +2,6 @@ const storageKey = "museum-demo-fonts";
 const fonts = [
   { family: "Museum BarLev", weight: "400", name: "BarLevAAA", filename: "barlev-aaa-regular.otf" },
   { family: "Museum BarLev", weight: "700", name: "BarLevAAA-Bold", filename: "barlev-aaa-bold.otf" },
-  { family: "Museum Atzofen", weight: "400", name: "FbAtzofen-Regular", filename: "fbatzofen-regular.otf" },
-  { family: "Museum Atzofen", weight: "500", name: "FbAtzofen-Medium", filename: "fbatzofen-medium.otf" },
 ];
 
 function storedFonts() {
@@ -44,7 +42,7 @@ async function loadFonts(saved) {
     return new FontFace(family, source, { weight }).load();
   }));
   for (const face of faces) document.fonts.add(face);
-  document.documentElement.classList.add("has-display-fonts");
+  document.documentElement.classList.add("has-display-fonts", "has-demo-fonts");
 }
 
 export async function enableDemoFonts() {
@@ -69,7 +67,7 @@ export async function enableDemoFonts() {
     const files = new Map([...input.files].map(file => [file.name.toLowerCase(), file]));
     const selected = fonts.map(font => files.get(font.filename));
     if (selected.some(file => !file)) {
-      status.textContent = "יש לבחור את ארבעת קובצי ה־OTF המקוריים.";
+      status.textContent = "יש לבחור את קובצי BarLev רגיל ובולד.";
       return;
     }
     input.disabled = true;

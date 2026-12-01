@@ -1,0 +1,10 @@
+@font-face {
+  font-family: "Museum BarLev";
+  src: url("barlev-aaa-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root:not(.has-demo-fonts) {
+  --portrait-display-scale: .78;
+}

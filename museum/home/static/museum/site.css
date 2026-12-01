@@ -1639,7 +1639,7 @@ dialog::backdrop {
     font-size: clamp(30px, 8.5vw, 57px);
   }
   .has-display-fonts .portrait-copy .portrait-lockup {
-    font-size: clamp(44px, 11vw, 68px);
+    font-size: calc(clamp(44px, 11vw, 68px) * var(--portrait-display-scale, 1));
   }
   .portrait-copy p {
     max-width: none;
@@ -1912,7 +1912,7 @@ dialog::backdrop {
     font-size: calc(var(--portrait-copy-width) * .158);
   }
   .has-display-fonts .portrait-copy .portrait-lockup {
-    font-size: calc(var(--portrait-copy-width) * 7.64 / 29.5);
+    font-size: calc(var(--portrait-copy-width) * 7.64 / 29.5 * var(--portrait-display-scale, 1));
   }
   .portrait-copy p {
     max-width: min(100%, 42ch);
