@@ -82,7 +82,10 @@ export async function createHouseViewer(section) {
   let wireWidth, wireHeight, wireAngle;
   const pins = [...view.querySelectorAll(".room-pin")];
   const cards = [...view.querySelectorAll(".house-inset")];
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let angle = openingAngle;
+  let idleOffset = 0, idleTime = 0, lastIdleFrame = 0;
+  let inView = false, pointerOver = false;
   let frame = 0;
   let dragging;
   let selected;
@@ -100,6 +103,7 @@ export async function createHouseViewer(section) {
       }
     }
     pin?.setAttribute("aria-expanded", "true");
+    schedule();
   }
   for (const pin of pins) {
     pin.addEventListener("click", () => {
@@ -116,19 +120,32 @@ export async function createHouseViewer(section) {
     if (event.key === "Escape" && selected && !document.querySelector("dialog[open]")) closePhoto();
   });
 
-  function draw() {
+  function draw(now) {
     frame = 0;
     const w = view.clientWidth, h = view.clientHeight;
     if (!w || !h) return;
-    let project = textured?.draw(w, h, angle);
+    const facingFront = Math.acos(Math.cos(angle - openingAngle)) < .25;
+    const idle = textured && inView && facingFront && !document.hidden && !reducedMotion.matches
+      && !dragging && !selected && !pointerOver && !view.querySelector(":focus-visible")
+      && !section.classList.contains("house-tracing");
+    if (idle) {
+      if (lastIdleFrame) idleTime += Math.min(now - lastIdleFrame, 50);
+      idleOffset = .10 * Math.sin(idleTime * Math.PI * 2 / 10400);
+      lastIdleFrame = now;
+      schedule();
+    } else {
+      lastIdleFrame = 0;
+    }
+    const orientation = angle + idleOffset;
+    let project = textured?.draw(w, h, orientation);
     // Repaint the survey only while its lines contribute to the composition.
     if (wire && (!textured || section.classList.contains("house-tracing"))) {
-      if (!textured || w !== wireWidth || h !== wireHeight || angle !== wireAngle) {
-        const wireProjection = wire.draw(w, h, angle);
+      if (!textured || w !== wireWidth || h !== wireHeight || orientation !== wireAngle) {
+        const wireProjection = wire.draw(w, h, orientation);
         project ??= wireProjection;
         wireWidth = w;
         wireHeight = h;
-        wireAngle = angle;
+        wireAngle = orientation;
       }
     }
     if (!project) return;
@@ -136,7 +153,7 @@ export async function createHouseViewer(section) {
       const room = rooms[pin.dataset.anchor];
       if (!room) continue;
       const [x, y] = project(room.xyz);
-      const distance = Math.acos(Math.cos(angle - room.face));
+      const distance = Math.acos(Math.cos(orientation - room.face));
       const exposure = Math.max(0, Math.min(1, (room.span - distance) / .15));
       pin.hidden = !exposure || x < 16 || x > w - 16 || y < 16 || y > h - 16;
       pin.inert = pin.hidden || exposure < .45;
@@ -151,8 +168,33 @@ export async function createHouseViewer(section) {
   }
   new ResizeObserver(schedule).observe(view);
   section.addEventListener("housetrace", schedule);
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    schedule();
+  }, { threshold: .15 }).observe(view);
+  view.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "touch") return;
+    pointerOver = true;
+    schedule();
+  });
+  view.addEventListener("pointerleave", () => {
+    pointerOver = false;
+    schedule();
+  });
+  view.addEventListener("focusin", schedule);
+  view.addEventListener("focusout", schedule);
+  reducedMotion.addEventListener("change", () => {
+    if (reducedMotion.matches) idleOffset = idleTime = 0;
+    schedule();
+  });
+  document.addEventListener("visibilitychange", schedule);
+  function takeControl() {
+    angle += idleOffset;
+    idleOffset = idleTime = 0;
+  }
   canvas.addEventListener("pointerdown", (event) => {
     if (!event.isPrimary || event.button !== 0) return;
+    takeControl();
     dragging = { id: event.pointerId, x: event.clientX, angle };
     canvas.setPointerCapture(event.pointerId);
   });
@@ -161,10 +203,14 @@ export async function createHouseViewer(section) {
     angle = dragging.angle + (event.clientX - dragging.x) * .009;
     schedule();
   });
-  canvas.addEventListener("lostpointercapture", () => { dragging = null; });
+  canvas.addEventListener("lostpointercapture", () => {
+    dragging = null;
+    schedule();
+  });
   canvas.addEventListener("keydown", (event) => {
     if (!["ArrowLeft", "ArrowRight", "Home"].includes(event.key)) return;
     event.preventDefault();
+    takeControl();
     if (event.key === "Home") angle = openingAngle;
     else angle += event.key === "ArrowLeft" ? -.18 : .18;
     schedule();
@@ -173,9 +219,8 @@ export async function createHouseViewer(section) {
     canvas.dataset.renderMode = textured ? "textured" : "outline";
     canvas.hidden = false;
     view.classList.toggle("house-layers", Boolean(wire && textured));
-    draw();
+    schedule();
     if (poster) poster.hidden = true;
-    section.querySelector(".house-hint").hidden = false;
   }
   // Either renderer can work on its own. Keep the first one usable while
   // textures decode or if the other representation is unavailable.

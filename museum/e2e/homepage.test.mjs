@@ -5,6 +5,55 @@ import { chromium, webkit } from "playwright";
 const origin = process.env.MUSEUM_TEST_URL || "http://127.0.0.1:8766";
 
 for (const engine of [chromium, webkit]) {
+  test(engine.name() + " — city gallery rotation and direct links", {timeout:45000}, async () => {
+    const browser = await engine.launch();
+    try {
+      const page = await browser.newPage({viewport:{width:1753, height:955}});
+      const gallery = page.locator("#then-now");
+      const activeTitle = gallery.locator('.pair[data-slot="front"] h3');
+      const pause = gallery.getByRole("button", {name:"השהיית מעבר אוטומטי"});
+      const play = gallery.getByRole("button", {name:"הפעלת מעבר אוטומטי"});
+      await page.goto(new URL("/#then-now", origin).href);
+      await pause.waitFor();
+      await gallery.locator('.pair[data-slot="front"] .compare-stage').waitFor();
+      await activeTitle.waitFor();
+      assert.equal(await activeTitle.textContent(), "מפעל עלית");
+      await page.waitForFunction(() => {
+        const { top, bottom } = document.querySelector("#then-now .pair[data-slot='front'] .compare-stage").getBoundingClientRect();
+        return top >= 80 && bottom <= innerHeight + 1;
+      });
+      await page.clock.install();
+      await page.clock.fastForward(5100);
+      await activeTitle.filter({hasText:"אצטדיון רמת גן"}).waitFor({timeout:7000});
+      await gallery.locator('[data-step="1"]').click();
+      assert.equal(await activeTitle.textContent(), "גימנסיה אהל שם");
+      await play.waitFor();
+      await page.clock.fastForward(6000);
+      assert.equal(await activeTitle.textContent(), "גימנסיה אהל שם");
+      await play.click();
+      await page.clock.fastForward(5100);
+      await activeTitle.filter({hasText:"קולנוע אורדע"}).waitFor({timeout:7000});
+
+      const bookmark = new URL("/#then-now", origin);
+      bookmark.searchParams.set("place", "בית הכנסת הגדול");
+      await page.goto(bookmark.href);
+      await play.waitFor();
+      await page.clock.fastForward(6000);
+      assert.equal(await activeTitle.textContent(), "בית הכנסת הגדול");
+      await page.locator("#house").scrollIntoViewIfNeeded();
+      await page.locator(".house-orbit").waitFor();
+      assert.equal(await page.locator(".house-hint").count(), 0);
+      await page.emulateMedia({reducedMotion:"reduce"});
+      await page.goto(new URL("/#then-now", origin).href);
+      await page.locator('[data-step="1"]').waitFor();
+      await page.clock.fastForward(6000);
+      assert.equal(await activeTitle.textContent(), "מפעל עלית");
+      assert.equal(await pause.isVisible(), false);
+    } finally {
+      await browser.close();
+    }
+  });
+
   test(engine.name() + " — homepage interactions and film handoff", {timeout:90000}, async () => {
     const browser = await engine.launch(engine === chromium && process.env.CHROME_CHANNEL
       ? {channel:process.env.CHROME_CHANNEL} : {});
@@ -18,12 +67,18 @@ for (const engine of [chromium, webkit]) {
       await page.goto(origin);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
       assert.equal(await page.locator(".hero video").getAttribute("src"), null);
+      const mainNav = page.getByRole("navigation", {name:"ניווט ראשי"});
+      assert.deepEqual(await mainNav.locator(".nav-links a, .primary").evaluateAll(
+        links => links.map(link => link.getAttribute("href"))
+      ), ["/the-house/", "/city/", "/events/", "/visit/"]);
       await page.locator(".menu-toggle").click();
-      await page.locator("#nav-links a").nth(1).click();
+      await mainNav.getByRole("link", {name:"סיפורה של רמת גן"}).click();
+      await page.waitForURL(new URL("/city/", origin).href);
+      await page.goto(new URL("/#city", origin).href);
       assert.equal(await page.locator(".desk button").count(), 0);
       const gardenPin = page.locator(".map-1 .map-pin");
       await gardenPin.click();
-      assert(await page.locator("dialog").isVisible());
+      assert(await page.locator("#information").isVisible());
       await page.keyboard.press("Escape");
       await gardenPin.and(page.locator(":focus")).waitFor({ state: "attached" });
       await page.mouse.move(1, 1);
@@ -44,9 +99,17 @@ for (const engine of [chromium, webkit]) {
       assert.equal(await active.locator("h3").innerText(), "גימנסיה אהל שם");
       assert.match(await active.locator(".compare-years").innerText(), /שחזור עכשווי · AI/);
       assert.match(await active.locator(".pair-credit").innerText(), /Chenspec/);
+      const citySites = ["קולנוע אורדע", "אוניברסיטת בר־אילן", "בית הכנסת הגדול", "בית עיריית רמת גן", "גן אברהם"];
+      const reconstructed = new Set(["קולנוע אורדע", "בית הכנסת הגדול", "בית עיריית רמת גן"]);
+      for (const title of citySites) {
+        await page.locator("[data-step='1']").click();
+        assert.equal(await active.locator("h3").innerText(), title);
+        assert.equal(await active.locator("input, .handle").count(), reconstructed.has(title) ? 2 : 0);
+        assert.equal(await active.locator(".compare-years span").count(), reconstructed.has(title) ? 2 : 1);
+        assert.match(await active.locator(".before").getAttribute("srcset"), /fill-840x586-c100/);
+      }
       assert.equal(await page.locator("[data-step='1']").getAttribute("aria-disabled"), "true");
-      await page.locator("[data-step='-1']").click();
-      await page.locator("[data-step='-1']").click();
+      for (let i = 0; i < citySites.length + 2; i++) await page.locator("[data-step='-1']").click();
       assert.equal(await range.inputValue(), "100");
       await page.locator(".house").scrollIntoViewIfNeeded();
       const canvas = page.locator(".house-orbit");
@@ -72,7 +135,7 @@ for (const engine of [chromium, webkit]) {
       assert.equal(await page.locator(".house-inset:visible").count(), 0);
       await page.locator("[data-open='room-list']").click();
       await page.locator("#information button.room-item").first().click();
-      assert(await page.locator("dialog img").isVisible());
+      assert(await page.locator("#information[open] img").isVisible());
       await page.keyboard.press("Escape");
 
       const mayor = page.locator(".person").last();
@@ -82,7 +145,7 @@ for (const engine of [chromium, webkit]) {
       await page.keyboard.press("Escape");
       assert.equal(await mayor.getAttribute("aria-pressed"), "false");
       await page.locator("[data-open='leaders']").click();
-      assert.equal(await page.locator("dialog li").count(), 7);
+      assert.equal(await page.locator("#information[open] li").count(), 7);
       await page.keyboard.press("Escape");
       await page.locator(".next-chapter").click();
       await page.waitForURL("**/the-house/");
@@ -269,7 +332,7 @@ for (const engine of [chromium, webkit]) {
       await preview.hover({position:exposed});
       await page.waitForFunction(() => {
         const rear = document.querySelector('.pair[data-slot="next"]');
-        return Number(getComputedStyle(rear.querySelector(".compare-stage")).opacity) > 0.5
+        return Number(getComputedStyle(rear.querySelector(".before")).opacity) > 0.5
           && Math.abs(parseFloat(getComputedStyle(rear.querySelector(".before")).translate)) > 12;
       });
       await preview.click({position:exposed});

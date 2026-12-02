@@ -13,24 +13,23 @@
 .opening-sequence .hero-image :is(video, img[src$="/frames/rise-first.webp"]) {
   object-position: 50% 50%;
 }
-.hero[data-leaves] .hero-image {
-  container-type: size;
-}
 .entrance-camera {
   position: absolute;
   inset: 0;
   isolation: isolate;
-  /* The measured camera pivot in the 2560 x 1080 cover image. */
-  transform-origin: calc(50% + max(4.7cqw, 11.1cqh)) calc(50% - max(8.87cqw, 21cqh));
 }
-@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  .entrance-camera { transform: scale(1.316); }
+.hero-image .entrance-settling {
+  pointer-events: none;
+  transition: opacity .15s ease-out;
+}
+.opening-sequence.at-bench .hero-image .entrance-settling.playing {
+  opacity: 1;
 }
 .hero-image .entrance-leaves {
   pointer-events: none;
   mask: url("../frames/leaves-mask.png") center / cover no-repeat;
 }
-.opening-sequence.at-bench .entrance-camera video:not(.entrance-leaves) {
+.opening-sequence.at-bench .entrance-camera video:not(.entrance-leaves, .entrance-settling) {
   /* The exact seated still sits beneath the independent foliage loop. */
   visibility: hidden;
 }

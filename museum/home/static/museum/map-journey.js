@@ -88,7 +88,7 @@ export function createMapJourney(opening, schedule) {
   const photos = sections.map(section => section?.querySelector("img.cover"));
   if (frames.length !== stations.length || photos.some(photo =>
     !photo || (photo.complete && photo.currentSrc && !photo.naturalWidth))) return;
-  const original = photos.map(img => ({ parent: img.parentNode, sizes: img.sizes, loading: img.loading }));
+  const original = photos.map(img => ({ parent: img.parentNode, loading: img.loading }));
   const pins = frames.map(f => f.querySelector(".map-pin"));
   const passage = document.createElement("div");
   passage.className = "city-passage";
@@ -122,7 +122,7 @@ export function createMapJourney(opening, schedule) {
   picture.append(world, ...frames);
   world.append(...photos);
   const subscriptions = new AbortController();
-  let previous = "", primed = false, active = true;
+  let previous = "", primed = false, buffering = false, active = true;
   const takeUrl = map.dataset.mapPreview;
   const take = takeUrl ? document.createElement("video") : null;
   const surround = take ? document.createElement("canvas") : null;
@@ -144,7 +144,6 @@ export function createMapJourney(opening, schedule) {
     take.addEventListener("error", () => { destroy(); schedule(); }, options);
   }
   for (const photo of photos) {
-    photo.sizes = "(max-aspect-ratio: 16/9) 185vh, 112vw";
     photo.addEventListener("load", () => { previous = ""; schedule(); }, { signal: subscriptions.signal });
     photo.addEventListener("error", () => { destroy(); schedule(); }, { signal: subscriptions.signal });
   }
@@ -171,14 +170,19 @@ export function createMapJourney(opening, schedule) {
     const filmProgress = Math.min(Math.max(1, stops.at(-1)[0]), Math.max(0, (offset - lead) / travel));
     const p = unit(filmProgress);
     const introScroll = photos[0].naturalWidth ? Math.min(offset, lead) : 0;
-    if (!primed && bounds.top < h * 1.8 && bounds.bottom > 0) {
+    // Prepare the next scene as the visitor approaches the portrait.
+    if (!primed && bounds.top < h && bounds.bottom > 0) {
       primed = true;
-      for (const photo of photos) photo.loading = "eager";
+      photos[0].loading = "eager";
       if (take) {
-        take.preload = "auto";
+        take.preload = "metadata";
         take.src = takeUrl;
-        take.load();
       }
+    }
+    if (primed && !buffering && bounds.top < h * .25 && bounds.bottom > 0) {
+      buffering = true;
+      for (const photo of photos.slice(1)) photo.loading = "eager";
+      if (take) take.preload = "auto";
     }
     const key = [w, h, introScroll, filmProgress].join("/");
     const coversPortrait = introScroll >= h * 1.43;
@@ -215,7 +219,7 @@ export function createMapJourney(opening, schedule) {
     const targetFrame = p < firstProgress
       ? Math.round(firstFrame * unit((offset - startDesk) / (lead + firstProgress * travel - startDesk)))
       : takeFrame(filmProgress, stops);
-    if (film && primed && bounds.bottom > 0) {
+    if (film && buffering && bounds.bottom > 0) {
       // Aim inside the requested frame, including during rapid reverse scroll.
       film.seek((targetFrame + .25) / 24, .016);
     }
@@ -337,7 +341,6 @@ export function createMapJourney(opening, schedule) {
     for (const [index, section] of sections.entries()) {
       const photo = photos[index];
       photo.removeAttribute("style");
-      photo.sizes = original[index].sizes;
       photo.loading = original[index].loading;
       original[index].parent.prepend(photo);
       section.style.removeProperty("opacity");

@@ -1,3 +1,4 @@
+import { createArchiveViewer } from "./archive-viewer.js";
 import { demoFirstFrame, demoOutline, outlineRows, plateOutlines, siteOutline } from "./portrait-contours.js";
 
 const svgNamespace = "http://www.w3.org/2000/svg";
@@ -86,22 +87,22 @@ export function createPortraitArchive(portrait) {
       target: [0, 0],
     };
   });
-  let frame = 0, lastTime = 0, selected;
-  let scene = { progress: 1 }, inView = false;
+  const viewer = createArchiveViewer(surface, still);
+  let frame = 0, lastTime = 0;
+  let scene = { progress: 1 }, inView = false, viewerPrepared = false;
 
   function schedule() {
     if (!frame) frame = requestAnimationFrame(render);
-  }
-  function select(card) {
-    selected?.button.setAttribute("aria-expanded", "false");
-    selected = card;
-    selected?.button.setAttribute("aria-expanded", "true");
   }
   function render(now) {
     frame = 0;
     const { progress, video, time, plateMix, interactive, track, visible } = scene;
     const moving = !still.matches;
     const floating = moving && inView && visible !== false && progress > 0 && !document.hidden;
+    if (viewer && !viewerPrepared && floating && progress > .34) {
+      viewer.prepare();
+      viewerPrepared = true;
+    }
     const delta = Math.min(36, now - (lastTime || now - 16));
     lastTime = now;
     for (const item of cards) {
@@ -110,7 +111,6 @@ export function createPortraitArchive(portrait) {
       item.trace = ease(progress, start - .025, start + .35);
       item.card.style.setProperty("--card-reveal", reveal);
       item.button.disabled = interactive === false || reveal < .72;
-      if (item === selected && item.button.disabled) select(null);
 
       for (let i = 0; i < 2; i++) {
         const goal = moving && !item.button.disabled ? item.target[i] : 0;
@@ -165,7 +165,7 @@ export function createPortraitArchive(portrait) {
         const y = anchor?.y ?? point.y - bounds.top;
         const space = (x - from.x) * side;
         const reach = (x - from.x) * .4;
-        const emphasized = item.card.matches(":hover, :focus-within") || item === selected;
+        const emphasized = item.card.matches(":hover, :focus-within");
         item.line.setAttribute("stroke-dashoffset", String(1 - trace));
         item.line.style.opacity = trace * matteReveal * ease(space, 4, 16) * (emphasized ? .79 : .32);
         item.line.setAttribute("d", `M ${from.x} ${from.y} C ${from.x + reach} ${from.y - 7} ${x - reach} ${y} ${x} ${y}`);
@@ -201,24 +201,12 @@ export function createPortraitArchive(portrait) {
       schedule();
     });
     item.button.addEventListener("blur", schedule);
-    item.button.addEventListener("click", () => {
-      delete item.card.dataset.captionDismissed;
-      select(selected === item ? null : item);
-      schedule();
-    });
     item.button.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
-      if (selected === item) select(null);
       item.card.dataset.captionDismissed = "";
       schedule();
     });
   }
-  document.addEventListener("pointerdown", (event) => {
-    if (selected && !selected.card.contains(event.target)) {
-      select(null);
-      schedule();
-    }
-  });
   new ResizeObserver(schedule).observe(surface);
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;

@@ -1,4 +1,4 @@
 {% load wagtailimages_tags %}
 {% if picture %}
-  {% srcset_image picture width-{480,840,1280,1728} format-webp sizes=sizes|default:"100vw" alt=alt|default:picture.title loading=loading|default:"lazy" decoding="async" class=class|default:"photo" %}
+  {% srcset_image picture width-{480,840,1280,1728} format-webp sizes=sizes|default:"100vw" alt=alt|default:picture.title loading=loading|default:"lazy" fetchpriority=priority|default:None decoding="async" class=class|default:"photo" %}
 {% endif %}

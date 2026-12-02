@@ -6,7 +6,7 @@
          {% if v.rise %}data-rise="{{ v.rise }}"{% endif %}>
   <div class="hero-stage">
     <div class="hero-image">
-      {% include "home/photo.html" with picture=v.image loading="eager" class="cover" sizes="(max-aspect-ratio: 100/61) 164vh, 100vw" %}
+      {% include "home/photo.html" with picture=v.image loading="eager" priority="high" class="cover" sizes="(max-aspect-ratio: 100/61) 164vh, 100vw" %}
       {% if v.intro or v.loop or v.rise %}
         <video muted playsinline preload="none"
                data-intro="{{ v.intro|default:'' }}"

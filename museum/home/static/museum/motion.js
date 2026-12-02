@@ -154,6 +154,7 @@ export function enableFilms() {
     const subscriptions = new AbortController();
     const opt = { signal: subscriptions.signal };
     const video = hero.querySelector("video");
+    const heroCover = hero.querySelector(".hero-image .cover");
     const feature = hero.querySelector(".feature");
     const foot = hero.querySelector(".hero-foot");
     const film = hero.dataset.rise || video?.dataset.intro || video?.dataset.loop;
@@ -185,8 +186,15 @@ export function enableFilms() {
       const p = opening ? clamp(-rect.top / Math.max(1, rect.height - stageHeight)) : 0;
       // Spend less scroll on the seated frames and ease into the held ending.
       const riseProgress = 1 - (1 - phase(p, motion.rise)) ** 1.6;
-      entrance?.update(riseProgress, rect.bottom > 0 && rect.top < innerHeight);
-      if (film && !document.hidden && rect.bottom > 0) {
+      const showOpening = !heroCover || heroCover.complete || p > 0;
+      entrance?.update(riseProgress, showOpening && rect.bottom > 0 && rect.top < innerHeight);
+      if (film && showOpening && !document.hidden && rect.bottom > 0) {
+        // Give the first image the connection. A visitor who starts scrolling
+        // can request the film immediately even if that image is still loading.
+        if (!video.hasAttribute("src")) {
+          video.preload = entrance || p > 0 ? "auto" : "metadata";
+          video.src = film;
+        }
         if (!filmRequested && (p > 0 || entrance)) {
           filmRequested = true;
           video.preload = "auto";
@@ -269,7 +277,7 @@ export function enableFilms() {
           house.classList.add("house-entering");
           const wasTracing = house.classList.contains("house-tracing");
           house.classList.toggle("house-tracing", surface < 1);
-          if (surface < 1 && !wasTracing) {
+          if ((surface < 1) !== wasTracing) {
             house.dispatchEvent(new Event("housetrace"));
           }
         }
@@ -309,10 +317,9 @@ export function enableFilms() {
     function schedule() {
       if (!frame) frame = requestAnimationFrame(update);
     }
-    if (film) {
-      video.preload = entrance ? "auto" : "metadata";
-      video.src = film;
-      video.load();
+    if (heroCover) {
+      heroCover.addEventListener("load", schedule, opt);
+      heroCover.addEventListener("error", schedule, opt);
     }
     if (mapVideo) {
       mapLayer.hidden = false;

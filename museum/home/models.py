@@ -64,6 +64,21 @@ class HomePage(Page):
     )
     content_panels = Page.content_panels + [FieldPanel("sections")]
 
+    def get_context(self, request, *args, **kwargs):
+        context = super().get_context(request, *args, **kwargs)
+        context["comparison_position"] = 1
+        place = request.GET.get("place")
+        if place:
+            comparison = next((section.value for section in self.sections if section.block_type == "compare"), None)
+            if comparison:
+                position = next(
+                    (index for index, pair in enumerate(comparison["pairs"], start=1) if pair["title"] == place),
+                    None,
+                )
+                if position is not None:
+                    context["comparison_position"] = position
+                    context["comparison_place_selected"] = True
+        return context
 
 
 @register_snippet

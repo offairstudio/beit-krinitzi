@@ -37,6 +37,7 @@ class Command(BaseCommand):
         )
         root.add_child(instance=home)
         images = {}
+        focal_points = edition.get("image_focal_points", {})
 
         def resolve(value):
             if isinstance(value, dict):
@@ -51,6 +52,7 @@ class Command(BaseCommand):
                         images[name] = get_image_model().objects.create(
                             title=edition["images"][name],
                             file=File(stream, name=filename),
+                            **focal_points.get(name, {}),
                         )
                 return images[name].pk
             return value

@@ -1,81 +1,64 @@
-// Scale samples measured from the original 25 fps pull-back against its final frame.
-const cameraKeys = [[0, 1.316], [20, 1.222], [50, 1.105], [85, 1.013], [110, 1.003], [129, 1]];
-const cameraFrames = cameraKeys.map(([index, scale]) => ({
-  offset: index / 129,
-  transform: `scale(${scale})`,
-}));
-
 export function createEntrance(hero, visit) {
-  const camera = hero.querySelector(".entrance-camera");
-  const leaves = camera.querySelector(".entrance-leaves");
+  const intro = hero.querySelector(".entrance-settling");
+  const leaves = hero.querySelector(".entrance-leaves");
   const events = new AbortController();
   const options = { signal: events.signal };
-  let move, releasing = false, wantsLeaves = false, playPending = false;
-  let currentProgress = 0, inView = false;
-  leaves.muted = true;
+  let currentProgress = 0, inView = false, pending;
 
-  function playLeaves() {
-    if (!wantsLeaves || !leaves.paused || playPending) return;
-    playPending = true;
-    leaves.play().catch(() => {}).finally(() => { playPending = false; });
+  function play(video, src) {
+    if (!video.hasAttribute("src")) video.src = src;
+    if (!video.paused || pending === video) return;
+    pending = video;
+    video.play().catch(() => {}).finally(() => {
+      if (pending === video) pending = null;
+    });
+  }
+
+  intro.addEventListener("playing", () => {
+    if (!visit.entered) intro.classList.add("playing");
+  }, options);
+  function finishIntro() {
+    visit.entered = true;
+    intro.pause();
+    intro.classList.remove("playing");
+  }
+  for (const event of ["ended", "error"]) {
+    intro.addEventListener(event, () => {
+      finishIntro();
+      update(currentProgress, inView);
+    }, options);
   }
   leaves.addEventListener("playing", () => leaves.classList.add("playing"), options);
   leaves.addEventListener("error", () => leaves.classList.remove("playing"), options);
-  // Some devices allow muted video only after interaction.
-  window.addEventListener("pointerdown", playLeaves, { passive: true, ...options });
-  function settle() {
-    visit.entered = true;
-    camera.style.transform = "none";
-    move?.cancel();
-    move = null;
-    releasing = false;
-  }
-  function animate(frames, timing) {
-    move = camera.animate(frames, timing);
-    move.onfinish = settle;
-  }
+
   function update(progress, visible) {
     currentProgress = progress;
     inView = visible;
+    if (progress > 0 && !visit.entered) finishIntro();
     const active = visible && !document.hidden;
-    if ((!visible && progress > 0) || (!move && (visit.entered || progress > 0))) {
-      if (move || !visit.entered || !camera.style.transform) settle();
-    } else if (progress > 0 && move && !releasing) {
-      // A visitor can scroll mid-intro. Both the foliage and the walking actor inherit
-      // this same transform as the camera eases from its actual onscreen position.
-      const from = getComputedStyle(camera).transform;
-      move.cancel();
-      releasing = true;
-      animate([{ transform: from }, { transform: "none" }],
-        { duration: 520, easing: "cubic-bezier(.24,.65,.36,1)", fill: "both" });
-    } else if (!visit.entered && !move && active) {
-      animate(cameraFrames, { duration: 5200, fill: "both" });
-    }
-    if (move && !active && move.playState === "running") move.pause();
-    if (move && active && move.playState === "paused") move.play();
-
-    const shouldPlay = active && progress < .08;
-    if (shouldPlay !== wantsLeaves) {
-      wantsLeaves = shouldPlay;
-      if (shouldPlay) {
-        if (!leaves.hasAttribute("src")) leaves.src = hero.dataset.leaves;
-      } else {
-        leaves.pause();
-      }
-    }
-    if (shouldPlay) playLeaves();
+    const showIntro = !visit.entered && Boolean(hero.dataset.settling);
+    if (active && showIntro) play(intro, hero.dataset.settling);
+    else intro.pause();
+    if (active && !showIntro && progress < .08) play(leaves, hero.dataset.leaves);
+    else leaves.pause();
   }
-  document.addEventListener("visibilitychange", () => update(currentProgress, inView), options);
+
+  function refresh() {
+    update(currentProgress, inView);
+  }
+  document.addEventListener("visibilitychange", refresh, options);
+  window.addEventListener("pointerdown", refresh, { passive: true, ...options });
   return {
     update,
     destroy() {
       events.abort();
-      settle();
-      camera.style.removeProperty("transform");
+      finishIntro();
       leaves.pause();
-      leaves.removeAttribute("src");
-      leaves.load();
-      leaves.classList.remove("playing");
+      for (const film of [intro, leaves]) {
+        film.removeAttribute("src");
+        film.load();
+        film.classList.remove("playing");
+      }
     },
   };
 }

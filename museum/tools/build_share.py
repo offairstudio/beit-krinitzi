@@ -31,7 +31,7 @@ def main():
     films = PRODUCTION / "krinitzi-rise/reconstruction-04/site-demo"
     copy_assets(films, "frames", (
         "leaves-mask.png", "leaves.mp4", "opening.webp", "rise-first.webp",
-        "rise.mp4", "standing.webp",
+        "rise.mp4", "standing.webp", "settling.mp4",
     ))
     copy_assets(PRODUCTION / "krinitzi-rise/reconstruction-03/site-demo", "shot", ("preview.css",))
     copy_assets(PRODUCTION / "map-journey/street-take-01/site-demo", "map-street", ("street-journey.mp4",))

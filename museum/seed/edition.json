@@ -27,7 +27,47 @@
     "dining": "חדר האוכל והמזנון",
     "salon": "חדר התצוגה",
     "people_front": "דמויות ראשי הרשות, שכבה שקופה",
-    "intro_poster": "פריים פתיחת הסרט על משפחת קריניצי"
+    "intro_poster": "פריים פתיחת הסרט על משפחת קריניצי",
+    "compare-ordea-archive": "קולנוע אורדע ומגדל השעון בכיכר רמב״ם",
+    "compare-bar-ilan-archive": "טקס פתיחת אוניברסיטת בר־אילן",
+    "compare-great-synagogue-archive": "בית הכנסת הגדול וכיכר רמב״ם בשנת 1940",
+    "compare-city-hall-archive": "שעון הפרחים בגינת בית עיריית רמת גן",
+    "compare-abraham-garden-archive": "אברהם קריניצי ליד קיר האמפיתיאטרון בגן אברהם",
+    "compare-ordea-reconstruction": "שחזור AI של חזית קולנוע אורדע וכיכר רמב״ם מזווית תצלום הארכיון",
+    "compare-great-synagogue-reconstruction": "שחזור AI של בית הכנסת הגדול וכיכר רמב״ם מזווית התצלום מ־1940",
+    "compare-city-hall-reconstruction": "שחזור AI של שעון הפרחים בגינת עיריית רמת גן מזווית תצלום הארכיון"
+  },
+  "image_focal_points": {
+    "compare-ordea-archive": {
+      "focal_point_x": 891,
+      "focal_point_y": 458,
+      "focal_point_width": 1230,
+      "focal_point_height": 858
+    },
+    "compare-bar-ilan-archive": {
+      "focal_point_x": 834,
+      "focal_point_y": 504,
+      "focal_point_width": 1345,
+      "focal_point_height": 938
+    },
+    "compare-great-synagogue-archive": {
+      "focal_point_x": 805,
+      "focal_point_y": 500,
+      "focal_point_width": 1340,
+      "focal_point_height": 934
+    },
+    "compare-city-hall-archive": {
+      "focal_point_x": 864,
+      "focal_point_y": 617,
+      "focal_point_width": 1610,
+      "focal_point_height": 1123
+    },
+    "compare-abraham-garden-archive": {
+      "focal_point_x": 758,
+      "focal_point_y": 486,
+      "focal_point_width": 1290,
+      "focal_point_height": 900
+    }
   },
   "chapter": {
     "title": "הבית והמוזיאון",
@@ -120,6 +160,47 @@
             "after": "image:compare-school-reconstruction",
             "after_label": "שחזור עכשווי · AI",
             "photo_credit": "<p>ארכיון: בית קריניצי · <a href=\"https://commons.wikimedia.org/wiki/File:Yahalam_School_in_Ramat_Gan,_May_2024_01.jpg\">תצלום ייחוס: Chenspec, 2024</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a></p>"
+          },
+          {
+            "title": "קולנוע אורדע",
+            "text": "חזית הקולנוע המעוגלת ומגדל השעון בכיכר רמב״ם נראים בתצלום משנות הארבעים.",
+            "before": "image:compare-ordea-archive",
+            "before_label": "שנות ה־40",
+            "after": "image:compare-ordea-reconstruction",
+            "after_label": "שחזור עכשווי · AI",
+            "photo_credit": "<p>ארכיון בית קריניצי · <a href=\"https://www.temaland.com/projects/rambam-square\">תיעוד הכיכר</a> · <a href=\"https://commons.wikimedia.org/wiki/File:SEG_7777.jpg\">צילום החזית: Degser</a> (<a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>)</p>"
+          },
+          {
+            "title": "אוניברסיטת בר־אילן",
+            "text": "בפתח הטקס שקיבל את פני הבאים לאוניברסיטה החדשה הוצב שלט ״ברוכים הבאים״ בעברית ובאנגלית.",
+            "before": "image:compare-bar-ilan-archive",
+            "before_label": "1955",
+            "photo_credit": "<p>פוטו איפלא · ארכיון בית קריניצי</p>"
+          },
+          {
+            "title": "בית הכנסת הגדול",
+            "text": "מבט אל הכיכר ואל בית הכנסת הגדול בשנת 1940. על מקומו הוקם בשנות החמישים מבנה חדש.",
+            "before": "image:compare-great-synagogue-archive",
+            "before_label": "1940",
+            "after": "image:compare-great-synagogue-reconstruction",
+            "after_label": "שחזור עכשווי · AI",
+            "photo_credit": "<p>ארכיון בית קריניצי · <a href=\"https://www.temaland.com/projects/rambam-square\">תיעוד הכיכר</a> · <a href=\"https://commons.wikimedia.org/wiki/File:The_Great_Synagogue_in_Ramat_Gan_2023_12.jpg\">צילום המבנה: Chenspec</a> (<a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>)</p>"
+          },
+          {
+            "title": "בית עיריית רמת גן",
+            "text": "שעון הפרחים בגינת העירייה נעשה לאחד מסימני ההיכר של המבנה ברחוב ביאליק.",
+            "before": "image:compare-city-hall-archive",
+            "before_label": "תצלום ארכיון",
+            "after": "image:compare-city-hall-reconstruction",
+            "after_label": "שחזור עכשווי · AI",
+            "photo_credit": "<p>ארכיון בית קריניצי · <a href=\"https://www.ramatgannet.co.il/חדשות/המחווה-המרגשת-של-רמת-גן-שעון-העירייה-ההיסטורי-למען-החטופים-586733\">תצלום ייחוס לשעון, 2024</a></p>"
+          },
+          {
+            "title": "גן אברהם",
+            "text": "אברהם קריניצי מצולם על רקע קיר האמפיתיאטרון, שבו נערכו מופעים והוקרנו סרטים תחת כיפת השמיים.",
+            "before": "image:compare-abraham-garden-archive",
+            "before_label": "תצלום ארכיון",
+            "photo_credit": "<p>פוטו זינגר · ארכיון בית קריניצי</p>"
           }
         ]
       }

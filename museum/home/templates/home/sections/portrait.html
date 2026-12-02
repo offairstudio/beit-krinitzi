@@ -23,3 +23,15 @@
     <a class="btn" href="{{ v.url|museum_link }}">אודות אברהם קריניצי<span class="arr"></span></a>
   </div>
 </section>
+<dialog class="archive-viewer" id="archive-viewer" aria-labelledby="archive-viewer-title">
+  <figure class="archive-viewer-panel" tabindex="-1" autofocus>
+    <button class="archive-viewer-close" type="button" aria-label="סגירת התצלום">×</button>
+    <div class="archive-viewer-print">
+      <img alt="">
+    </div>
+    <figcaption>
+      <span id="archive-viewer-title"></span>
+      <small class="archive-viewer-credit" hidden>תצלום ארכיון בהנפשת AI</small>
+    </figcaption>
+  </figure>
+</dialog>

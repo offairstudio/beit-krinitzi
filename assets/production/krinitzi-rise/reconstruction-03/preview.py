@@ -30,10 +30,15 @@ from home.share_preview import render_homepage
 
 
 def preview(request):
+    static = MUSEUM / "home/static/museum"
+    assets = ("site.css", "site.js")
+    revision = "-".join(str((static / name).stat().st_mtime_ns) for name in assets)
     return render_homepage(
         request,
+        asset_revision=revision,
         has_rise=(CURRENT_PLATES / "rise.mp4").is_file(),
         has_leaves=(CURRENT_PLATES / "leaves.mp4").is_file(),
+        has_settling=(CURRENT_PLATES / "settling.mp4").is_file(),
         has_street=(MAP_STREET / "street-journey.mp4").is_file(),
     )
 
@@ -55,6 +60,7 @@ if __name__ == "__main__":
     app = WhiteNoise(StaticFilesHandler(get_wsgi_application()), max_age=0, autorefresh=True)
     app.add_files(SHOT / "site-demo", prefix="shot/")
     app.add_files(CURRENT_PLATES, prefix="frames/")
+    app.add_files(MUSEUM / "home/static/museum/films", prefix="static/museum/films/")
     if MAP_TAKE.is_dir():
         app.add_files(MAP_TAKE, prefix="map-take/")
     if MAP_STREET.is_dir():

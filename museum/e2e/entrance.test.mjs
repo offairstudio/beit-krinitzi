@@ -19,16 +19,38 @@ for (const engine of [chromium, webkit]) {
       const page = await browser.newPage({ viewport: { width: 1292, height: 955 } });
       const errors = [];
       page.on("pageerror", error => errors.push(error.message));
-      await page.goto(demo);
+      const { promise: coverPending, resolve: releaseCover } = Promise.withResolvers();
+      await page.route("**/frames/rise-first.webp", async route => {
+        await coverPending;
+        await route.continue();
+      });
+      try {
+        await page.goto(demo, { waitUntil: "domcontentloaded" });
+        await page.locator(".opening-sequence").waitFor({ state: "attached" });
+        const cover = page.locator(".hero-image .cover");
+        const preload = page.locator('head link[rel="preload"][as="image"]');
+        assert.equal(await cover.getAttribute("fetchpriority"), "high");
+        assert.equal(await preload.getAttribute("href"), await cover.getAttribute("src"));
+        assert.equal(await page.locator(".entrance-camera video[src], .journey-take[src]").count(), 0);
+      } finally {
+        releaseCover();
+      }
+      await page.waitForLoadState("load");
       const camera = page.locator(".entrance-camera");
       const leaves = camera.locator(".entrance-leaves");
-      const rise = camera.locator("video:not(.entrance-leaves)");
-      await page.waitForFunction(() => document.querySelector(".entrance-camera")?.getAnimations().length === 1);
-      const firstScale = await camera.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).a);
-      assert(firstScale > 1);
+      const rise = camera.locator("video:not(.entrance-leaves, .entrance-settling)");
+      const settling = camera.locator(".entrance-settling");
+      await page.waitForFunction(() => {
+        const intro = document.querySelector(".entrance-settling");
+        return intro.currentTime > .15 && intro.classList.contains("playing");
+      });
+      assert(await leaves.evaluate(el => el.paused));
+      assert.equal(await camera.evaluate(el => getComputedStyle(el).transform), "none");
       await camera.locator("video.ready").waitFor({ state: "attached" });
       await page.waitForFunction(() => document.querySelector(".entrance-leaves").currentTime > .04);
-      // Observe two native wraps, including the end of the original 5.2-second camera move.
+      assert.equal(await page.locator(".journey-take").getAttribute("src"), null);
+      assert(await settling.evaluate(el => el.ended && !el.classList.contains("playing")));
+      // Observe two native foliage wraps after the family has settled.
       await leaves.evaluate(video => new Promise(resolve => {
         let last = video.currentTime, wraps = 0;
         function sample() {
@@ -62,7 +84,7 @@ for (const engine of [chromium, webkit]) {
       }
       await scrollScene(page, .34);
       await page.waitForFunction(() => {
-        const video = document.querySelector(".entrance-camera video:not(.entrance-leaves)");
+        const video = document.querySelector(".entrance-camera video:not(.entrance-leaves, .entrance-settling)");
         const topCard = document.querySelector(".archive-card.a1");
         const lastCard = document.querySelector(".archive-card.a3");
         return !video.seeking && video.currentTime > 4 && video.duration - video.currentTime > .6
@@ -73,13 +95,17 @@ for (const engine of [chromium, webkit]) {
         .evaluate(path => path.getPointAtLength(0).x);
       const walkingOrigin = await lineOrigin();
       await scrollScene(page, .43);
+      await page.waitForFunction(() => {
+        const map = document.querySelector(".journey-take");
+        return map?.hasAttribute("src") && map.preload === "metadata";
+      });
       await page.waitForFunction(origin =>
         Math.abs(document.querySelector(".archive-lines path").getPointAtLength(0).x - origin) > 8,
       walkingOrigin);
 
       await scrollScene(page, .94);
       await page.waitForFunction(() => {
-        const video = document.querySelector(".entrance-camera video:not(.entrance-leaves)");
+        const video = document.querySelector(".entrance-camera video:not(.entrance-leaves, .entrance-settling)");
         return !video.seeking && video.paused && video.duration - video.currentTime < .08
           && [...document.querySelectorAll(".archive-card")].every(card => +getComputedStyle(card).opacity === 1);
       });
@@ -134,8 +160,14 @@ for (const engine of [chromium, webkit]) {
       }, shiftedEdge);
       await bridge.press("Enter");
       assert.equal(await bridge.getAttribute("aria-expanded"), "true");
-      await bridge.press("Escape");
+      const viewer = page.locator("#archive-viewer");
+      await viewer.waitFor();
+      await viewer.locator("video[data-playing]").waitFor();
+      assert.equal(await viewer.locator("#archive-viewer-title").textContent(), await bridge.getAttribute("aria-label"));
+      await page.keyboard.press("Escape");
+      await viewer.waitFor({ state: "hidden" });
       assert.equal(await bridge.getAttribute("aria-expanded"), "false");
+      assert(await bridge.evaluate(el => document.activeElement === el));
 
       assert.equal(await page.locator("#source-comparison").count(), 0);
 
@@ -162,11 +194,11 @@ for (const engine of [chromium, webkit]) {
         window.dispatchEvent(new Event("focus"));
       });
       await page.waitForFunction(() => {
-        const video = document.querySelector(".entrance-camera video:not(.entrance-leaves)");
+        const video = document.querySelector(".entrance-camera video:not(.entrance-leaves, .entrance-settling)");
         return video.dataset.reloads === "1" && +getComputedStyle(video).opacity === 0;
       });
       await page.waitForFunction(() => {
-        const video = document.querySelector(".entrance-camera video:not(.entrance-leaves)");
+        const video = document.querySelector(".entrance-camera video:not(.entrance-leaves, .entrance-settling)");
         return video.dataset.reloads === "2" && video.currentTime > 3 && video.currentTime < 4.3
           && !video.seeking && video.classList.contains("ready");
       });
@@ -176,7 +208,7 @@ for (const engine of [chromium, webkit]) {
         window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
       });
       await page.waitForFunction(() => {
-        const video = document.querySelector(".entrance-camera video:not(.entrance-leaves)");
+        const video = document.querySelector(".entrance-camera video:not(.entrance-leaves, .entrance-settling)");
         return video.dataset.reloads === "3" && !video.seeking && video.classList.contains("ready")
           && video.currentTime > 3 && video.currentTime < 4.3;
       });
@@ -191,7 +223,7 @@ for (const engine of [chromium, webkit]) {
       await page.goto(anchored.href);
       await scrollScene(page, .17);
       await page.waitForFunction(() => {
-        const video = document.querySelector(".entrance-camera video:not(.entrance-leaves)");
+        const video = document.querySelector(".entrance-camera video:not(.entrance-leaves, .entrance-settling)");
         return history.state?.museumScrollY === scrollY && !video.seeking
           && video.classList.contains("ready") && video.currentTime > 2 && video.currentTime < 3.4;
       });
@@ -199,7 +231,7 @@ for (const engine of [chromium, webkit]) {
       await page.goto(new URL("/the-house/", demo).href);
       await page.goBack();
       await page.waitForFunction(({ top, time }) => {
-        const video = document.querySelector(".entrance-camera video:not(.entrance-leaves)");
+        const video = document.querySelector(".entrance-camera video:not(.entrance-leaves, .entrance-settling)");
         return Math.abs(scrollY - top) <= 1 && !video.seeking
           && video.classList.contains("ready") && Math.abs(video.currentTime - time) < .045;
       }, beforeBack);
@@ -219,14 +251,13 @@ for (const engine of [chromium, webkit]) {
       assert.equal(await page.locator(".opening-sequence").count(), 0);
       await page.emulateMedia({ reducedMotion: "no-preference" });
       await page.goto(demo);
-      await page.waitForFunction(() => document.querySelector(".entrance-camera")?.getAnimations().length === 1);
-      // Interrupt the close-up on mobile. The rise and foliage must inherit the same camera.
+      await settling.locator("xpath=self::*[@src]").waitFor({ state: "attached" });
       await scrollScene(page, .13);
       await page.waitForFunction(() => {
-        const move = document.querySelector(".entrance-camera").getAnimations()[0];
-        return move?.effect.getTiming().duration === 520;
+        const intro = document.querySelector(".entrance-settling");
+        const rise = intro.parentElement.querySelector("video:not(.entrance-leaves, .entrance-settling)");
+        return intro.paused && !intro.classList.contains("playing") && rise.currentTime > 0;
       });
-      await page.waitForFunction(() => getComputedStyle(document.querySelector(".entrance-camera")).transform === "none");
       await scrollScene(page, .94);
       await page.waitForFunction(() => +getComputedStyle(document.querySelector(".portrait-copy")).opacity === 1);
       await page.waitForFunction(() => [...document.querySelectorAll(".archive-lines path")].slice(0, 2)
