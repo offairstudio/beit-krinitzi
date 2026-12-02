@@ -238,9 +238,6 @@
 }
 .interior--paper #albums { margin-block-start: 38px; }
 
-@media (max-width: 800px) {
-  .interior-site .mast nav { gap: 14px; }
-}
 @media (max-width: 700px) {
   .interior-band--split .interior-band-grid, .timeline-grid, .directory-grid { grid-template-columns: minmax(0, 1fr); }
   .interior-band--split:has(.interior-floor) .interior-prose,

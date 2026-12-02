@@ -9,6 +9,7 @@
           content="{{ page.search_description|default:page.title }}">
     <title>{{ page.seo_title|default:page.title }}{% if page.slug != "museum" %} · בית קריניצי{% endif %}</title>
     <link rel="icon" href="{% static 'museum/art/palms.svg' %}">
+    <script src="{% museum_asset 'museum/page-transition.js' %}"></script>
     <link rel="stylesheet" href="{% museum_asset 'museum/site.css' %}">
     {% block styles %}{% endblock %}
     {% if webfont_stylesheet %}

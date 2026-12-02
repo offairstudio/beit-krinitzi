@@ -90,7 +90,7 @@ for (const engine of [chromium, webkit]) {
       await previous.click();
       await detailLink.click();
       await page.waitForURL(new URL(detailUrl, origin).href);
-      assert.equal(await page.locator("#record h3").textContent(), "אמפיתיאטרון בגן אברהם");
+      assert.equal(await page.getByRole("heading", {level:1}).textContent(), "אמפיתיאטרון בגן אברהם");
     } finally {
       await browser.close();
     }

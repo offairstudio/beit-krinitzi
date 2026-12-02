@@ -32,7 +32,7 @@
 }
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: var(--mast-clearance);
 }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
@@ -60,12 +60,6 @@ html {
 }
 @keyframes page-fade-in {
   from { opacity: 0; }
-}
-html:has(.hero) {
-  scroll-padding-top: var(--mast-clearance);
-}
-body:has(.hero) .mast {
-  position: fixed;
 }
 body {
   background: var(--page);
@@ -274,7 +268,7 @@ html[data-pointer-input] :is(button, a):focus-visible {
   background-image: url("art/arrow_dark.svg");
 }
 .mast {
-  position: absolute;
+  position: fixed;
   inset: clamp(12px, 1.39vw, 24px) var(--margin) auto auto;
   z-index: 12;
 }
@@ -1781,9 +1775,6 @@ dialog::backdrop {
   }
 }
 @media (max-width: 700px) {
-  html {
-    scroll-padding-top: 12px;
-  }
   .mast {
     inset: 14px var(--margin) auto;
   }

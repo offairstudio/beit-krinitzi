@@ -9,10 +9,6 @@ document.addEventListener("pointerdown", () => root.setAttribute("data-pointer-i
 document.addEventListener("keydown", event => {
   if (event.key === "Tab" || event.key.startsWith("Arrow")) root.removeAttribute("data-pointer-input");
 }, true);
-for (const eventName of ["pageswap", "pagereveal"]) {
-  // A fast second navigation or tab switch may skip a native page transition.
-  window.addEventListener(eventName, event => { event.viewTransition?.ready.catch(() => {}); });
-}
 if (demoFontsRequested()) enableDemoFonts();
 const menu = document.querySelector(".menu-toggle");
 const links = document.querySelector(".nav-links");
@@ -338,11 +334,13 @@ if ("IntersectionObserver" in window) {
   }
 }
 
-if (location.hash === "#then-now" && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
-  // The opening sequence can shift the gallery after the browser resolves its fragment.
+const sceneAnchors = ["#portrait", "#city", "#junction", "#street", "#then-now"];
+const entryAnchor = location.hash;
+if (sceneAnchors.includes(entryAnchor) && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
+  // The sticky sequence can move its anchors after Safari first resolves the fragment.
   window.addEventListener("pageshow", (event) => {
-    if (!event.persisted) requestAnimationFrame(() => {
-      document.getElementById("then-now")?.scrollIntoView({ block: "start", behavior: "instant" });
+    if (!event.persisted && location.hash === entryAnchor) requestAnimationFrame(() => {
+      document.getElementById(entryAnchor.slice(1))?.scrollIntoView({ block: "start", behavior: "instant" });
     });
   }, { once: true });
 }
