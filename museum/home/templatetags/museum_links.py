@@ -2,7 +2,7 @@ from django import template
 from django.templatetags.static import static
 from wagtail.models import Site
 
-from home.chapter_design import CHAPTERS
+from home.chapter_design import CHAPTERS, SECTION_PHOTOS
 
 register = template.Library()
 
@@ -49,6 +49,64 @@ def museum_asset_url(request, name):
 @register.simple_tag(takes_context=True)
 def museum_asset(context, name):
     return museum_asset_url(context.get("request"), name)
+
+
+@register.simple_tag(takes_context=True)
+def museum_navigation(context):
+    from home.models import ArticlePage
+
+    categories = (
+        ("the-house", "הבית והמוזיאון", ("inside", "abraham"), "association/"),
+        ("city", "סיפורה של רמת גן", ("timeline",), None),
+        ("events", "אירועים ופעילויות", ("tours",), None),
+    )
+    request = context.get("request")
+    site = Site.find_for_request(request) if request else None
+    pages = {}
+    if site:
+        root = site.root_page
+        entries = (
+            ArticlePage.objects.descendant_of(root).live().public()
+            .filter(depth__lte=root.depth + 2)
+            .only("depth", "url_path", "title", "content_sections")
+        )
+        pages = {entry.url_path.removeprefix(root.url_path): entry for entry in entries}
+
+    navigation = []
+    for slug, title, featured, related in categories:
+        route = f"/{slug}/"
+        page = pages.get(f"{slug}/")
+        cards = []
+        links = []
+        if page:
+            for block in page.content_sections:
+                part = block.value
+                anchor = part["anchor"]
+                destination = {"title": part["title"], "href": f"{route}#{anchor}"}
+                if anchor in featured:
+                    image = SECTION_PHOTOS.get((route, anchor), (CHAPTERS[route].image,))[0]
+                    cards.append({**destination, "image": f"museum/art/chapters/{image}.webp"})
+                elif part["shortcut"]:
+                    links.append(destination)
+            if slug == "city" and "city/directory/" in pages:
+                cards.append({
+                    "title": "מקומות בעיר",
+                    "href": "/city/directory/?kind=places#search",
+                    "image": "museum/art/stadium.webp",
+                })
+            for path, child in pages.items():
+                if path.startswith(f"{slug}/") and child.depth == page.depth + 1:
+                    href = f"/{path}"
+                    destination = {"title": child.title, "href": href}
+                    if href in CHAPTERS:
+                        image = CHAPTERS[href].image
+                        cards.append({**destination, "image": f"museum/art/chapters/{image}.webp"})
+                    else:
+                        links.append(destination)
+        if related in pages:
+            links.append({"title": pages[related].title, "href": f"/{related}"})
+        navigation.append({"slug": slug, "title": title, "href": route, "cards": cards, "links": links})
+    return navigation
 
 
 @register.inclusion_tag("home/interior/page_end.html", takes_context=True)

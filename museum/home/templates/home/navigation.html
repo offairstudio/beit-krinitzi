@@ -1,0 +1,50 @@
+{% load static museum_links %}
+{% museum_navigation as categories %}
+<nav aria-label="ניווט ראשי">
+  <a class="brand" href="/" aria-label="בית קריניצי, דף הבית">
+    <img src="{% static 'museum/art/palms.svg' %}" alt="">
+    <img src="{% static 'museum/art/wordmark.svg' %}" alt="">
+  </a>
+  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-drawer">תפריט</button>
+  <div class="nav-drawer glass" id="nav-drawer">
+    <div class="nav-links">
+      {% for category in categories %}
+        <div class="nav-category">
+          <a href="{{ category.href }}">{{ category.title }}</a>
+          {% if category.cards or category.links %}
+            <button class="nav-subtoggle" type="button" aria-expanded="false"
+                    aria-controls="nav-{{ category.slug }}" aria-label="קטגוריות: {{ category.title }}">קטגוריות</button>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="nav-panels glass" inert>
+      <div class="nav-panel-stack">
+        {% for category in categories %}
+          {% if category.cards or category.links %}
+            <div class="nav-subpanel" id="nav-{{ category.slug }}" hidden>
+              {% if category.cards %}
+                <ul class="nav-cards">
+                  {% for card in category.cards %}
+                    <li>
+                      <a class="nav-card" href="{{ card.href }}">
+                        <img src="{% static card.image %}" alt="" loading="lazy" decoding="async">
+                        <span>{{ card.title }} <i class="nav-card-icon" aria-hidden="true"></i></span>
+                      </a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+              {% if category.links %}
+                <ul class="nav-quick-links">
+                  {% for link in category.links %}<li><a href="{{ link.href }}">{{ link.title }}</a></li>{% endfor %}
+                </ul>
+              {% endif %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <a class="btn primary" href="/visit/">{% include "home/button_content.html" with label="לביקור במוזיאון" only %}</a>
+</nav>

@@ -20,23 +20,7 @@
   <body{% if interior_page %} class="interior-site"{% endif %}>
     <a class="skip" href="#main">דילוג לתוכן</a>
     <header class="mast">
-      <nav class="glass" aria-label="ניווט ראשי">
-        <a class="brand" href="/" aria-label="בית קריניצי, דף הבית">
-          <img src="{% static 'museum/art/palms.svg' %}"
-               alt=""><img src="{% static 'museum/art/wordmark.svg' %}"
-                           alt="">
-        </a>
-        <button class="menu-toggle"
-                type="button"
-                aria-expanded="false"
-                aria-controls="nav-links">תפריט</button>
-        <div class="nav-links" id="nav-links">
-          <a href="/the-house/">הבית והמוזיאון</a>
-          <a href="/city/">סיפורה של רמת גן</a>
-          <a href="/events/">אירועים ופעילויות</a>
-        </div>
-        <a class="btn primary" href="/visit/">{% include "home/button_content.html" with label="לביקור במוזיאון" only %}</a>
-      </nav>
+      {% include "home/navigation.html" %}
     </header>
     <main id="main">
       {% block main %}{% endblock %}

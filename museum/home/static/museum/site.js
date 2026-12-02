@@ -10,28 +10,92 @@ document.addEventListener("keydown", event => {
   if (event.key === "Tab" || event.key.startsWith("Arrow")) root.removeAttribute("data-pointer-input");
 }, true);
 if (demoFontsRequested()) enableDemoFonts();
-const menu = document.querySelector(".menu-toggle");
-const links = document.querySelector(".nav-links");
-function closeMenu() {
-  menu.setAttribute("aria-expanded", "false");
-  links.classList.remove("open");
+const navigation = document.querySelector(".mast nav");
+const menu = navigation.querySelector(".menu-toggle");
+const categoryLinks = navigation.querySelector(".nav-links");
+const panels = navigation.querySelector(".nav-panels");
+const mobileNav = matchMedia("(max-width: 700px), (max-width: 900px) and (hover: none)");
+const hoverNav = matchMedia("(min-width: 701px) and (hover: hover) and (pointer: fine)");
+let activeCategory;
+let displayedPanel;
+let closeMenuTimer;
+
+function positionCategoryHighlight() {
+  if (!activeCategory || !hoverNav.matches) return;
+  const item = activeCategory.closest(".nav-category").getBoundingClientRect();
+  const track = categoryLinks.getBoundingClientRect();
+  categoryLinks.style.setProperty("--category-x", `${item.left - track.left}px`);
+  categoryLinks.style.setProperty("--category-width", `${item.width}px`);
 }
-menu.addEventListener("click", () => {
-  const open = menu.getAttribute("aria-expanded") !== "true";
+
+function setCategory(button) {
+  if (button === activeCategory) return;
+  categoryLinks.toggleAttribute("data-slide", Boolean(activeCategory && button));
+  activeCategory?.setAttribute("aria-expanded", "false");
+  activeCategory = button;
+  navigation.toggleAttribute("data-category-open", Boolean(button));
+  panels.inert = !button;
+  if (!button) return;
+
+  button.setAttribute("aria-expanded", "true");
+  const panel = document.getElementById(button.getAttribute("aria-controls"));
+  if (panel !== displayedPanel) {
+    if (displayedPanel) displayedPanel.hidden = true;
+    panel.hidden = false;
+    displayedPanel = panel;
+  }
+  positionCategoryHighlight();
+  return panel;
+}
+
+function setMobileMenu(open) {
   menu.setAttribute("aria-expanded", String(open));
-  links.classList.toggle("open", open);
+  navigation.toggleAttribute("data-mobile-menu", open);
+  if (!open) setCategory();
+}
+
+menu.addEventListener("click", () => setMobileMenu(!navigation.hasAttribute("data-mobile-menu")));
+for (const category of navigation.querySelectorAll(".nav-category")) {
+  category.addEventListener("pointerenter", event => {
+    if (hoverNav.matches && event.pointerType === "mouse") {
+      setCategory(category.querySelector(".nav-subtoggle") ?? undefined);
+    }
+  });
+}
+navigation.addEventListener("pointerenter", () => clearTimeout(closeMenuTimer));
+navigation.addEventListener("pointerleave", event => {
+  if (!hoverNav.matches || event.pointerType !== "mouse" || !activeCategory) return;
+  closeMenuTimer = setTimeout(() => {
+    if (!displayedPanel?.contains(document.activeElement) && document.activeElement !== activeCategory) {
+      setCategory();
+    }
+  }, 120);
 });
-links.addEventListener("click", closeMenu);
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && links.classList.contains("open")) {
-    closeMenu();
-    menu.focus();
+navigation.addEventListener("click", event => {
+  const button = event.target.closest(".nav-subtoggle");
+  if (button) {
+    const panel = setCategory(activeCategory === button ? undefined : button);
+    if (panel && event.detail === 0) panel.querySelector("a")?.focus();
+  } else if (event.target.closest("a")) {
+    setMobileMenu(false);
   }
 });
-document.addEventListener("click", (event) => {
-  if (!event.target.closest(".mast") && links.classList.contains("open"))
-    closeMenu();
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
+  if (activeCategory) {
+    const button = activeCategory;
+    setCategory();
+    button.focus({preventScroll: true});
+  } else if (navigation.hasAttribute("data-mobile-menu")) {
+    setMobileMenu(false);
+    menu.focus({preventScroll: true});
+  }
 });
+document.addEventListener("click", event => {
+  if (!navigation.contains(event.target)) setMobileMenu(false);
+});
+mobileNav.addEventListener("change", () => setMobileMenu(false));
+new ResizeObserver(positionCategoryHighlight).observe(categoryLinks);
 
 const dialog = document.querySelector("#information");
 if (dialog) {
