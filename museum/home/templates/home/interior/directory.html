@@ -1,3 +1,4 @@
+{% load museum_links %}
 <div class="interior-widget">
   <form class="interior-form" action="#{{ part.anchor }}" method="get" role="search" aria-label="מאגר העיר">
     <label>שם או מילת חיפוש
@@ -19,7 +20,7 @@
       <ul>
         {% for entry in directory_results %}
           <li>
-            <a href="{% querystring record=entry.key %}#record"{% if directory_record.pk == entry.pk %} aria-current="true"{% endif %}>
+            <a href="{% if entry.kind == 'places' %}{% museum_place_url entry.key %}{% else %}{% querystring record=entry.key %}#record{% endif %}"{% if directory_record.pk == entry.pk %} aria-current="true"{% endif %}>
               <strong>{{ entry.title }}</strong>{% if entry.group %}<span>{{ entry.group }}</span>{% else %}<span>{{ entry.get_kind_display }}</span>{% endif %}
             </a>
           </li>
@@ -53,7 +54,7 @@
         <h3>רשומות מתוך האוסף</h3>
         <ul class="interior-featured">
           {% for entry in featured_records %}
-            <li><a href="?record={{ entry.key }}#record">{{ entry.title }} <span aria-hidden="true">←</span></a></li>
+            <li><a href="{% if entry.kind == 'places' %}{% museum_place_url entry.key %}{% else %}?record={{ entry.key }}#record{% endif %}">{{ entry.title }} <span aria-hidden="true">←</span></a></li>
           {% endfor %}
         </ul>
       {% endif %}

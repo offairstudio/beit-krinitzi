@@ -1,56 +1,49 @@
 {% load museum_links %}
 {% load static %}
-<section id="house" class="house dark scene" data-mesh="{% static 'museum/art/house.edges' %}"
-         data-model="{% static 'museum/art/house-model/house.gltf' %}">
-  <h2 class="section-title">{{ v.title }}</h2>
-  <p class="section-intro">{{ v.text }}</p>
+<section id="house" class="house dark scene" data-mesh="{% static 'museum/art/house-rear-roof.edges' %}"
+         data-model="{% static 'museum/art/house-model/house-rear-roof.gltf' %}">
+  <h2 class="section-title" data-text-reveal>{{ v.title }}</h2>
+  <p class="section-intro" data-text-reveal="body">{{ v.text }}</p>
   <div class="house-view">
     {% include "home/photo.html" with picture=v.image class="house-poster" %}
-    <canvas class="house-orbit" tabindex="0" hidden aria-label="מודל הבית. גררו או השתמשו בחצים ימינה ושמאלה לסיבוב. מקש Home מחזיר לחזית."></canvas>
+    <canvas class="house-orbit" tabindex="0" hidden aria-label="מבט לתוך בית קריניצי. גררו או השתמשו בחצים ימינה ושמאלה לסיבוב. מקש Home מחזיר למבט הפתיחה."></canvas>
     {% if v.archive %}
-      <button hidden type="button" class="room-pin" data-anchor="archive" data-photo="archive"
-              aria-controls="house-archive-photo" aria-expanded="false" aria-label="תצלום הבית ההיסטורי">+</button>
+      <button hidden type="button" class="room-pin" data-anchor="archive" data-open="house-archive-photo"
+              aria-controls="information" aria-haspopup="dialog" aria-label="תצלום הבית ההיסטורי">+</button>
     {% endif %}
     {% if v.interior %}
-      <button hidden type="button" class="room-pin" data-anchor="interior" data-photo="interior"
-              aria-controls="house-room-photo" aria-expanded="false" aria-label="תצלום שולחן חדר האוכל">+</button>
+      <button hidden type="button" class="room-pin" data-anchor="interior" data-open="house-room-photo"
+              aria-controls="information" aria-haspopup="dialog" aria-label="השולחן הערוך">+</button>
     {% endif %}
     {% for room in v.rooms %}
       {% if room.image %}
-        <button hidden type="button" class="room-pin" data-anchor="{{ room.anchor }}" data-open="room-{{ forloop.counter }}"
+        <button hidden type="button" class="room-pin" data-anchor="{{ room.anchor }}" data-open="room-{{ room.anchor }}"
                 aria-controls="information" aria-haspopup="dialog" aria-label="{{ room.title }}">+</button>
       {% endif %}
     {% endfor %}
-    <div class="house-inset old" id="house-archive-photo" hidden>
-      <div data-house-photo="archive">
-        {% include "home/photo.html" with picture=v.archive sizes="24vw" %}
-      </div>
-      <button type="button" class="house-photo-close" aria-label="סגירת התצלום">×</button>
-    </div>
-    <div class="house-inset inside" id="house-room-photo" hidden>
-      <div data-house-photo="interior">
-        {% include "home/photo.html" with picture=v.interior sizes="16vw" %}
-      </div>
-      <button type="button" class="house-photo-close" aria-label="סגירת התצלום">×</button>
-    </div>
   </div>
   <div class="house-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="house-tools">
-    <button type="button" class="btn" data-open="room-list">לאוסף פריטי המוזיאון<span class="arr"></span></button>
+    <button type="button" class="btn" data-open="room-list">{% include "home/button_content.html" with label="לאוסף פריטי המוזיאון" only %}</button>
   </div>
   <template id="room-list">
     <h2>בתוך הבית</h2>
+    {% if v.archive %}<button type="button" class="room-item" data-open="house-archive-photo">תצלום הבית ההיסטורי ‹</button>{% endif %}
+    {% if v.interior %}<button type="button" class="room-item" data-open="house-room-photo">השולחן הערוך ‹</button>{% endif %}
     {% for room in v.rooms %}
-      <button type="button" class="room-item" data-open="room-{{ forloop.counter }}">{{ room.title }} ‹</button>
+      <button type="button" class="room-item" data-open="room-{{ room.anchor }}">{{ room.title }} ‹</button>
     {% endfor %}
     <a href="{{ v.url|museum_link }}">לסיפור הבית</a>
   </template>
-  {% for room in v.rooms %}
-    <template id="room-{{ forloop.counter }}">
-      <h2>{{ room.title }}</h2>
-      {% include "home/photo.html" with picture=room.image sizes="500px" %}
-      <p>{{ room.text }}</p>
-      <button type="button" class="btn" data-open="room-list">לכל הפריטים</button>
-    </template>
+  {% museum_house_items v as items %}
+  {% for anchor, item in items.items %}
+    {% if item.image %}
+      <template id="{% if anchor == 'archive' %}house-archive-photo{% elif anchor == 'interior' %}house-room-photo{% else %}room-{{ anchor }}{% endif %}">
+        <h2>{{ item.title }}</h2>
+        {% include "home/photo.html" with picture=item.image sizes="500px" %}
+        <p>{{ item.text }}</p>
+        <a class="btn" href="{% url 'museum-house-item' anchor %}">{% include "home/button_content.html" with label="לעמוד הפריט" only %}</a>
+      </template>
+    {% endif %}
   {% endfor %}
 </section>

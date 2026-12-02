@@ -20,7 +20,7 @@
       <h2>{{ v.title }}</h2>
     {% endif %}
     <p>{{ v.text }}</p>
-    <a class="btn" href="{{ v.url|museum_link }}">אודות אברהם קריניצי<span class="arr"></span></a>
+    <a class="btn" href="{{ v.url|museum_link }}">{% include "home/button_content.html" with label="אודות אברהם קריניצי" only %}</a>
   </div>
 </section>
 <dialog class="archive-viewer" id="archive-viewer" aria-labelledby="archive-viewer-title">

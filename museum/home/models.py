@@ -1,7 +1,7 @@
 from django.db import models
 from wagtail.admin.panels import FieldPanel
 from wagtail.fields import RichTextField, StreamField
-from wagtail.models import Page, Site
+from wagtail.models import Page
 from wagtail.snippets.models import register_snippet
 from .blocks import SECTIONS
 from .chapter_design import chapter_context
@@ -37,7 +37,6 @@ class ArticlePage(Page):
         context.update(
             interior_page=True,
             interior_parent=self.get_parent().specific,
-            interior_root_links=Site.find_for_request(request).root_page.get_children().live().public(),
             interior_parts=parts,
             interior_shortcuts=[part for part in parts if part["shortcut"]],
         )
@@ -97,6 +96,8 @@ class CollectionEntry(models.Model):
     title = models.CharField(max_length=280, verbose_name="שם")
     subtitle = models.CharField(max_length=280, blank=True, verbose_name="כותרת משנה או תאריך")
     text = models.TextField(blank=True, verbose_name="תיאור")
+    story_quote = models.CharField(max_length=400, blank=True, verbose_name="ציטוט לסיפור המקום")
+    story_quote_source = models.CharField(max_length=280, blank=True, verbose_name="מקור הציטוט")
     image = models.ForeignKey(
         "wagtailimages.Image", blank=True, null=True, on_delete=models.SET_NULL, related_name="+",
         verbose_name="תצלום",

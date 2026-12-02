@@ -30,6 +30,6 @@
     </a>
     <div class="hero-foot"><img class="city-crest"
                                 src="{% static 'museum/art/city.svg' %}"
-                                alt="עיריית רמת גן"><div class="hero-foot-inner"><div class="hero-caption"><strong>{{ v.caption }}</strong><a class="btn scroll-btn" href="#portrait">גללו לסיפור<span class="arr"></span></a></div><div class="credits"><span>מאת עיריית רמת גן</span><span>{{ v.credit }}</span></div></div></div>
+                                alt="עיריית רמת גן"><div class="hero-foot-inner"><div class="hero-caption"><strong>{{ v.caption }}</strong><a class="btn scroll-btn" href="#portrait">{% include "home/button_content.html" with label="גללו לסיפור" only %}</a></div><div class="credits"><span>מאת עיריית רמת גן</span><span>{{ v.credit }}</span></div></div></div>
   </div>
 </section>

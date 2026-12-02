@@ -6,31 +6,26 @@ blender -b --python museum/tools/export_house.py
 
 from pathlib import Path
 import json
+import sys
 
 import bpy
 
 
-root = Path(__file__).resolve().parents[2]
+tool_dir = Path(__file__).resolve().parent
+sys.path.insert(0, str(tool_dir))
+from house_export import cutaway_objects
+
+root = tool_dir.parents[1]
 models = root / "assets/3d"
 manifest = json.loads((models / "LATEST_MODEL.json").read_text())
 source = models / manifest.get("homepage", manifest["file"])
-target = root / "museum/home/static/museum/art/house-model/house.gltf"
-collections = (
-    "FULL | Exterior and permit additions",
-    "FULL | Ground floor traced walls and passages",
-    "SITE | connections and photo-led hut",
-    "REPAIR | connected building envelope",
-    "ENTRANCE | longitudinal beams and flags",
-)
+target = root / "museum/home/static/museum/art/house-model/house-rear-roof.gltf"
 
 bpy.ops.wm.open_mainfile(filepath=str(source))
 scene = bpy.data.scenes[manifest["museum_scene"]]
 bpy.context.window.scene = scene
 bpy.ops.object.select_all(action="DESELECT")
-objects = {
-    obj for name in collections for obj in scene.collection.children[name].all_objects
-    if obj.type in {"MESH", "CURVE"} and obj.visible_get() and not obj.hide_render
-}
+objects = cutaway_objects(scene, interior=True)
 for obj in objects:
     obj.select_set(True)
 

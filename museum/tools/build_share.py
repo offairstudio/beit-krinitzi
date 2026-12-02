@@ -46,13 +46,21 @@ def main():
     from django.test import Client
     from wagtail.images import get_image_model
 
-    from home.models import CollectionEntry
+    from home.house_items import house_items
+    from home.models import CollectionEntry, HomePage
+    from home.places import PLACE_KEYS, place_url
 
     call_command("migrate", interactive=False, verbosity=0)
     call_command("seed_museum")
     client = Client(HTTP_HOST=settings.ALLOWED_HOSTS[0])
     chapters = json.loads((MUSEUM / "seed/interior.json").read_text())
-    for path in ("/", "/?still=1", *(page["path"] for page in chapters)):
+    home = HomePage.objects.live().get()
+    house = next(block.value for block in home.sections if block.block_type == "house")
+    details = (
+        *(place_url(key) for key in PLACE_KEYS.values()),
+        *("/the-house/objects/" + anchor + "/" for anchor, item in house_items(house).items() if item["image"]),
+    )
+    for path in ("/", "/?still=1", *(page["path"] for page in chapters), *details):
         response = client.get(path)
         if response.status_code != 200:
             raise RuntimeError(f"Could not render {path}: HTTP {response.status_code}")
@@ -60,6 +68,9 @@ def main():
     used_images = CollectionEntry.objects.exclude(image=None).values("image_id")
     for image in get_image_model().objects.filter(pk__in=used_images).iterator(chunk_size=100):
         image.get_renditions("max-1100x850", "max-420x290")
+    place_images = CollectionEntry.objects.filter(kind="places").exclude(image=None).values("image_id")
+    for image in get_image_model().objects.filter(pk__in=place_images).iterator(chunk_size=100):
+        image.get_rendition("max-1800x1150")
     call_command("collectstatic", interactive=False, verbosity=0)
 
 

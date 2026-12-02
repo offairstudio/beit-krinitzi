@@ -53,6 +53,7 @@ class Portrait(Heading):
 class Fact(Heading):
     image = ImageChooserBlock(label="פריים")
     detail_image = ImageChooserBlock(required=False, label="צילום בחלונית")
+    detail_credit = blocks.CharBlock(required=False, label="קרדיט לתמונה בחלונית")
 
 
 class MapStory(Heading):
@@ -74,6 +75,7 @@ class Pair(Heading):
     photo_credit = blocks.RichTextBlock(
         features=["link"], label="קרדיט ומקור לתצלומים", required=False
     )
+    directory_record = blocks.CharBlock(label="מזהה המקום במאגר העיר", required=False, max_length=90)
 
 
 class Compare(blocks.StructBlock):
@@ -85,7 +87,7 @@ class Compare(blocks.StructBlock):
 class Room(Heading):
     image = ImageChooserBlock(label="תצלום חדר")
     anchor = blocks.ChoiceBlock(
-        choices=[("entry", "מבואה"), ("dining", "חדר האוכל"), ("salon", "סלון")]
+        choices=[("entry", "מבואה"), ("dining", "חדר האוכל"), ("salon", "סלון"), ("sewing", "מכונת התפירה")]
     )
 
 

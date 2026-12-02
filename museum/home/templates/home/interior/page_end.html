@@ -1,0 +1,19 @@
+{% load static wagtailcore_tags %}
+{% if v %}
+  <div class="visit-reveal">
+    {% include "home/shared_footer.html" with footer_anchor="site-map" %}
+    {% if destination %}
+      <a class="next-chapter next-chapter--category" href="{% pageurl destination %}">
+        {% with prefix="museum/art/chapters/"|add:destination_art %}
+          <picture aria-hidden="true">
+            <source media="(max-width: 700px)" srcset="{% static prefix|add:'-small.webp' %}">
+            <img class="cover" src="{% static prefix|add:'.webp' %}" alt="" loading="lazy" decoding="async">
+          </picture>
+        {% endwith %}
+        <h2 data-text-reveal>{{ destination.title }}</h2>
+        <span class="btn primary">{% include "home/button_content.html" with label="להמשך" only %}</span>
+        <small>הפרק הבא</small>
+      </a>
+    {% endif %}
+  </div>
+{% endif %}

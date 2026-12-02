@@ -14,15 +14,6 @@
   background: var(--interior-paper);
   color: var(--interior-ink);
 }
-.interior-site .mast {
-  position: relative;
-  inset: auto;
-  display: flex;
-  justify-content: flex-start;
-  padding: 12px var(--interior-edge);
-}
-.interior-site:has(.interior--dark) .mast { background: var(--interior-ink); }
-.interior-site .mast nav { background-color: #253c36; }
 .interior {
   font: 400 clamp(17px, 1.86vw, 23px)/1.5 Heebo, Arial, sans-serif;
   overflow-wrap: anywhere;
@@ -106,7 +97,7 @@
 .interior-prose :is(p, ul, ol, h3, h4) + :is(p, ul, ol, h3, h4) { margin-block-start: 0.8em; }
 .interior-prose h3 + p { margin-block-start: 0.22em; }
 .interior-prose :is(ul, ol) { padding-inline-start: 1.3em; }
-.interior-prose a, .interior-footer a, .directory-detail a, .event-list a, .interior-pagination a {
+.interior-prose a, .directory-detail a, .event-list a, .interior-pagination a {
   text-decoration: underline;
 }
 .interior .interior-photo {
@@ -184,7 +175,7 @@
 .timeline-entry p + p { margin-block-start: 0.5em; }
 .timeline-entry figure { margin-block-start: 12px !important; }
 .entry-meta { color: var(--interior-muted); font-size: 0.86em; }
-.directory-results ul, .interior-featured, .interior-footer ul {
+.directory-results ul, .interior-featured {
   list-style: none;
   padding: 0;
   margin-block: 0.55em 0;
@@ -234,16 +225,6 @@
 }
 .interior-lightbox img { margin: 12px auto; max-width: 100%; max-height: 67svh; object-fit: contain; }
 .event-list { display: grid; gap: 12px; }
-.interior-footer {
-  background: var(--interior-tint);
-  padding-block: 26px 36px;
-  margin-block-start: 30px;
-  font-size: 0.82em;
-}
-.interior-footer h2 { font-size: 1.3em; }
-.interior-footer nav > ul { display: flex; flex-wrap: wrap; gap: 14px 28px; }
-.interior-footer nav li { min-height: 28px; }
-.interior-footer nav ul ul { margin-inline-start: 12px; }
 .interior-extra { padding-block: 35px; }
 .interior #divisions ul { columns: 3 200px; }
 .interior--paper .interior-band--tint {
@@ -258,7 +239,6 @@
 .interior--paper #albums { margin-block-start: 38px; }
 
 @media (max-width: 800px) {
-  .interior-site .mast { padding-inline: 16px; }
   .interior-site .mast nav { gap: 14px; }
 }
 @media (max-width: 700px) {

@@ -64,6 +64,15 @@ async function filmTime(page, expected) {
   return page.locator(".journey-take").evaluate(el => el.currentTime);
 }
 
+async function waitForRetreat(page, frame) {
+  const position = (frame - 200) / 31;
+  const retreat = position * position * (3 - 2 * position);
+  await page.waitForFunction(expected => {
+    const picture = document.querySelector(".journey-picture");
+    return Math.abs(Number(picture.style.getPropertyValue("--street-retreat")) - expected) < .01;
+  }, retreat);
+}
+
 for (const engine of [chromium, webkit]) {
   test(engine.name() + " — portrait to ink, moving street, comparison gallery and back", { timeout: 60000 }, async () => {
     const browser = await engine.launch(engine === chromium && process.env.CHROME_CHANNEL
@@ -129,44 +138,64 @@ for (const engine of [chromium, webkit]) {
         assert.equal(settled.deskWidth, viewport.width);
         assert.equal(settled.deskTop, 0);
         assert(settled.textBottom < 0);
-        const stops = [.458, .664, .884];
+        const stops = [.458, .664, .77];
+        const expected = [95, 140, 164].map(frame => frame / 24);
         const times = [];
-        const expected = [95, 140, 203].map(frame => frame / 24);
         for (const [index, stop] of stops.entries()) {
           await position(page, stop);
           times.push(await filmTime(page, expected[index]));
-          const pin = stage.locator(".map-pin").nth(index);
-          const info = await pin.evaluate(el => ({
-            target: el.dataset.open,
-            title: document.getElementById(el.dataset.open).content.querySelector("h2").textContent,
-            focusedRegion: !el.closest("section").inert,
-            reached: el.matches(":not([disabled])"),
-          }));
-          assert(info.focusedRegion && info.reached);
-          assert.equal(await stage.locator(".map-frame:not([inert]) .map-pin").count(), 1);
+          assert.equal(await stage.locator(".map-frame:not([inert]) .map-pin").count(), 0);
+        }
+        await position(page, .844);
+        await filmTime(page, 183 / 24);
+        await stage.locator(".map-end:not([inert])").waitFor();
+        const finalPins = stage.locator(".map-end .map-pin");
+        assert.equal(await finalPins.count(), 3);
+        const film = stage.locator("video");
+        const picture = stage.locator(".journey-picture");
+        assert.equal(await picture.evaluate(el => el.clientWidth), viewport.width);
+        const citrus = finalPins.nth(1);
+        await citrus.click();
+        await page.locator("#information[open] .fact-illustration img").waitFor();
+        await page.keyboard.press("Escape");
+        await page.locator("#information[open]").waitFor({ state: "hidden" });
+        await position(page, 1.041);
+        const finalTime = await filmTime(page, 231 / 24);
+        await waitForRetreat(page, 231);
+        const hitAreas = await finalPins.evaluateAll(items => items.map(item => item.getBoundingClientRect().toJSON()));
+        for (const [index, a] of hitAreas.entries()) {
+          assert(hitAreas.slice(0, index).every(b =>
+            a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top));
+        }
+        const titles = ["הגינה קדמה לבית", "קלמנטינות תמורת ירקות", "כשהכרכרה שקעה בחול"];
+        for (const [index, pin] of (await finalPins.all()).entries()) {
           const offset = await page.evaluate(() => scrollY);
           if (index === 1) { await pin.focus(); await page.keyboard.press("Enter"); }
           else await pin.click();
           const dialog = page.locator("#information[open]");
           await dialog.waitFor();
-          assert.equal(await dialog.locator("h2").textContent(), info.title);
+          assert.equal(await dialog.locator("h2").textContent(), titles[index]);
+          assert.equal(await dialog.locator("figcaption").textContent(), "איור בהשראת העדות · AI");
+          await dialog.locator("img").evaluate(img => img.decode());
           if (index === 1) await dialog.locator(".close").click();
           else await page.keyboard.press("Escape");
           await dialog.waitFor({ state: "hidden" });
           await pin.and(page.locator(":focus")).waitFor({ state: "attached" });
           assert.equal(await page.evaluate(() => scrollY), offset);
-          assert.equal(await stage.locator("video").evaluate(el => el.currentTime), times[index]);
+          assert.equal(await stage.locator("video").evaluate(el => el.currentTime), finalTime);
         }
-        const film = stage.locator("video");
-        const picture = stage.locator(".journey-picture");
         await position(page, .925);
-        await filmTime(page, 211 / 24);
+        await filmTime(page, 206 / 24);
+        await waitForRetreat(page, 206);
+        assert.equal(await stage.locator(".map-end:not([inert]) .map-pin").count(), 3);
         const widthDuringExit = await picture.evaluate(el => el.clientWidth);
         await position(page, .96);
-        await filmTime(page, 217 / 24);
+        await filmTime(page, 213 / 24);
+        await waitForRetreat(page, 213);
         assert(await picture.evaluate((el, earlier) => el.clientWidth < earlier, widthDuringExit));
         await position(page, 1.041);
         await filmTime(page, 231 / 24);
+        await waitForRetreat(page, 231);
         const gallery = page.locator("#then-now");
         const galleryBox = await gallery.boundingBox();
         const streetBox = await picture.boundingBox();
@@ -195,7 +224,8 @@ for (const engine of [chromium, webkit]) {
           assert.equal(await range.inputValue(), "1");
         }
         await position(page, .925);
-        await filmTime(page, 211 / 24);
+        await filmTime(page, 206 / 24);
+        await waitForRetreat(page, 206);
         assert.equal(await picture.evaluate(el => el.clientWidth), widthDuringExit);
         for (const index of [1, 0]) {
           await position(page, stops[index]);
@@ -222,7 +252,7 @@ for (const engine of [chromium, webkit]) {
         await stage.waitFor({ state: "detached" });
         assert.equal(await page.locator(".journey-take").count(), 0);
         assert.equal(await page.locator("#city .map-frame").count(), 3);
-        await page.locator(".map-2 .map-pin").click();
+        await page.locator(".map-end .map-pin").nth(1).click();
         await page.locator("#information[open]").waitFor();
         await page.keyboard.press("Escape");
         await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -231,7 +261,7 @@ for (const engine of [chromium, webkit]) {
         assert.deepEqual(errors, []);
         await page.close();
       }
-      for (const [hash, arrivalFrame] of [["#junction", 83], ["#street", 185]]) {
+      for (const [hash, arrivalFrame] of [["#junction", 83], ["#street", 183]]) {
         const direct = await browser.newPage();
         await direct.goto(new URL(hash, url).href);
         await filmTime(direct, arrivalFrame / 24);
@@ -240,7 +270,7 @@ for (const engine of [chromium, webkit]) {
       const fallback = await browser.newPage();
       await fallback.route("**/map-street/street-journey.mp4", route => route.abort());
       await fallback.goto(new URL("#city", url).href);
-      await fallback.locator("#city.map-story .map-3 .map-pin").click();
+      await fallback.locator("#city.map-story .map-end .map-pin").first().click();
       await fallback.locator("#information[open]").waitFor();
       assert.equal(await fallback.locator(".journey-take").count(), 0);
       await fallback.close();

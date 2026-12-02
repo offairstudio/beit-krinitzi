@@ -43,12 +43,11 @@ export async function loadHouseModel(url, canvas, centre, pitch, grid) {
     const target = axis(centre);
     let width, height;
     return {
-      draw(w, h, angle) {
+      draw(w, h, angle, unit) {
         if (width !== w || height !== h) {
           width = w;
           height = h;
           renderer.setSize(w, h, false);
-          const unit = Math.max((w < 600 ? 43 : 47) / w, 17 / h);
           camera.left = -w * unit / 2;
           camera.right = -camera.left;
           camera.top = h * unit * .46;

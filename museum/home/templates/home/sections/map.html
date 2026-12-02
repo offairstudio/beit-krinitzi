@@ -2,7 +2,7 @@
 <div class="map-story"
      id="city"
      {% if v.video %}data-film="{{ v.video }}"{% endif %}>
-  <section class="desk scene">{% include "home/photo.html" with picture=v.desk class="cover" %}<div class="desk-copy"><h2>{{ v.title }}</h2><p>{{ v.text }}</p><a class="btn" href="{{ v.url|museum_link }}">לסיפורה של רמת גן<span class="arr"></span></a></div>
+  <section class="desk scene">{% include "home/photo.html" with picture=v.desk class="cover" %}<div class="desk-copy"><h2>{{ v.title }}</h2><p>{{ v.text }}</p><a class="btn" href="{{ v.url|museum_link }}">{% include "home/button_content.html" with label="לסיפורה של רמת גן" only %}</a></div>
   </section>
   {% if v.video %}
     <div class="map-film" hidden>
@@ -10,17 +10,36 @@
       </video>
     </div>
   {% endif %}
-  {% for fact in v.facts %}
-    <section class="map-frame scene map-{{ forloop.counter }} {% if forloop.last %}map-end{% endif %}"
-             {% if forloop.first %}id="junction"{% elif forloop.last %}id="street"{% endif %}
-             aria-label="{{ fact.title }}">
+  {% for frame in v.facts %}
+    <section class="map-frame scene {% if forloop.last %}map-end{% endif %}"
+             {% if forloop.last %}id="street" aria-label="סיפורים מרמת גן של פעם"
+             {% elif forloop.first %}id="junction" aria-label="תכנית עיר גנים"
+             {% else %}aria-label="היישוב והפרדסים"{% endif %}>
       <div class="map-mat">
-        {% include "home/photo.html" with picture=fact.image class="cover" %}
-        <button class="map-pin"
-                data-open="fact-{{ forloop.counter }}"
-                aria-label="הידעת? {{ fact.title }}">+</button>
-        <button class="fact glass" data-open="fact-{{ forloop.counter }}"><strong>{{ fact.title }}</strong><p>{{ fact.text }}</p>{% include "home/photo.html" with picture=fact.detail_image sizes="225px" %}</button></div>
-      <template id="fact-{{ forloop.counter }}"><h2>{{ fact.title }}</h2><p>{{ fact.text }}</p>{% include "home/photo.html" with picture=fact.detail_image sizes="500px" %}</template>
+        {% include "home/photo.html" with picture=frame.image class="cover" %}
+        {% if forloop.last %}
+          <div class="street-facts">
+            {% for fact in v.facts %}
+              <button type="button" class="map-pin" data-open="fact-{{ forloop.counter }}"
+                      aria-controls="information" aria-haspopup="dialog" aria-label="הידעת? {{ fact.title }}">
+                <span class="plus" aria-hidden="true">+</span><span class="pin-label" aria-hidden="true">הידעת?</span>
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
     </section>
+  {% endfor %}
+  {% for fact in v.facts %}
+    <template id="fact-{{ forloop.counter }}">
+      <h2>{{ fact.title }}</h2>
+      {% if fact.detail_image %}
+        <figure class="fact-illustration">
+          {% include "home/photo.html" with picture=fact.detail_image sizes="(max-width: 520px) 82vw, 420px" %}
+          {% if fact.detail_credit %}<figcaption>{{ fact.detail_credit }}</figcaption>{% endif %}
+        </figure>
+      {% endif %}
+      <p>{{ fact.text }}</p>
+    </template>
   {% endfor %}
 </div>

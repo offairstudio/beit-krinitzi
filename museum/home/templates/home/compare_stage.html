@@ -1,0 +1,20 @@
+{% load static wagtailimages_tags %}
+<div class="compare-stage">
+  {% if not pair.after or pair.before.has_focal_point %}
+    {% srcset_image pair.before fill-{480x335,840x586,1200x837}-c100 format-webp sizes=compare_sizes alt=pair.before.title loading="lazy" decoding="async" class="before" %}
+  {% else %}
+    {% include "home/photo.html" with picture=pair.before class="before" sizes=compare_sizes %}
+  {% endif %}
+  {% if pair.after %}
+    {% include "home/photo.html" with picture=pair.after class="after" sizes=compare_sizes %}
+    <div class="handle" aria-hidden="true">
+      <span><img src="{% static 'museum/art/compare-chevron.svg' %}" alt=""><img src="{% static 'museum/art/compare-chevron.svg' %}" alt=""></span>
+    </div>
+    <input type="range" min="0" max="100" value="59"
+           aria-label="השוואה בין אז לעכשיו — {{ pair.title }}"
+           {% if compare_disabled %}disabled{% endif %} dir="ltr">
+  {% endif %}
+  {% if compare_count > 1 %}
+    <button type="button" class="pair-preview" aria-label="להצגת המקום — {{ pair.title }}"></button>
+  {% endif %}
+</div>

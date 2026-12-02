@@ -1,15 +1,41 @@
 // Coordinates follow the Blender survey, in metres (Z up).
-const rooms = {
-  archive: { xyz: [1.2, .45, 3.25], face: -.52, span: .66 },
-  interior: { xyz: [8.5, 1.2, 3.05], face: -.34, span: .53 },
-  entry: { xyz: [3.0, 2.4, 2.35], face: -1.28, span: .65 },
-  dining: { xyz: [7.25, 2.7, 2.7], face: .53, span: .48 },
-  salon: { xyz: [12.65, 2.7, 2.65], face: 1.56, span: .68 },
+const anchors = {
+  archive: [8.2, -.8, 3.2],
+  interior: [-4.55, -6.25, .95],
+  entry: [2.8, 2.35, 2.55],
+  dining: [7.3, 4.1, 2.27],
+  salon: [13.25, 4.05, 2.82],
+  sewing: [-5.11, -8.53, 1.17],
 };
 const openingAngle = -0.29;
 const centre = [7, 0, 3.5];
 const pitch = 0.31;
 const siteGrid = { left: -11, right: 26, front: -17, back: -9, height: -0.22 };
+
+function separatePins(points, width, height) {
+  const gap = 44;
+  for (let pass = 0; pass < 8; pass++) {
+    let overlaps = false;
+    for (const [index, point] of points.entries()) {
+      for (let prior = 0; prior < index; prior++) {
+        const other = points[prior];
+        const dx = point.x - other.x;
+        const dy = point.y - other.y;
+        const distance = Math.hypot(dx, dy);
+        if (distance >= gap - .2) continue;
+        overlaps = true;
+        const offset = distance ? (gap - distance) / 2 : gap / 2;
+        const x = distance ? dx / distance * offset : offset;
+        const y = distance ? dy / distance * offset : 0;
+        point.x = Math.max(22, Math.min(width - 22, point.x + x));
+        point.y = Math.max(22, Math.min(height - 22, point.y + y));
+        other.x = Math.max(22, Math.min(width - 22, other.x - x));
+        other.y = Math.max(22, Math.min(height - 22, other.y - y));
+      }
+    }
+    if (!overlaps) break;
+  }
+}
 
 async function loadWire(section, canvas) {
   const response = await fetch(section.dataset.mesh);
@@ -21,7 +47,7 @@ async function loadWire(section, canvas) {
   if (!ctx) throw Error("House canvas unavailable");
 
   return {
-    draw(w, h, angle) {
+    draw(w, h, angle, unit) {
       const density = Math.min(devicePixelRatio, 2);
       const width = Math.round(w * density), height = Math.round(h * density);
       if (canvas.width !== width || canvas.height !== height) {
@@ -36,7 +62,7 @@ async function loadWire(section, canvas) {
       ctx.rect(inset, 0, w - inset * 2, h * .96);
       ctx.clip();
       const cs = Math.cos(angle), sn = Math.sin(angle);
-      const scale = Math.min(w / (w < 600 ? 43 : 47), h / 17);
+      const scale = 1 / unit;
       const rightX = cs * scale, rightY = -sn * scale;
       const downX = -sn * Math.sin(pitch) * scale, downY = -cs * Math.sin(pitch) * scale;
       const downZ = -Math.cos(pitch) * scale;
@@ -81,44 +107,20 @@ export async function createHouseViewer(section) {
   let wire, textured;
   let wireWidth, wireHeight, wireAngle;
   const pins = [...view.querySelectorAll(".room-pin")];
-  const cards = [...view.querySelectorAll(".house-inset")];
+  for (const pin of pins) {
+    const line = document.createElement("span");
+    line.className = "room-pin-line";
+    line.setAttribute("aria-hidden", "true");
+    pin.append(line);
+  }
+  const information = document.getElementById("information");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let angle = openingAngle;
   let idleOffset = 0, idleTime = 0, lastIdleFrame = 0;
-  let inView = false, pointerOver = false;
+  let inView = false;
   let frame = 0;
   let dragging;
-  let selected;
-
-  function showPhoto(pin) {
-    selected?.setAttribute("aria-expanded", "false");
-    selected = pin;
-    for (const card of cards) {
-      const open = pin?.getAttribute("aria-controls") === card.id;
-      card.hidden = !open;
-      if (open) {
-        for (const photo of card.querySelectorAll("[data-house-photo]")) {
-          photo.hidden = photo.dataset.housePhoto !== pin.dataset.photo;
-        }
-      }
-    }
-    pin?.setAttribute("aria-expanded", "true");
-    schedule();
-  }
-  for (const pin of pins) {
-    pin.addEventListener("click", () => {
-      showPhoto(pin.dataset.photo && pin !== selected ? pin : null);
-    });
-  }
-  function closePhoto() {
-    const trigger = selected;
-    showPhoto(null);
-    (trigger?.hidden ? canvas : trigger)?.focus({ preventScroll: true });
-  }
-  for (const card of cards) card.querySelector("button").addEventListener("click", closePhoto);
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && selected && !document.querySelector("dialog[open]")) closePhoto();
-  });
+  information?.addEventListener("close", schedule);
 
   function draw(now) {
     frame = 0;
@@ -126,7 +128,8 @@ export async function createHouseViewer(section) {
     if (!w || !h) return;
     const facingFront = Math.acos(Math.cos(angle - openingAngle)) < .25;
     const idle = textured && inView && facingFront && !document.hidden && !reducedMotion.matches
-      && !dragging && !selected && !pointerOver && !view.querySelector(":focus-visible")
+      && !dragging && !information?.open
+      && (document.documentElement.hasAttribute("data-pointer-input") || !view.querySelector(":focus-visible"))
       && !section.classList.contains("house-tracing");
     if (idle) {
       if (lastIdleFrame) idleTime += Math.min(now - lastIdleFrame, 50);
@@ -137,11 +140,12 @@ export async function createHouseViewer(section) {
       lastIdleFrame = 0;
     }
     const orientation = angle + idleOffset;
-    let project = textured?.draw(w, h, orientation);
+    const unit = Math.max((w < 600 ? 43 : 47) / w, 17 / h);
+    let project = textured?.draw(w, h, orientation, unit);
     // Repaint the survey only while its lines contribute to the composition.
     if (wire && (!textured || section.classList.contains("house-tracing"))) {
       if (!textured || w !== wireWidth || h !== wireHeight || orientation !== wireAngle) {
-        const wireProjection = wire.draw(w, h, orientation);
+        const wireProjection = wire.draw(w, h, orientation, unit);
         project ??= wireProjection;
         wireWidth = w;
         wireHeight = h;
@@ -149,18 +153,21 @@ export async function createHouseViewer(section) {
       }
     }
     if (!project) return;
+    const points = [];
     for (const pin of pins) {
-      const room = rooms[pin.dataset.anchor];
-      if (!room) continue;
-      const [x, y] = project(room.xyz);
-      const distance = Math.acos(Math.cos(orientation - room.face));
-      const exposure = Math.max(0, Math.min(1, (room.span - distance) / .15));
-      pin.hidden = !exposure || x < 16 || x > w - 16 || y < 16 || y > h - 16;
-      pin.inert = pin.hidden || exposure < .45;
-      pin.style.setProperty("--pin-exposure", exposure);
-      if (pin === selected && pin.inert) showPhoto(null);
+      const anchor = anchors[pin.dataset.anchor];
+      if (!anchor) continue;
+      const [x, y] = project(anchor);
+      pin.hidden = x < 16 || x > w - 16 || y < 16 || y > h - 16;
+      if (!pin.hidden) points.push({ pin, x, y, anchorX: x, anchorY: y });
+    }
+    separatePins(points, w, h);
+    for (const { pin, x, y, anchorX, anchorY } of points) {
+      const dx = anchorX - x, dy = anchorY - y;
       pin.style.left = x + "px";
       pin.style.top = y + "px";
+      pin.style.setProperty("--pin-line", Math.hypot(dx, dy) + "px");
+      pin.style.setProperty("--pin-bearing", Math.atan2(dy, dx) + "rad");
     }
   }
   function schedule() {
@@ -172,15 +179,6 @@ export async function createHouseViewer(section) {
     inView = entry.isIntersecting;
     schedule();
   }, { threshold: .15 }).observe(view);
-  view.addEventListener("pointerenter", (event) => {
-    if (event.pointerType === "touch") return;
-    pointerOver = true;
-    schedule();
-  });
-  view.addEventListener("pointerleave", () => {
-    pointerOver = false;
-    schedule();
-  });
   view.addEventListener("focusin", schedule);
   view.addEventListener("focusout", schedule);
   reducedMotion.addEventListener("change", () => {

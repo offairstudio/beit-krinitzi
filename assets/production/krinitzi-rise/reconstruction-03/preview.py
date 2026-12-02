@@ -1,6 +1,8 @@
 """Show the current film plates inside the local museum homepage."""
+from hashlib import blake2s
 import os
 from pathlib import Path
+import re
 import sys
 from socketserver import ThreadingMixIn
 from wsgiref.simple_server import WSGIServer, make_server
@@ -11,6 +13,8 @@ MAP_REVIEW = SHOT.parents[1] / "map-journey" / "frames-v1"
 MAP_TAKE = MAP_REVIEW.parent / "take-01" / "site-demo"
 MAP_STREET = MAP_REVIEW.parent / "street-take-01" / "site-demo"
 MUSEUM = SHOT.parents[3] / "museum"
+STATIC = MUSEUM / "home/static/museum"
+VERSIONED_ASSET = re.compile(r"^/_preview/[0-9a-f]{16}(?=/static/museum/)")
 sys.path.insert(0, str(MUSEUM))
 os.environ["MUSEUM_ENV"] = "local"
 os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings"
@@ -30,12 +34,8 @@ from home.share_preview import render_homepage
 
 
 def preview(request):
-    static = MUSEUM / "home/static/museum"
-    assets = ("site.css", "site.js")
-    revision = "-".join(str((static / name).stat().st_mtime_ns) for name in assets)
     return render_homepage(
         request,
-        asset_revision=revision,
         has_rise=(CURRENT_PLATES / "rise.mp4").is_file(),
         has_leaves=(CURRENT_PLATES / "leaves.mp4").is_file(),
         has_settling=(CURRENT_PLATES / "settling.mp4").is_file(),
@@ -49,6 +49,23 @@ def map_frames(request):
 
 urlpatterns = [path("", preview), path("map-frames/", map_frames), *site_urls]
 settings.ROOT_URLCONF = __name__
+
+
+def preview_assets(application):
+    def serve(environ, start_response):
+        path = environ["PATH_INFO"]
+        match = VERSIONED_ASSET.match(path)
+        if match:
+            environ = {**environ, "PATH_INFO": path[match.end():]}
+        elif path.endswith("/"):
+            # A versioned directory also changes the URL of every relative CSS and JS import.
+            assets = sorted(file for suffix in ("*.css", "*.js") for file in STATIC.rglob(suffix))
+            stamps = "\n".join(f"{file.relative_to(STATIC)}:{file.stat().st_mtime_ns}" for file in assets)
+            revision = blake2s(stamps.encode(), digest_size=8).hexdigest()
+            environ = {**environ, "museum.preview_asset_prefix": f"/_preview/{revision}"}
+        return application(environ, start_response)
+
+    return serve
 
 
 class LocalServer(ThreadingMixIn, WSGIServer):
@@ -67,5 +84,5 @@ if __name__ == "__main__":
         app.add_files(MAP_STREET, prefix="map-street/")
     for folder in ("frames", "review"):
         app.add_files(MAP_REVIEW / folder, prefix=f"map-frames/{folder}/")
-    with make_server("127.0.0.1", 8775, app, server_class=LocalServer) as server:
+    with make_server("127.0.0.1", 8775, preview_assets(app), server_class=LocalServer) as server:
         server.serve_forever()

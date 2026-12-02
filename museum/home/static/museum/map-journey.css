@@ -37,8 +37,9 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
   background: var(--page);
-  filter: blur(24px) brightness(.42) saturate(.7);
+  filter: blur(24px) brightness(.45) saturate(.75);
   transform: scale(1.15);
 }
 .journey-take {
@@ -72,7 +73,7 @@
   top: calc(var(--handoff-distance) + .41 * var(--travel) + var(--mast-clearance));
 }
 .street-arrival {
-  top: calc(var(--handoff-distance) + .82 * var(--travel) + var(--mast-clearance));
+  top: calc(var(--handoff-distance) + var(--street-arrival-progress, 1) * var(--travel) + var(--mast-clearance));
 }
 .journey-stage {
   position: sticky;
@@ -166,58 +167,8 @@
 }
 .journey-stage .map-mat {
   inset: 0;
+  aspect-ratio: auto;
   transform: none;
-}
-.journey-stage .fact {
-  display: none;
-}
-.journey-stage .map-pin {
-  pointer-events: auto;
-}
-.journey-stage [inert] .map-pin {
-  pointer-events: none;
-}
-.journey-stage .map-pin {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  padding: 5px 5px 5px .8rem;
-  min-height: 44px;
-  height: auto;
-  color: var(--cream);
-  background: var(--glass);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgb(253 230 197 / 55%);
-  border-radius: var(--radius-small);
-  transform: translate(-50%, calc(-100% - 15px));
-  font: 500 1rem/1 Rubik, sans-serif;
-  white-space: nowrap;
-}
-.journey-stage .map-pin::before,
-.journey-stage .map-pin::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  background: var(--cream);
-}
-.journey-stage .map-pin::before {
-  top: 100%;
-  width: 1px;
-  height: 15px;
-}
-.journey-stage .map-pin::after {
-  top: calc(100% + 12px);
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  transform: translateX(-50%);
-}
-.journey-stage .map-pin .plus {
-  min-width: 30px;
-  height: 30px;
-}
-.journey-stage .map-pin:is(:hover, :focus-visible) .plus {
-  background: var(--action);
 }
 @media (max-width: 700px) {
   .map-journey > .desk {

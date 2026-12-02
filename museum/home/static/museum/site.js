@@ -4,6 +4,15 @@ import { enableFilms } from "./motion.js";
 
 const root = document.documentElement;
 root.classList.add("enhanced");
+// Native focus restoration can transfer the keyboard ring to a mouse-clicked button in Safari.
+document.addEventListener("pointerdown", () => root.setAttribute("data-pointer-input", ""), true);
+document.addEventListener("keydown", event => {
+  if (event.key === "Tab" || event.key.startsWith("Arrow")) root.removeAttribute("data-pointer-input");
+}, true);
+for (const eventName of ["pageswap", "pagereveal"]) {
+  // A fast second navigation or tab switch may skip a native page transition.
+  window.addEventListener(eventName, event => { event.viewTransition?.ready.catch(() => {}); });
+}
 if (demoFontsRequested()) enableDemoFonts();
 const menu = document.querySelector(".menu-toggle");
 const links = document.querySelector(".nav-links");
@@ -33,7 +42,16 @@ if (dialog) {
   const content = dialog.querySelector(".dialog-content");
   const close = dialog.querySelector(".close");
   let opener;
+  async function closeInformation() {
+    if (!dialog.open || dialog.hasAttribute("data-closing")) return;
+    dialog.setAttribute("data-closing", "");
+    const fade = dialog.getAnimations().find(animation => animation.transitionProperty === "opacity");
+    if (fade) await fade.finished.catch(() => {});
+    if (dialog.open) dialog.close();
+    dialog.removeAttribute("data-closing");
+  }
   document.addEventListener("click", (event) => {
+    if (dialog.hasAttribute("data-closing")) return;
     const trigger = event.target.closest("[data-open]");
     if (!trigger) return;
     const source = document.getElementById(trigger.dataset.open);
@@ -50,7 +68,11 @@ if (dialog) {
     if (!dialog.open) dialog.showModal();
     close.focus({ preventScroll: true });
   });
-  close.addEventListener("click", () => dialog.close());
+  close.addEventListener("click", closeInformation);
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeInformation();
+  });
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) {
       const box = dialog.getBoundingClientRect();
@@ -60,17 +82,66 @@ if (dialog) {
         event.clientY < box.top ||
         event.clientY > box.bottom
       )
-        dialog.close();
+        closeInformation();
     }
   });
   dialog.addEventListener("close", () => {
     if (dialog.open) return;
+    dialog.removeAttribute("data-closing");
     content.replaceChildren();
     // A keyboard user may have already moved on before the close event runs.
     if (document.activeElement === document.body || dialog.contains(document.activeElement)) {
       opener?.focus({ preventScroll: true });
     }
   });
+}
+
+for (const range of document.querySelectorAll(".compare-stage input[type=range]")) {
+  const stage = range.parentElement;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let split = range.valueAsNumber;
+  let frame = 0;
+  let lastTime = 0;
+
+  function draw(value) {
+    split = value;
+    stage.style.setProperty("--split", value + "%");
+  }
+  function update() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    draw(range.valueAsNumber);
+  }
+  function ease(now) {
+    const target = range.valueAsNumber;
+    const elapsed = now - lastTime;
+    lastTime = now;
+    const remaining = target - split;
+    if (range.disabled || reducedMotion.matches || Math.abs(remaining) < 0.12) {
+      frame = 0;
+      draw(target);
+      return;
+    }
+    draw(split + remaining * (1 - Math.exp(-elapsed / 56)));
+    frame = requestAnimationFrame(ease);
+  }
+  function followPointer(event) {
+    if (range.disabled || event.pointerType !== "mouse") return;
+    const { left, width } = stage.getBoundingClientRect();
+    if (!width) return;
+    range.valueAsNumber = (event.clientX - left) / width * 100;
+    if (reducedMotion.matches) {
+      update();
+    } else if (!frame) {
+      lastTime = performance.now();
+      frame = requestAnimationFrame(ease);
+    }
+  }
+
+  range.addEventListener("input", update);
+  stage.addEventListener("pointerenter", followPointer);
+  stage.addEventListener("pointermove", followPointer);
+  draw(split);
 }
 
 for (const section of document.querySelectorAll(".comparison")) {
@@ -83,63 +154,21 @@ for (const section of document.querySelectorAll(".comparison")) {
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let active = 0;
   const ranges = pairs.map((pair) => pair.querySelector("input"));
-  for (const range of ranges.filter(Boolean)) {
-    const stage = range.parentElement;
-    let split = range.valueAsNumber;
-    let frame = 0;
-    let lastTime = 0;
-
-    function draw(value) {
-      split = value;
-      stage.style.setProperty("--split", value + "%");
-    }
-    function update() {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      draw(range.valueAsNumber);
-    }
-    function ease(now) {
-      const target = range.valueAsNumber;
-      const elapsed = now - lastTime;
-      lastTime = now;
-      const remaining = target - split;
-      if (range.disabled || reducedMotion.matches || Math.abs(remaining) < 0.12) {
-        frame = 0;
-        draw(target);
-        return;
-      }
-      draw(split + remaining * (1 - Math.exp(-elapsed / 56)));
-      frame = requestAnimationFrame(ease);
-    }
-    function followPointer(event) {
-      if (range.disabled || event.pointerType !== "mouse") return;
-      const { left, width } = stage.getBoundingClientRect();
-      if (!width) return;
-      range.valueAsNumber = (event.clientX - left) / width * 100;
-      if (reducedMotion.matches) {
-        update();
-      } else if (!frame) {
-        lastTime = performance.now();
-        frame = requestAnimationFrame(ease);
-      }
-    }
-
-    range.addEventListener("input", update);
-    stage.addEventListener("pointerenter", followPointer);
-    stage.addEventListener("pointermove", followPointer);
-    draw(split);
-  }
   if (controls) {
-    const rotation = controls.querySelector(".pair-rotation");
+    const autoplayDuration = 5000;
+    const reviewDuration = 15000;
+    const hoverCapable = matchMedia("(any-hover: hover)");
     const previews = pairs.map((pair) => pair.querySelector(".pair-preview"));
+    const stages = pairs.map((pair) => pair.querySelector(".compare-stage"));
     const archivePhotos = pairs.map((pair) => pair.querySelector(".before"));
-    let playing = !section.hasAttribute("data-place-selected");
+    const progressFills = pairs.map((pair) => pair.querySelector(".pair-progress-fill"));
     let visible = false;
-    let inspecting = false;
-    let timer = 0;
+    let manuallyPaused = false;
+    let playbackFocus;
+    let press;
+    let rotation;
 
     function show(index, announce = true) {
-      if (index < 0 || index >= pairs.length || (announce && index === active)) return;
       active = index;
       const count = pairs.length;
       const nextCount = Math.min(3, Math.ceil((count - 1) / 2));
@@ -156,9 +185,8 @@ for (const section of document.querySelectorAll(".comparison")) {
         pair.setAttribute("aria-hidden", String(slot === "hidden"));
         archivePhotos[position]?.setAttribute("aria-hidden", String(slot !== "front"));
         if (ranges[position]) ranges[position].disabled = position !== active;
+        stages[position].tabIndex = slot === "front" && !ranges[position] ? 0 : -1;
       });
-      previous.setAttribute("aria-disabled", String(active === 0));
-      next.setAttribute("aria-disabled", String(active === pairs.length - 1));
       if (announce) announcement.textContent = pairs[active].querySelector("h3").textContent;
     }
     const initial = pairs.findIndex(pair => pair.dataset.slot === "front");
@@ -166,76 +194,110 @@ for (const section of document.querySelectorAll(".comparison")) {
     controls.hidden = false;
     requestAnimationFrame(() => { section.dataset.ready = ""; });
 
-    function scheduleRotation() {
-      clearTimeout(timer);
+    function syncRotation() {
+      if (!rotation) return;
       const focus = document.activeElement;
-      if (!playing || !visible || document.hidden || reducedMotion.matches || inspecting ||
-          (focus !== rotation && section.contains(focus))) return;
-      timer = setTimeout(() => {
+      if (!visible || document.hidden || reducedMotion.matches || manuallyPaused || press ||
+          (focus !== playbackFocus && deck.contains(focus) && focus.matches(":focus-visible"))) {
+        if (rotation.playState === "running") rotation.pause();
+        return;
+      }
+      if (rotation.playState === "finished") {
         show((active + 1) % pairs.length, false);
-        scheduleRotation();
-      }, 5000);
+        startRotation(autoplayDuration);
+      } else {
+        const rate = hoverCapable.matches && stages[active].matches(":hover") ? 0.25 : 1;
+        rotation.updatePlaybackRate(rate);
+        if (rotation.playState === "paused") rotation.play();
+      }
     }
 
-    function updateRotation() {
-      rotation.hidden = reducedMotion.matches;
-      rotation.toggleAttribute("data-playing", playing);
-      rotation.setAttribute("aria-label", playing ? "השהיית מעבר אוטומטי" : "הפעלת מעבר אוטומטי");
-      scheduleRotation();
+    function startRotation(duration) {
+      rotation?.cancel();
+      rotation = progressFills[active].animate(
+        [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
+        { duration, fill: "both" },
+      );
+      rotation.pause();
+      rotation.onfinish = syncRotation;
+      syncRotation();
     }
 
-    function stopRotation() {
-      if (!playing) return;
-      playing = false;
-      updateRotation();
+    function choose(index) {
+      show(index);
+      startRotation(reviewDuration);
+    }
+
+    function toggleRotation() {
+      if (reducedMotion.matches) return;
+      if (rotation) manuallyPaused = !manuallyPaused;
+      if (!manuallyPaused) playbackFocus = document.activeElement;
+      announcement.textContent = manuallyPaused ? "המעבר האוטומטי הושהה" : "המעבר האוטומטי חודש";
+      if (rotation) syncRotation();
+      else startRotation(autoplayDuration);
     }
 
     const visibility = new IntersectionObserver(([entry]) => {
       visible = entry.intersectionRatio >= 0.5;
-      if (!visible) inspecting = false;
-      scheduleRotation();
+      syncRotation();
     }, { threshold: 0.5 });
     visibility.observe(deck);
-    document.addEventListener("visibilitychange", scheduleRotation);
-    reducedMotion.addEventListener("change", updateRotation);
-    section.addEventListener("focusin", scheduleRotation);
-    section.addEventListener("focusout", () => queueMicrotask(scheduleRotation));
-    deck.addEventListener("pointermove", (event) => {
-      if (event.pointerType !== "mouse" || !event.target.closest('[data-slot="front"] .compare-stage') || inspecting) return;
-      inspecting = true;
-      scheduleRotation();
+    if (!section.hasAttribute("data-place-selected")) startRotation(autoplayDuration);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) press = null;
+      syncRotation();
     });
-    for (const stage of deck.querySelectorAll(".compare-stage")) {
-      stage.addEventListener("pointerleave", () => {
-        if (!inspecting) return;
-        inspecting = false;
-        scheduleRotation();
-      });
+    reducedMotion.addEventListener("change", syncRotation);
+    deck.addEventListener("focusin", syncRotation);
+    deck.addEventListener("focusout", () => {
+      playbackFocus = null;
+      queueMicrotask(syncRotation);
+    });
+    for (const [index, stage] of stages.entries()) {
+      if (!ranges[index]) {
+        stage.setAttribute("role", "group");
+        stage.setAttribute("aria-label", "השהיה והמשך של המעבר האוטומטי");
+      }
+      (ranges[index] || stage).setAttribute("aria-keyshortcuts", "Enter");
+      stage.addEventListener("pointerenter", syncRotation);
+      stage.addEventListener("pointerleave", syncRotation);
     }
     deck.addEventListener("pointerdown", (event) => {
-      if (event.target.matches('input[type="range"]')) stopRotation();
+      const stage = stages[active];
+      if (event.button !== 0 || !event.isPrimary || !stage.contains(event.target)) return;
+      press = { stage, id: event.pointerId, x: event.clientX, y: event.clientY, dragged: false };
+      syncRotation();
     });
-    deck.addEventListener("input", stopRotation);
-    rotation.addEventListener("click", () => {
-      playing = !playing;
-      updateRotation();
+    function moved(event) {
+      return Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6;
+    }
+    document.addEventListener("pointermove", (event) => {
+      if (event.pointerId === press?.id && moved(event)) press.dragged = true;
     });
-    updateRotation();
+    document.addEventListener("pointerup", (event) => {
+      if (event.pointerId !== press?.id) return;
+      const tap = !press.dragged && !moved(event) && press.stage === stages[active] &&
+        press.stage.contains(event.target);
+      press = null;
+      if (tap) toggleRotation();
+      else syncRotation();
+    });
+    document.addEventListener("pointercancel", (event) => {
+      if (event.pointerId !== press?.id) return;
+      press = null;
+      syncRotation();
+    });
+    deck.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || !stages[active].contains(event.target) || reducedMotion.matches) return;
+      event.preventDefault();
+      if (!event.repeat) toggleRotation();
+    });
 
-    previous.addEventListener("click", () => {
-      if (active === 0) return;
-      stopRotation();
-      show(active - 1);
-    });
-    next.addEventListener("click", () => {
-      if (active === pairs.length - 1) return;
-      stopRotation();
-      show(active + 1);
-    });
+    previous.addEventListener("click", () => choose((active - 1 + pairs.length) % pairs.length));
+    next.addEventListener("click", () => choose((active + 1) % pairs.length));
     previews.forEach((preview, index) => {
       preview.addEventListener("click", (event) => {
-        stopRotation();
-        show(index);
+        choose(index);
         if (event.detail === 0) {
           const target = ranges[index] || pairs[index].querySelector("h3");
           target.focus({ preventScroll: true });
@@ -261,6 +323,20 @@ if (house) {
   observer.observe(house);
 }
 enableFilms();
+
+if ("IntersectionObserver" in window) {
+  const reveals = new IntersectionObserver((entries, observer) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.dataset.textRevealState = "visible";
+      observer.unobserve(entry.target);
+    }
+  }, { rootMargin: "0px 0px -8% 0px" });
+  for (const element of document.querySelectorAll("[data-text-reveal]")) {
+    element.dataset.textRevealState = "waiting";
+    reveals.observe(element);
+  }
+}
 
 if (location.hash === "#then-now" && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
   // The opening sequence can shift the gallery after the browser resolves its fragment.

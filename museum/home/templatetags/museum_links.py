@@ -1,4 +1,8 @@
 from django import template
+from django.templatetags.static import static
+from wagtail.models import Site
+
+from home.chapter_design import CHAPTERS
 
 register = template.Library()
 
@@ -21,3 +25,46 @@ DESTINATIONS = {
 @register.filter
 def museum_link(value):
     return DESTINATIONS.get(value, value)
+
+
+@register.simple_tag
+def museum_place_url(key):
+    from home.places import place_url
+
+    return place_url(key)
+
+
+@register.simple_tag
+def museum_house_items(house):
+    from home.house_items import house_items
+
+    return house_items(house)
+
+
+def museum_asset_url(request, name):
+    prefix = request.META.get("museum.preview_asset_prefix", "") if request else ""
+    return prefix + static(name)
+
+
+@register.simple_tag(takes_context=True)
+def museum_asset(context, name):
+    return museum_asset_url(context.get("request"), name)
+
+
+@register.inclusion_tag("home/interior/page_end.html", takes_context=True)
+def museum_interior_end(context):
+    request = context.get("request")
+    if not request:
+        return {}
+    root = Site.find_for_request(request).root_page.specific
+    visit = next((section.value for section in root.sections if section.block_type == "visit"), None)
+    category = request.path.strip("/").split("/", 1)[0]
+    following = {
+        "the-house": "city", "city": "events", "events": "visit", "visit": "the-house",
+    }.get(category, "the-house")
+    return {
+        "request": request,
+        "v": visit,
+        "destination": root.get_children().live().public().filter(slug=following).first(),
+        "destination_art": CHAPTERS[f"/{following}/"].image,
+    }

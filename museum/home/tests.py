@@ -84,8 +84,9 @@ class EditorialFlowTests(TestCase):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertContains(response, f"<h1>{title}</h1>", html=True)
-                self.assertContains(response, 'aria-label="עץ האתר"')
-                self.assertContains(response, f'href="{path}"')
+                self.assertContains(response, 'aria-label="ניווט תחתון"')
+                self.assertContains(response, 'class="next-chapter next-chapter--category"')
+                self.assertContains(response, 'href="/visit/"')
         for path in ("/the-house/", "/city/", "/events/", "/visit/"):
             self.assertContains(home, f'href="{path}"')
 
@@ -104,6 +105,32 @@ class EditorialFlowTests(TestCase):
         gallery = self.client.get("/the-house/archive/", {"album": "subject2"})
         self.assertEqual(gallery.context["gallery_entries"].count(), 4)
         self.assertContains(gallery, "data-enlarge", count=4)
+
+    def test_place_details_and_house_item_links(self):
+        home = self.client.get("/")
+        self.assertContains(home, 'href="/city/places/cinema-ordea/"')
+        self.assertContains(home, 'href="/the-house/objects/entry/"')
+        places = self.client.get("/city/directory/", {"q": "קולנוע אורדע", "kind": "places"})
+        self.assertContains(places, 'href="/city/places/cinema-ordea/"')
+        orda = self.client.get("/city/places/cinema-ordea/")
+        self.assertContains(orda, "<h1>קולנוע אורדע</h1>", html=True)
+        self.assertContains(orda, "בניית קולנוע אורדע, 1937")
+        self.assertContains(orda, 'class="place-compare"')
+        self.assertContains(orda, 'class="compare-stage"')
+        self.assertContains(orda, 'class="visit" id="site-map"')
+        self.assertContains(orda, 'class="next-chapter next-chapter--category" href="/events/"')
+        elite = self.client.get("/city/places/elite-factory/")
+        self.assertContains(elite, "חזיתו המעוגלת הפכה לסימן ההיכר")
+        self.assertContains(elite, "https://hdl.loc.gov/loc.pnp/matpc.04316")
+        amphitheatre = self.client.get("/city/places/abraham-garden-amphitheatre/")
+        self.assertContains(amphitheatre, "טריבונות האמפיתיאטרון וקיר הבמה")
+        self.assertContains(amphitheatre, "אירוע באמפיתיאטרון עם שושנה דמארי")
+        garden = self.client.get("/city/places/abraham-garden/")
+        self.assertContains(garden, "<h1>גן אברהם</h1>", html=True)
+        self.assertNotContains(garden, 'class="place-compare"')
+        self.assertContains(self.client.get("/the-house/objects/entry/"), "<h1>קיר התמונות</h1>", html=True)
+        self.assertEqual(self.client.get("/the-house/objects/unknown/").status_code, 404)
+        self.assertEqual(self.client.get("/city/places/krinitzi-street/").status_code, 404)
 
     def test_calendar_filters_and_keeps_past_and_drafts_out_of_schedule(self):
         tomorrow = timezone.localdate() + timedelta(days=1)

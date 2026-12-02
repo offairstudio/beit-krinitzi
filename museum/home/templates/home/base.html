@@ -1,4 +1,4 @@
-{% load static %}
+{% load static museum_links %}
 <!DOCTYPE html>
 <html lang="he" dir="rtl"{% if webfont_stylesheet %} class="has-display-fonts"{% endif %}>
   <head>
@@ -9,12 +9,12 @@
           content="{{ page.search_description|default:page.title }}">
     <title>{{ page.seo_title|default:page.title }}{% if page.slug != "museum" %} · בית קריניצי{% endif %}</title>
     <link rel="icon" href="{% static 'museum/art/palms.svg' %}">
-    <link rel="stylesheet" href="{% static 'museum/site.css' %}">
+    <link rel="stylesheet" href="{% museum_asset 'museum/site.css' %}">
     {% block styles %}{% endblock %}
     {% if webfont_stylesheet %}
       <link rel="stylesheet" href="{% static webfont_stylesheet %}">
     {% endif %}
-    <script type="module" src="{% static 'museum/site.js' %}"></script>
+    <script type="module" src="{% museum_asset 'museum/site.js' %}"></script>
   </head>
   <body{% if interior_page %} class="interior-site"{% endif %}>
     <a class="skip" href="#main">דילוג לתוכן</a>
@@ -34,7 +34,7 @@
           <a href="/city/">סיפורה של רמת גן</a>
           <a href="/events/">אירועים ופעילויות</a>
         </div>
-        <a class="btn primary" href="/visit/">לביקור במוזיאון<span class="arr"></span></a>
+        <a class="btn primary" href="/visit/">{% include "home/button_content.html" with label="לביקור במוזיאון" only %}</a>
       </nav>
     </header>
     <main id="main">

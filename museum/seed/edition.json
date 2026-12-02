@@ -12,6 +12,9 @@
     "map": "תכנית היישוב",
     "settlement": "דרך ופרדסים קמים מתוך המפה",
     "street": "בתי היישוב לאורך דרך עפר",
+    "fact-garden": "גן פורח לצד שטח מסומן לבנייה",
+    "fact-clementines": "קלמנטינות מארגז עץ מוחלפות בסל ירקות",
+    "fact-carriage": "בני משפחה דוחפים כרכרת עץ ששקעה בחול",
     "card_photo": "צילום מתוך האוסף",
     "factory_then": "מפעל עלית בתצלום ארכיון",
     "factory_now": "חזית עלית לצד המגדלים",
@@ -26,6 +29,7 @@
     "entry": "המבואה וקיר התמונות",
     "dining": "חדר האוכל והמזנון",
     "salon": "חדר התצוגה",
+    "house-sewing": "מכונת תפירה על שולחן עץ בצריף הראשונים",
     "people_front": "דמויות ראשי הרשות, שכבה שקופה",
     "intro_poster": "פריים פתיחת הסרט על משפחת קריניצי",
     "compare-ordea-archive": "קולנוע אורדע ומגדל השעון בכיכר רמב״ם",
@@ -111,20 +115,25 @@
         "url": "https://www.beit-krinitzi.org.il/?catid=%7BF8DD09FE-2AA5-4CA6-B296-1CD556B2E130%7D",
         "facts": [
           {
-            "title": "מהי עיר גנים?",
-            "text": "בתוכנית של ריכרד קאופמן, גינות ושטחים פתוחים היו חלק מהיישוב כבר על הנייר.",
+            "title": "הגינה קדמה לבית",
+            "text": "ב־1922 רכשה משפחת קריניצי שלוש חלקות במזרח היישוב. הקבלן שלמה גולדשטיין סיפר שכשהתחיל לבנות את הבית, כבר היה במגרש גן פורח.",
             "image": "image:map",
-            "detail_image": "image:card_photo"
+            "detail_image": "image:fact-garden",
+            "detail_credit": "איור בהשראת העדות · AI"
           },
           {
-            "title": "מה היה כאן בהתחלה?",
-            "text": "רמת גן של שנות העשרים הייתה יישוב קטן, ובו בתים, גינות ופרדסים.",
-            "image": "image:settlement"
+            "title": "קלמנטינות תמורת ירקות",
+            "text": "לפי זיכרונות המשפחה, בשנות ה־30 החליפה פרידה קריניצי קלמנטינות מהפרדס המשפחתי בירקות ובפירות למשק הבית.",
+            "image": "image:settlement",
+            "detail_image": "image:fact-clementines",
+            "detail_credit": "איור בהשראת העדות · AI"
           },
           {
-            "title": "מפרדסים למפעלים",
-            "text": "ככל שרמת גן גדלה, נוספו לפרדסים גם בתי מלאכה ומפעלים. אחד מהם היה מפעל השוקולד של עלית.",
-            "image": "image:street"
+            "title": "כשהכרכרה שקעה בחול",
+            "text": "מרים יקים, בתו של אברהם קריניצי, זכרה שבדרך למגרש המשפחתי הכרכרה שקעה בחול. בני המשפחה עזרו לעגלון לדחוף אותה.",
+            "image": "image:street",
+            "detail_image": "image:fact-carriage",
+            "detail_credit": "איור בהשראת העדות · AI"
           }
         ]
       }
@@ -141,7 +150,8 @@
             "before": "image:factory_then",
             "after": "image:factory_now",
             "before_label": "1933",
-            "after_label": "2025"
+            "after_label": "2025",
+            "directory_record": "places-4fa020b5-dda5-4c53-b0be-49fbd7e3a842"
           },
           {
             "title": "אצטדיון רמת גן",
@@ -150,7 +160,8 @@
             "before_label": "שנה לא ידועה",
             "after": "image:compare-stadium-reconstruction",
             "after_label": "2022 · שחזור AI",
-            "photo_credit": "<p>ארכיון: בית קריניצי · <a href=\"https://commons.wikimedia.org/wiki/File:Ramat_Gan_Stadium_and_Ayalon_Mall_01.jpg\">תצלום ייחוס: Ynhockey, 2022</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a></p>"
+            "photo_credit": "<p>ארכיון: בית קריניצי · <a href=\"https://commons.wikimedia.org/wiki/File:Ramat_Gan_Stadium_and_Ayalon_Mall_01.jpg\">תצלום ייחוס: Ynhockey, 2022</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a></p>",
+            "directory_record": "places-9d40e867-1760-4ab5-b9ff-f9a48f1f1feb"
           },
           {
             "title": "גימנסיה אהל שם",
@@ -159,7 +170,8 @@
             "before_label": "שנה לא ידועה",
             "after": "image:compare-school-reconstruction",
             "after_label": "2024 · שחזור AI",
-            "photo_credit": "<p>ארכיון: בית קריניצי · <a href=\"https://commons.wikimedia.org/wiki/File:Yahalam_School_in_Ramat_Gan,_May_2024_01.jpg\">תצלום ייחוס: Chenspec, 2024</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a></p>"
+            "photo_credit": "<p>ארכיון: בית קריניצי · <a href=\"https://commons.wikimedia.org/wiki/File:Yahalam_School_in_Ramat_Gan,_May_2024_01.jpg\">תצלום ייחוס: Chenspec, 2024</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a></p>",
+            "directory_record": "ohel-shem-gymnasium"
           },
           {
             "title": "קולנוע אורדע",
@@ -168,14 +180,16 @@
             "before_label": "שנות ה־40",
             "after": "image:compare-ordea-reconstruction",
             "after_label": "2023 · שחזור AI",
-            "photo_credit": "<p>ארכיון בית קריניצי · <a href=\"https://www.temaland.com/projects/rambam-square\">תיעוד הכיכר</a> · <a href=\"https://commons.wikimedia.org/wiki/File:SEG_7777.jpg\">צילום החזית: Degser</a> (<a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>)</p>"
+            "photo_credit": "<p>ארכיון בית קריניצי · <a href=\"https://www.temaland.com/projects/rambam-square\">תיעוד הכיכר</a> · <a href=\"https://commons.wikimedia.org/wiki/File:SEG_7777.jpg\">צילום החזית: Degser</a> (<a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>)</p>",
+            "directory_record": "places-9278b138-991c-4427-8f4c-87b722dc70d5"
           },
           {
             "title": "אוניברסיטת בר־אילן",
             "text": "בפתח הטקס שקיבל את פני הבאים לאוניברסיטה החדשה הוצב שלט ״ברוכים הבאים״ בעברית ובאנגלית.",
             "before": "image:compare-bar-ilan-archive",
             "before_label": "1955",
-            "photo_credit": "<p>פוטו איפלא · ארכיון בית קריניצי</p>"
+            "photo_credit": "<p>פוטו איפלא · ארכיון בית קריניצי</p>",
+            "directory_record": "places-a7e05249-0bf3-40fb-9598-efd03bfe05bc"
           },
           {
             "title": "בית הכנסת הגדול",
@@ -184,7 +198,8 @@
             "before_label": "1940",
             "after": "image:compare-great-synagogue-reconstruction",
             "after_label": "2023 · שחזור AI",
-            "photo_credit": "<p>ארכיון בית קריניצי · <a href=\"https://www.temaland.com/projects/rambam-square\">תיעוד הכיכר</a> · <a href=\"https://commons.wikimedia.org/wiki/File:The_Great_Synagogue_in_Ramat_Gan_2023_12.jpg\">צילום המבנה: Chenspec</a> (<a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>)</p>"
+            "photo_credit": "<p>ארכיון בית קריניצי · <a href=\"https://www.temaland.com/projects/rambam-square\">תיעוד הכיכר</a> · <a href=\"https://commons.wikimedia.org/wiki/File:The_Great_Synagogue_in_Ramat_Gan_2023_12.jpg\">צילום המבנה: Chenspec</a> (<a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>)</p>",
+            "directory_record": "places-33a7b8e5-3e5d-449f-8263-e62d8818433e"
           },
           {
             "title": "בית עיריית רמת גן",
@@ -193,14 +208,16 @@
             "before_label": "1959 ואילך",
             "after": "image:compare-city-hall-reconstruction",
             "after_label": "2024 · שחזור AI",
-            "photo_credit": "<p>ארכיון בית קריניצי · <a href=\"https://www.ramatgannet.co.il/חדשות/המחווה-המרגשת-של-רמת-גן-שעון-העירייה-ההיסטורי-למען-החטופים-586733\">תצלום ייחוס לשעון, 2024</a></p>"
+            "photo_credit": "<p>ארכיון בית קריניצי · <a href=\"https://www.ramatgannet.co.il/חדשות/המחווה-המרגשת-של-רמת-גן-שעון-העירייה-ההיסטורי-למען-החטופים-586733\">תצלום ייחוס לשעון, 2024</a></p>",
+            "directory_record": "places-30c43ce9-282a-4d3a-bbd6-0869d3bd5bdb"
           },
           {
             "title": "גן אברהם",
             "text": "אברהם קריניצי מצולם על רקע קיר האמפיתיאטרון, שבו נערכו מופעים והוקרנו סרטים תחת כיפת השמיים.",
             "before": "image:compare-abraham-garden-archive",
             "before_label": "שנה לא ידועה",
-            "photo_credit": "<p>פוטו זינגר · ארכיון בית קריניצי</p>"
+            "photo_credit": "<p>פוטו זינגר · ארכיון בית קריניצי</p>",
+            "directory_record": "places-1019dc69-4d8e-4480-ae97-636b0f92a2b5"
           }
         ]
       }
@@ -232,6 +249,12 @@
             "title": "הסלון וארון הרדיו",
             "text": "מבט אל חלל האירוח ואל החפצים שנשמרו בבית.",
             "image": "image:salon"
+          },
+          {
+            "anchor": "sewing",
+            "title": "מכונת התפירה",
+            "text": "מכונת התפירה המוצגת בצריף הראשונים מופעלת בדוושת רגל. הדוושה מסובבת גלגל שמניע את המכונה באמצעות רצועה.",
+            "image": "image:house-sewing"
           }
         ]
       }
@@ -328,6 +351,20 @@
         "url": "https://www.beit-krinitzi.org.il/ways_to_arrive/",
         "chapter_image": "image:chapter"
       }
+    }
+  ],
+  "additional_places": [
+    {
+      "key": "ohel-shem-gymnasium",
+      "kind": "places",
+      "group": "מוסדות חינוך",
+      "title": "גימנסיה אהל שם",
+      "subtitle": "רחוב קריניצי 68, רמת גן",
+      "text": "גימנסיה אהל שם בהנהלת ד״ר אלכסנדר קולק קיבלה משכן קבע ברחוב קריניצי, ליד בית משפחת קריניצי. המבנה נחנך ב־1940. בהמשך רכשה אותו המועצה המקומית, ובמבנה פועל כיום בית הספר היסודי יהל״ם.",
+      "order": 100,
+      "caption": "חזית גימנסיה אהל שם בתצלום ארכיון",
+      "image_id": "image:compare-school-archive",
+      "source": "https://apps.land.gov.il/IturTabotData/nispachim/telmer/5051251/71_4.pdf#page=93"
     }
   ]
 }

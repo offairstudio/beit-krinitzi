@@ -1,7 +1,7 @@
 {% extends "home/base.html" %}
-{% load static wagtailcore_tags wagtailimages_tags %}
-{% block styles %}{% if interior_page %}<link rel="stylesheet" href="{% static 'museum/interior.css' %}">
-    <link rel="stylesheet" href="{% static 'museum/chapter.css' %}">{% endif %}{% endblock %}
+{% load static wagtailcore_tags wagtailimages_tags museum_links %}
+{% block styles %}{% if interior_page %}<link rel="stylesheet" href="{% museum_asset 'museum/interior.css' %}">
+    <link rel="stylesheet" href="{% museum_asset 'museum/chapter.css' %}">{% endif %}{% endblock %}
 {% block main %}
   {% if interior_page %}
     <article class="interior interior--{{ page.presentation }}">
@@ -22,9 +22,9 @@
           </div>
         {% endif %}
       </div>
-      {% include "home/interior/footer.html" %}
     </article>
-    <script type="module" src="{% static 'museum/interior.js' %}"></script>
+    {% museum_interior_end %}
+    <script type="module" src="{% museum_asset 'museum/interior.js' %}"></script>
   {% else %}
     <article class="chapter-page">
       {% if page.image %}{% image page.image width-1728 as pic %}<img class="chapter-cover" src="{{ pic.url }}" alt="">{% endif %}
@@ -33,7 +33,7 @@
         <h1>{{ page.title }}</h1>
         {% if page.introduction %}<p class="intro">{{ page.introduction }}</p>{% endif %}
         {{ page.body|richtext }}
-        <a class="btn" href="/#house">לסיור בבית <span class="arr"></span></a>
+        <a class="btn" href="/#house">{% include "home/button_content.html" with label="לסיור בבית" only %}</a>
       </div>
     </article>
   {% endif %}

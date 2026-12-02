@@ -1,0 +1,113 @@
+{% extends "home/base.html" %}
+{% load static museum_links wagtailimages_tags %}
+{% block styles %}
+  <link rel="stylesheet" href="{% museum_asset 'museum/interior.css' %}">
+  <link rel="stylesheet" href="{% museum_asset 'museum/chapter.css' %}">
+{% endblock %}
+{% block main %}
+  <article class="interior chapter-design place-page">
+    <header class="place-hero{% if not place_image %} place-hero--text{% endif %}{% if object_page %} place-hero--object{% endif %}">
+      {% if place_image %}
+        {% image place_image max-1800x1150 as hero_photo %}
+        <img class="place-hero-photo" src="{{ hero_photo.url }}" width="{{ hero_photo.width }}" height="{{ hero_photo.height }}"
+             alt="{{ place_image.title }}" fetchpriority="high" decoding="async">
+      {% endif %}
+      <div class="place-hero-layout chapter-wrap">
+        <nav class="chapter-trail" aria-label="מיקום באתר">
+          <a href="/">דף הבית</a><span aria-hidden="true">/</span>
+          {% if object_page %}
+            <a href="/the-house/">הבית והמוזיאון</a>
+          {% else %}
+            <a href="/city/directory/?kind=places#search">מקומות בעיר</a>
+          {% endif %}
+        </nav>
+        <div class="place-hero-feature">
+          {% if place.group %}<p class="place-category">{{ place.group }}</p>{% endif %}
+          <h1>{{ place.title }}</h1>
+          {% if place.subtitle %}<p class="place-deck">{{ place.subtitle }}</p>{% endif %}
+        </div>
+        <div class="place-hero-foot">
+          {% if place.text %}
+            <a class="btn scroll-btn" href="#story">
+              {% if object_page %}{% include "home/button_content.html" with label="לסיפור הפריט" only %}
+              {% else %}{% include "home/button_content.html" with label="לסיפור המקום" only %}{% endif %}
+            </a>
+          {% endif %}
+          {% if place_pair.before_label %}<p>{{ place_pair.before_label }}</p>
+          {% elif place.caption %}<p>{{ place.caption }}</p>{% endif %}
+        </div>
+      </div>
+    </header>
+    {% if place.text %}
+      <section class="place-story" id="story">
+        <div class="place-story-layout chapter-wrap{% if place_story_photo or place.story_quote %} place-story-layout--illustrated{% endif %}">
+          <div class="place-story-aside">
+            <h2 data-text-reveal>{% if object_page %}סיפור הפריט{% else %}סיפור המקום{% endif %}</h2>
+            {% if place_story_photo %}
+              {% include "home/interior/photo.html" with picture=place_story_photo.image caption=place_story_photo.caption credit_url=place_story_photo.source enlarge=True wide=True only %}
+            {% endif %}
+            {% if place.story_quote %}
+              <figure class="place-quote" data-text-reveal>
+                <blockquote>״{{ place.story_quote }}״</blockquote>
+                {% if place.story_quote_source %}<figcaption>{{ place.story_quote_source }}</figcaption>{% endif %}
+              </figure>
+            {% endif %}
+          </div>
+          <div class="interior-prose" data-text-reveal>{{ place.text|linebreaks }}</div>
+        </div>
+      </section>
+    {% endif %}
+    {% if place_pair.after %}
+      <section class="place-visual place-visual--comparison chapter-wrap" aria-labelledby="place-visual-title">
+        <div class="place-visual-heading">
+          <h2 id="place-visual-title" data-text-reveal>אז ועכשיו</h2>
+        </div>
+        <div class="place-compare">
+          {% include "home/compare_stage.html" with pair=place_pair compare_sizes="(max-width:700px) 92vw, (max-width:1380px) 90vw, 1200px" only %}
+          <div class="place-compare-years"><span>{{ place_pair.before_label }}</span><span>{{ place_pair.after_label }}</span></div>
+          {% if place_pair.photo_credit %}<div class="place-credit" dir="rtl">{{ place_pair.photo_credit }}</div>{% endif %}
+        </div>
+      </section>
+    {% endif %}
+    {% if place_gallery %}
+      <section class="place-visual chapter-wrap" aria-labelledby="place-gallery-title">
+        <div class="place-visual-heading">
+          <h2 id="place-gallery-title" data-text-reveal>תצלומים מהאוסף</h2>
+        </div>
+        <div class="place-gallery">
+          {% for frame in place_gallery %}
+            {% include "home/interior/photo.html" with picture=frame.image caption=frame.caption enlarge=True %}
+          {% endfor %}
+          {% if place_pair.photo_credit and not place_pair.after %}
+            <div class="place-credit">{{ place_pair.photo_credit }}</div>
+          {% endif %}
+        </div>
+      </section>
+    {% elif place_pair.photo_credit and not place_pair.after %}
+      <div class="place-credit chapter-wrap">{{ place_pair.photo_credit }}</div>
+    {% endif %}
+    <section class="place-related chapter-wrap">
+      {% if related_places %}
+        <h2 data-text-reveal>עוד מקומות בעיר</h2>
+        <ul>
+          {% for item in related_places %}
+            <li>
+              <a href="{% museum_place_url item.key %}">
+                {% if item.image %}
+                  {% image item.image max-420x290 as related_photo %}
+                  <img src="{{ related_photo.url }}" width="{{ related_photo.width }}" height="{{ related_photo.height }}"
+                       alt="" loading="lazy" decoding="async">
+                {% endif %}
+                <span>{{ item.title }} <span aria-hidden="true">←</span></span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      {% if object_page %}<a class="btn" href="/#house">{% include "home/button_content.html" with label="למודל הבית" only %}</a>
+      {% else %}<a class="btn" href="/city/directory/?kind=places#search">{% include "home/button_content.html" with label="לכל המקומות בעיר" only %}</a>{% endif %}
+    </section>
+  </article>
+  {% museum_interior_end %}
+  <script type="module" src="{% museum_asset 'museum/interior.js' %}"></script>
+{% endblock %}

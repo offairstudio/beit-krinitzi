@@ -4,6 +4,7 @@ from bs4 import BeautifulSoup
 from django.http import HttpResponse
 
 from .models import HomePage
+from .templatetags.museum_links import museum_asset_url
 
 
 def homepage(request):
@@ -12,16 +13,10 @@ def homepage(request):
 
 def render_homepage(
     request, *, prefix="", has_rise=True, has_leaves=True, has_street=True, has_settling=True,
-    asset_revision="",
 ):
     page = HomePage.objects.live().public().get()
     rendered = page.serve(request).render()
     doc = BeautifulSoup(rendered.content, "html.parser")
-    if asset_revision:
-        for tag, attr, filename in (("link", "href", "site.css"), ("script", "src", "site.js")):
-            resource = doc.find(tag, attrs={attr: f"/static/museum/{filename}"})
-            if resource:
-                resource[attr] += f"?v={asset_revision}"
     animate = request.GET.get("still") != "1"
     show_film = animate and has_rise
     for selector, name, dimensions in [
@@ -78,7 +73,7 @@ def render_homepage(
                 "(prefers-reduced-motion: no-preference) and (max-aspect-ratio: 16/9) 185vh, "
                 "(prefers-reduced-motion: no-preference) 112vw, 100vw"
             )
-        doc.head.append(doc.new_tag("link", rel="stylesheet", href="/static/museum/map-journey.css"))
+        doc.head.append(doc.new_tag("link", rel="stylesheet", href=museum_asset_url(request, "museum/map-journey.css")))
     response = HttpResponse(str(doc))
     response["Cache-Control"] = "no-store"
     response["X-Robots-Tag"] = "noindex"

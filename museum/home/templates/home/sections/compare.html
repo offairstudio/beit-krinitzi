@@ -1,43 +1,42 @@
 {% load museum_links %}
 {% load static wagtailimages_tags %}
 <section class="comparison dark scene" id="then-now"{% if comparison_place_selected %} data-place-selected{% endif %}>
-  <h2 class="section-title">{{ v.title }}</h2>
+  <h2 class="section-title" data-text-reveal>{{ v.title }}</h2>
   <div class="pair-deck">
     {% for pair in v.pairs %}
       <article class="pair"{% if not pair.after %} data-single{% endif %} {% if forloop.counter == comparison_position %}data-slot="front"{% else %}data-slot="hidden" aria-hidden="true" inert{% endif %}>
-        <div class="compare-stage">
-          {% if not pair.after or pair.before.has_focal_point %}
-            {% srcset_image pair.before fill-{480x335,840x586,1200x837}-c100 format-webp sizes="(max-width:700px) 90vw,50vw" alt=pair.before.title loading="lazy" decoding="async" class="before" %}
-          {% else %}
-            {% include "home/photo.html" with picture=pair.before class="before" sizes="(max-width:700px) 90vw,50vw" %}
-          {% endif %}
-          {% if pair.after %}
-            {% include "home/photo.html" with picture=pair.after class="after" sizes="(max-width:700px) 90vw,50vw" %}
-            <div class="handle" aria-hidden="true">
-              <span><img src="{% static 'museum/art/compare-chevron.svg' %}" alt=""><img src="{% static 'museum/art/compare-chevron.svg' %}" alt=""></span>
-            </div>
-            <input type="range" min="0" max="100" value="59"
-                   aria-label="השוואה בין אז לעכשיו — {{ pair.title }}"
-                   {% if forloop.counter != comparison_position %}disabled{% endif %} dir="ltr">
-          {% endif %}
-          {% if v.pairs|length > 1 %}
-            <button type="button" class="pair-preview" aria-label="להצגת המקום — {{ pair.title }}"></button>
-          {% endif %}
-        </div>
+        {% if forloop.counter == comparison_position %}
+          {% include "home/compare_stage.html" with pair=pair compare_sizes="(max-width:700px) 90vw,50vw" compare_count=v.pairs|length only %}
+        {% else %}
+          {% include "home/compare_stage.html" with pair=pair compare_sizes="(max-width:700px) 90vw,50vw" compare_count=v.pairs|length compare_disabled=True only %}
+        {% endif %}
         <div class="compare-years">
-          <span>{{ pair.before_label }}</span>{% if pair.after %}<span>{{ pair.after_label|default_if_none:"" }}</span>{% endif %}
+          <span>{{ pair.before_label }}</span>
+          {% if v.pairs|length > 1 %}<span class="pair-progress" aria-hidden="true"><span class="pair-progress-fill"></span></span>{% endif %}
+          {% if pair.after %}<span>{{ pair.after_label|default_if_none:"" }}</span>{% endif %}
         </div>
-        <div class="pair-caption"><h3 tabindex="-1">{{ pair.title }}</h3><p>{{ pair.text }}</p></div>
+        <div class="pair-caption" data-text-reveal="body">
+          <h3 tabindex="-1">{{ pair.title }}</h3><p>{{ pair.text }}</p>
+          {% if pair.directory_record %}
+            <a class="pair-detail-link" href="{% museum_place_url pair.directory_record %}"
+               aria-label="לעמוד המקום — {{ pair.title }}">לעמוד המקום<span aria-hidden="true">←</span></a>
+          {% endif %}
+        </div>
       </article>
     {% endfor %}
   </div>
-  {% if v.pairs|length > 1 %}
-    <div class="pair-controls" role="group" aria-label="בחירת מקום" hidden>
-      <button type="button" data-step="-1" aria-label="למקום הקודם" aria-disabled="true"><span class="arr" aria-hidden="true"></span></button>
-      <button type="button" data-step="1" aria-label="למקום הבא"><span class="arr" aria-hidden="true"></span></button>
-      <button type="button" class="pair-rotation" aria-label="השהיית מעבר אוטומטי" hidden></button>
-      <output class="sr" aria-live="polite"></output>
-    </div>
-  {% endif %}
-  <a class="btn bottom-btn" href="{{ v.url|museum_link }}">לציר הזמן של רמת גן<span class="arr"></span></a>
+  <div class="comparison-actions">
+    <a class="btn" href="{{ v.url|museum_link }}">{% include "home/button_content.html" with label="לציר הזמן של רמת גן" only %}</a>
+    {% if v.pairs|length > 1 %}
+      <div class="pair-controls" role="group" aria-label="בחירת מקום" hidden>
+        <button class="arrow-button" type="button" data-step="-1" aria-label="למקום הקודם">
+          <span class="arr" aria-hidden="true"></span>
+        </button>
+        <button class="arrow-button" type="button" data-step="1" aria-label="למקום הבא">
+          <span class="arr" aria-hidden="true"></span>
+        </button>
+        <output class="sr" aria-live="polite"></output>
+      </div>
+    {% endif %}
+  </div>
 </section>

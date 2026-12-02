@@ -30,34 +30,14 @@ function camera(w, h, zoom, subject, screen) {
 function between(start, end, t) {
   return new DOMMatrix(["a", "b", "c", "d", "e", "f"].map(key => mix(start[key], end[key], t)));
 }
-const stations = [
-  { at: [.50, .47], window: [.375, .41, .51, .55] },
-  { at: [.465, .437], window: [.59, .63, .715, .755] },
-  { at: [.272, .59], window: [.785, .835, .94, .985] },
-];
 // The two takes meet on frame 87. The ink-to-earth section gets 1.72 viewport
 // heights. Scrub the walkers all the way to the final frame before releasing the stage.
 const takeStops = [[.19, 16], [.42, 87], [.545, 113], [.745, 158], [.95, 231]];
 // Once the stage releases, keep the walkers moving as the gallery starts
 // entering from below. Land before the fixed navigation reaches their faces.
-const exitStops = [...takeStops.slice(0, -1), [.86, 199], [1.04, 231]];
-const takeStations = [
-  { track: [[70,.50,.51], [87,.508,.51], [109,.508,.52]], window: [.376, .407, .468, .50] },
-  { track: [[114,.439,.456], [123,.434,.496], [132,.420,.52], [141,.407,.555],
-            [150,.396,.58], [159,.385,.609], [168,.379,.627]], window: [.58, .62, .72, .77] },
-  { track: [[159,.435,.65], [179,.418,.687], [200,.418,.704], [231,.432,.714]],
-    window: [.78, .82, .89, .94] },
-];
-function trackedPoint(frame, track) {
-  for (let i = 1; i < track.length; i++) {
-    const [a, x1, y1] = track[i - 1], [b, x2, y2] = track[i];
-    if (frame <= b) {
-      const t = unit((frame - a) / (b - a));
-      return [mix(x1, x2, t), mix(y1, y2, t)];
-    }
-  }
-  return track.at(-1).slice(1);
-}
+const exitStops = [...takeStops.slice(0, -1), [.82, 176], [.90, 200], [1.04, 231]];
+const streetArrival = .844;
+const approachingPins = [[.382, .65], [.310, .415], [.805, .65]];
 function takeFrame(p, stops) {
   for (let i = 1; i < stops.length; i++) {
     const [a, first] = stops[i - 1], [b, last] = stops[i];
@@ -65,17 +45,6 @@ function takeFrame(p, stops) {
   }
   return stops.at(-1)[1];
 }
-function progressForFrame(frame, stops) {
-  for (let i = 1; i < stops.length; i++) {
-    const [a, first] = stops[i - 1], [b, last] = stops[i];
-    if (frame < last) return mix(a, b, unit((frame - first) / (last - first)));
-  }
-  return stops.at(-1)[0];
-}
-function exposure(p, [a, b, c, d]) {
-  return ease(p, a, b) * (1 - ease(p, c, d));
-}
-
 export function createMapJourney(opening, schedule) {
   const map = opening.nextElementSibling;
   if (!map?.matches(".map-story[data-map-preview]:not([data-film])")) return;
@@ -86,10 +55,15 @@ export function createMapJourney(opening, schedule) {
   const streetExit = map.dataset.mapPreview && comparison?.matches(".comparison");
   const stops = streetExit ? exitStops : takeStops;
   const photos = sections.map(section => section?.querySelector("img.cover"));
-  if (frames.length !== stations.length || photos.some(photo =>
+  if (frames.length !== 3 || photos.some(photo =>
     !photo || (photo.complete && photo.currentSrc && !photo.naturalWidth))) return;
   const original = photos.map(img => ({ parent: img.parentNode, loading: img.loading }));
-  const pins = frames.map(f => f.querySelector(".map-pin"));
+  const finalScene = frames.at(-1);
+  finalScene.inert = true;
+  const pins = [...finalScene.querySelectorAll(".map-pin")].map(pin => {
+    const style = getComputedStyle(pin);
+    return { pin, at: ["--pin-x", "--pin-y"].map(name => Number(style.getPropertyValue(name))) };
+  });
   const passage = document.createElement("div");
   passage.className = "city-passage";
   if (streetExit) passage.classList.add("to-comparison");
@@ -133,8 +107,8 @@ export function createMapJourney(opening, schedule) {
   if (take) {
     surround.className = "journey-surround";
     surround.hidden = true;
-    surround.width = 12;
-    surround.height = 4;
+    surround.width = 128;
+    surround.height = 72;
     take.className = "journey-take";
     take.muted = true;
     take.playsInline = true;
@@ -147,18 +121,9 @@ export function createMapJourney(opening, schedule) {
     photo.addEventListener("load", () => { previous = ""; schedule(); }, { signal: subscriptions.signal });
     photo.addEventListener("error", () => { destroy(); schedule(); }, { signal: subscriptions.signal });
   }
-  for (const pin of pins) {
-    const label = document.createElement("span");
-    label.className = "pin-label";
-    label.textContent = "הידעת?";
-    const plus = document.createElement("span");
-    plus.className = "plus";
-    plus.textContent = "+";
-    pin.replaceChildren(plus, label);
-    pin.setAttribute("aria-haspopup", "dialog");
-  }
   map.classList.add("map-journey");
   map.style.setProperty("--handoff-screens", handoffScreens);
+  if (streetExit) map.style.setProperty("--street-arrival-progress", streetArrival);
   function draw() {
     if (!active) return false;
     const bounds = map.getBoundingClientRect();
@@ -254,7 +219,8 @@ export function createMapJourney(opening, schedule) {
     if (surround && !playingTake) surround.hidden = true;
     // Keep the journey immersive on a phone. Follow the gate on the approach,
     // then open the crop as we leave the street so both groups come into view.
-    const retreat = playingTake && streetExit ? ease(presentedFrame, 189, 231) : 0;
+    const retreat = streetExit
+      ? (playingTake ? ease(presentedFrame, 200, 231) : ease(p, .88, 1)) : 0;
     const deskCardWidth = mobile ? w - 32 : portraitCardWidth;
     const deskCardHeight = deskCardWidth * deskHeight / cardWidth;
     const endWidth = Math.min(mobile ? w - 32 : gridWidth, h * cardWidth / 1033);
@@ -269,18 +235,22 @@ export function createMapJourney(opening, schedule) {
     const viewHeight = mix(mix(deskCardHeight, h, expand), endHeight, retreat);
     const coverWidth = Math.max(viewWidth, viewHeight * 16 / 9);
     const streetReveal = ease(presentedFrame, 179, 231);
+    const phoneStreet = mobile ? ease(presentedFrame, 153, 174) : 0;
     const gateFocus = mix(.75, .505, ease(presentedFrame, 4, 62)) -
       .16 * ease(presentedFrame, 108, 174) * narrow;
-    const focusX = mix(mix(.5, gateFocus, narrow * expand), .54, streetReveal);
+    const focusX = mix(mix(.5, gateFocus, narrow * expand), .54, Math.max(streetReveal, phoneStreet));
     if (expand < 1) views[0] = camera(viewWidth, viewHeight, 1, [focusX, .5], [.5, .5]);
+    if (retreat && !playingTake) {
+      views[3] = between(street, camera(viewWidth, viewHeight, 1, [.5, .5], [.5, .5]), retreat);
+    }
     photos.forEach((photo, index) => { photo.style.transform = views[index].toString(); });
     const pictureTop = (h - viewHeight) * retreat / 2;
     const side = (w - viewWidth) / 2;
     picture.style.inset = `${pictureTop}px ${side}px ${h - viewHeight - pictureTop}px`;
     picture.style.setProperty("--street-retreat", retreat);
     picture.style.setProperty("--desk-card", 1 - expand);
-    const filmWidth = streetExit ? coverWidth :
-      w / mix(w / coverWidth, Math.max(w / coverWidth, .76), streetReveal);
+    const cropReveal = streetExit ? phoneStreet : Math.max(streetReveal, phoneStreet);
+    const filmWidth = mix(coverWidth, Math.min(coverWidth, viewWidth / .76), cropReveal);
     const filmHeight = filmWidth * 9 / 16;
     const filmX = Math.min(0, Math.max(viewWidth - filmWidth, viewWidth / 2 - filmWidth * focusX));
     const filmY = (viewHeight - filmHeight) / 2;
@@ -290,32 +260,28 @@ export function createMapJourney(opening, schedule) {
       take.style.transform = `translate(${filmX}px, ${filmY}px)`;
       surround.hidden = filmY < 1;
       if (!surround.hidden && surroundContext && surroundFrame !== presentedFrame) {
-        const band = Math.round(take.videoHeight * .08);
-        surroundContext.drawImage(take, 0, 0, take.videoWidth, band, 0, 0, 12, 2);
-        surroundContext.drawImage(take, 0, take.videoHeight - band, take.videoWidth, band, 0, 2, 12, 2);
+        surroundContext.drawImage(take, 0, 0, surround.width, surround.height);
         surroundFrame = presentedFrame;
       }
     }
 
-    // Facts follow the decoded frame. Keep the appropriate overlay when a seek is
-    // delayed; desk and final holds can still advance beyond the film's endpoints.
-    const shownProgress = playingTake && presentedFrame !== targetFrame
-      ? progressForFrame(presentedFrame, stops) : filmProgress;
-    (playingTake ? takeStations : stations).forEach((station, index) => {
-      const strength = exposure(shownProgress, station.window);
-      const frame = frames[index];
-      frame.style.opacity = strength;
-      frame.inert = strength < .6 || !photos[index + 1].naturalWidth;
-      let anchor;
-      if (playingTake) {
-        const [x, y] = trackedPoint(presentedFrame, station.track);
-        anchor = { x: filmX + x * filmWidth, y: filmY + y * filmHeight };
-      } else {
-        anchor = point(views[index + 1], station.at);
-      }
-      pins[index].style.left = Math.min(viewWidth - 66, Math.max(66, anchor.x)) + "px";
-      pins[index].style.top = Math.min(viewHeight - 40, Math.max(94, anchor.y)) + "px";
-    });
+    // The points become usable during the full-frame street approach and stay through the exit.
+    const factsReveal = playingTake
+      ? ease(Math.min(targetFrame, presentedFrame), 164, 178)
+      : ease(p, .95, 1);
+    finalScene.style.opacity = factsReveal;
+    finalScene.inert = factsReveal < .85;
+    const approached = ease(presentedFrame, 165, 231);
+    for (const [index, { pin, at: [x, y] }] of pins.entries()) {
+      const [earlyX, earlyY] = approachingPins[index] || [x, y];
+      const anchor = playingTake
+        ? { x: filmX + mix(earlyX, x, approached) * filmWidth,
+            y: filmY + mix(earlyY, y, approached) * filmHeight }
+        : point(views[3], [x, y]);
+      const edge = mobile ? 26 : 64;
+      pin.style.left = Math.min(viewWidth - edge, Math.max(edge, anchor.x)) + "px";
+      pin.style.top = Math.min(viewHeight - 28, Math.max(75, anchor.y)) + "px";
+    }
     return coversPortrait;
   }
   function destroy() {
@@ -328,6 +294,7 @@ export function createMapJourney(opening, schedule) {
     }
     map.classList.remove("map-journey");
     map.style.removeProperty("--handoff-screens");
+    map.style.removeProperty("--street-arrival-progress");
     opening.classList.remove("portrait-leaving");
     for (const name of ["fold", "scale", "crop-x", "crop-y", "departure"]) {
       opening.style.removeProperty(`--portrait-${name}`);
@@ -347,11 +314,7 @@ export function createMapJourney(opening, schedule) {
       section.inert = false;
       map.append(section);
     }
-    for (const pin of pins) {
-      pin.textContent = "+";
-      pin.removeAttribute("style");
-      pin.removeAttribute("aria-haspopup");
-    }
+    for (const { pin } of pins) pin.removeAttribute("style");
     stage.remove();
     if (portraitArrival) opening.append(portraitArrival);
     passage.before(opening, map);

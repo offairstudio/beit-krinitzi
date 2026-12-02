@@ -4,7 +4,7 @@
   </div>
   <div class="mayors-art">
     {% include "home/photo.html" with picture=v.image class="cover" %}
-    <h2 class="mayors-title">{{ v.title }}</h2>
+    <h2 class="mayors-title"><span data-text-reveal>{{ v.title }}</span></h2>
     {% include "home/photo.html" with picture=v.foreground class="people-front" %}
     <div class="mayors-focus" aria-hidden="true"></div>
     <div class="people">
@@ -17,8 +17,8 @@
     </div>
   </div>
   <div class="mayor-copy">
-    <p>{{ v.text }}</p>
-    <button class="btn" data-open="leaders">להיסטוריה של ראשי העיר<span class="arr"></span></button>
+    <p data-text-reveal="body">{{ v.text }}</p>
+    <button class="btn" data-open="leaders">{% include "home/button_content.html" with label="להיסטוריה של ראשי העיר" only %}</button>
   </div>
   <div class="person-label glass" aria-hidden="true"><b></b><small></small></div>
   <template id="leaders">
