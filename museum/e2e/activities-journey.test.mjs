@@ -25,6 +25,8 @@ for (const engine of [chromium, webkit]) {
       const cards = grid.locator("article");
       const orbit = page.locator(".house-orbit");
       await orbit.waitFor();
+      await page.locator(".house-layers").waitFor();
+      await orbit.press("ArrowLeft");
       await orbit.press("ArrowLeft");
       const startX = await page.locator(".room-pin[data-anchor=archive]").evaluate(async pin => {
         await new Promise(resolve => requestAnimationFrame(resolve));
@@ -51,9 +53,11 @@ for (const engine of [chromium, webkit]) {
       await page.locator("#house").evaluate(el => el.scrollIntoView({ behavior: "instant" }));
       const archive = page.locator(".room-pin[data-anchor=archive]");
       await archive.click();
-      assert.equal(await archive.getAttribute("aria-expanded"), "true");
+      const information = page.locator("#information[open]");
+      assert.equal(await information.locator("h2").textContent(), "תצלום הבית ההיסטורי");
       assert.equal(await archive.evaluate(el => el.style.left), startX);
       await page.keyboard.press("Escape");
+      await information.waitFor({ state: "hidden" });
 
       await page.setViewportSize({ width: 390, height: 844 });
       await enterRow(grid, 0, .70);
