@@ -93,12 +93,10 @@ for (const engine of [chromium, webkit]) {
       assert.equal(await active.locator(".before").getAttribute("src"), upcoming);
       assert.equal(await active.locator("h3").innerText(), "אצטדיון רמת גן");
       assert.equal(await active.locator("input").count(), 1);
-      assert.match(await active.locator(".compare-years").innerText(), /שחזור עכשווי · AI/);
-      assert.match(await active.locator(".pair-credit").innerText(), /Ynhockey/);
+      assert.equal(await active.locator(".compare-years span").last().textContent(), "2022 · שחזור AI");
       await page.locator("[data-step='1']").click();
       assert.equal(await active.locator("h3").innerText(), "גימנסיה אהל שם");
-      assert.match(await active.locator(".compare-years").innerText(), /שחזור עכשווי · AI/);
-      assert.match(await active.locator(".pair-credit").innerText(), /Chenspec/);
+      assert.equal(await active.locator(".compare-years span").last().textContent(), "2024 · שחזור AI");
       const citySites = ["קולנוע אורדע", "אוניברסיטת בר־אילן", "בית הכנסת הגדול", "בית עיריית רמת גן", "גן אברהם"];
       const reconstructed = new Set(["קולנוע אורדע", "בית הכנסת הגדול", "בית עיריית רמת גן"]);
       for (const title of citySites) {

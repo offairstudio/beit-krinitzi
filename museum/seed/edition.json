@@ -147,18 +147,18 @@
             "title": "אצטדיון רמת גן",
             "text": "תצלום הארכיון מציג את האצטדיון בראשיתו. השחזור מדגים את מראה היציעים והמסלול כיום מזווית הצילום ההיסטורית.",
             "before": "image:compare-stadium-archive",
-            "before_label": "תצלום ארכיון",
+            "before_label": "שנה לא ידועה",
             "after": "image:compare-stadium-reconstruction",
-            "after_label": "שחזור עכשווי · AI",
+            "after_label": "2022 · שחזור AI",
             "photo_credit": "<p>ארכיון: בית קריניצי · <a href=\"https://commons.wikimedia.org/wiki/File:Ramat_Gan_Stadium_and_Ayalon_Mall_01.jpg\">תצלום ייחוס: Ynhockey, 2022</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a></p>"
           },
           {
             "title": "גימנסיה אהל שם",
             "text": "במבנה שבו שכנה הגימנסיה פועל בית ספר יהל״ם. השחזור מציב את השלט העכשווי בחזית הנראית בתצלום הארכיון.",
             "before": "image:compare-school-archive",
-            "before_label": "תצלום ארכיון",
+            "before_label": "שנה לא ידועה",
             "after": "image:compare-school-reconstruction",
-            "after_label": "שחזור עכשווי · AI",
+            "after_label": "2024 · שחזור AI",
             "photo_credit": "<p>ארכיון: בית קריניצי · <a href=\"https://commons.wikimedia.org/wiki/File:Yahalam_School_in_Ramat_Gan,_May_2024_01.jpg\">תצלום ייחוס: Chenspec, 2024</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a></p>"
           },
           {
@@ -167,7 +167,7 @@
             "before": "image:compare-ordea-archive",
             "before_label": "שנות ה־40",
             "after": "image:compare-ordea-reconstruction",
-            "after_label": "שחזור עכשווי · AI",
+            "after_label": "2023 · שחזור AI",
             "photo_credit": "<p>ארכיון בית קריניצי · <a href=\"https://www.temaland.com/projects/rambam-square\">תיעוד הכיכר</a> · <a href=\"https://commons.wikimedia.org/wiki/File:SEG_7777.jpg\">צילום החזית: Degser</a> (<a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>)</p>"
           },
           {
@@ -183,23 +183,23 @@
             "before": "image:compare-great-synagogue-archive",
             "before_label": "1940",
             "after": "image:compare-great-synagogue-reconstruction",
-            "after_label": "שחזור עכשווי · AI",
+            "after_label": "2023 · שחזור AI",
             "photo_credit": "<p>ארכיון בית קריניצי · <a href=\"https://www.temaland.com/projects/rambam-square\">תיעוד הכיכר</a> · <a href=\"https://commons.wikimedia.org/wiki/File:The_Great_Synagogue_in_Ramat_Gan_2023_12.jpg\">צילום המבנה: Chenspec</a> (<a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>)</p>"
           },
           {
             "title": "בית עיריית רמת גן",
             "text": "שעון הפרחים בגינת העירייה נעשה לאחד מסימני ההיכר של המבנה ברחוב ביאליק.",
             "before": "image:compare-city-hall-archive",
-            "before_label": "תצלום ארכיון",
+            "before_label": "1959 ואילך",
             "after": "image:compare-city-hall-reconstruction",
-            "after_label": "שחזור עכשווי · AI",
+            "after_label": "2024 · שחזור AI",
             "photo_credit": "<p>ארכיון בית קריניצי · <a href=\"https://www.ramatgannet.co.il/חדשות/המחווה-המרגשת-של-רמת-גן-שעון-העירייה-ההיסטורי-למען-החטופים-586733\">תצלום ייחוס לשעון, 2024</a></p>"
           },
           {
             "title": "גן אברהם",
             "text": "אברהם קריניצי מצולם על רקע קיר האמפיתיאטרון, שבו נערכו מופעים והוקרנו סרטים תחת כיפת השמיים.",
             "before": "image:compare-abraham-garden-archive",
-            "before_label": "תצלום ארכיון",
+            "before_label": "שנה לא ידועה",
             "photo_credit": "<p>פוטו זינגר · ארכיון בית קריניצי</p>"
           }
         ]

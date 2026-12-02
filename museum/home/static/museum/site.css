@@ -950,21 +950,6 @@ summary:focus-visible {
   justify-content: space-between;
   font-size: 0.78em;
 }
-.pair-credit {
-  position: absolute;
-  inset-inline: 26.4%;
-  top: 84.85%;
-  text-align: left;
-  font-size: clamp(10px, 0.7vw, 12px);
-  line-height: 1.35;
-}
-.pair-credit a {
-  text-decoration: underline;
-  text-underline-offset: 0.16em;
-}
-.pair[data-slot="front"] .pair-credit {
-  pointer-events: auto;
-}
 .pair-caption {
   position: absolute;
   width: 15%;
@@ -976,11 +961,10 @@ summary:focus-visible {
   margin-bottom: 0.4em;
 }
 .compare-years,
-.pair-credit,
 .pair-caption {
   z-index: 4;
 }
-.pair:not([data-slot="front"]) :is(.compare-years, .pair-credit, .pair-caption) {
+.pair:not([data-slot="front"]) :is(.compare-years, .pair-caption) {
   visibility: hidden;
 }
 .pair-controls {
@@ -1823,7 +1807,6 @@ dialog::backdrop {
   }
   .compare-stage,
   .compare-years,
-  .pair-credit,
   .pair-caption,
   .pair-controls,
   .bottom-btn,
@@ -1858,9 +1841,6 @@ dialog::backdrop {
     font-size: 12px;
     min-height: 1.5em;
     margin-inline: 8px;
-  }
-  .pair-credit {
-    margin: 4px 8px 0;
   }
   .pair-caption {
     margin-top: 18px;

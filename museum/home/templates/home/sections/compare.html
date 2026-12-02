@@ -1,5 +1,5 @@
 {% load museum_links %}
-{% load static wagtailcore_tags wagtailimages_tags %}
+{% load static wagtailimages_tags %}
 <section class="comparison dark scene" id="then-now"{% if comparison_place_selected %} data-place-selected{% endif %}>
   <h2 class="section-title">{{ v.title }}</h2>
   <div class="pair-deck">
@@ -27,7 +27,6 @@
         <div class="compare-years">
           <span>{{ pair.before_label }}</span>{% if pair.after %}<span>{{ pair.after_label|default_if_none:"" }}</span>{% endif %}
         </div>
-        {% if pair.photo_credit %}<div class="pair-credit">{{ pair.photo_credit|richtext }}</div>{% endif %}
         <div class="pair-caption"><h3 tabindex="-1">{{ pair.title }}</h3><p>{{ pair.text }}</p></div>
       </article>
     {% endfor %}

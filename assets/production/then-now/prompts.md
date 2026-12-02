@@ -23,7 +23,7 @@ Use case: precise-object-edit. Edit this exact photorealistic color reconstructi
 
 ## כיכר רמב״ם ושעון הפרחים · 2 בדצמבר 2026
 
-שלושה שחזורים הופקו ב־ImageGen המובנה, במצב עריכה עם תמונות ייחוס. קלט המצלמה היה חיתוך Wagtail בגודל 1200×837 של תצלום הארכיון בכל כרטיס. תצלומי התיעוד מזוויות נוספות שימשו לשחזור המבנים, החומרים והצמחייה. הפריימים משחזרים בקירוב את נקודת המבט ואת קנה המידה, והם מסומנים ״שחזור עכשווי · AI״. עותקי האתר הם WebP בגודל 1440×1004.
+שלושה שחזורים הופקו ב־ImageGen המובנה, במצב עריכה עם תמונות ייחוס. קלט המצלמה היה חיתוך Wagtail בגודל 1200×837 של תצלום הארכיון בכל כרטיס. תצלומי התיעוד מזוויות נוספות שימשו לשחזור המבנים, החומרים והצמחייה. הפריימים משחזרים בקירוב את נקודת המבט ואת קנה המידה, והם מסומנים ״שחזור AI״ לצד שנת תצלום הייחוס. עותקי האתר הם WebP בגודל 1440×1004.
 
 ### בית הכנסת הגדול
 
@@ -39,6 +39,8 @@ Reconstruct a precise natural-color contemporary documentary view of Rambam Squa
 - [תצלום שעון הפרחים, יוני 2024](https://www.ramatgannet.co.il/חדשות/המחווה-המרגשת-של-רמת-גן-שעון-העירייה-ההיסטורי-למען-החטופים-586733)
 - [תיעוד השעון בסקר השימור העירוני](https://apps.land.gov.il/IturTabotData/nispachim/telmer/5051251/71_4.pdf#page=50)
 - [קובץ תצלום הארכיון](../../../museum/seed/images/compare-city-hall-archive.webp) · [השחזור לאתר](../../../museum/seed/images/compare-city-hall-reconstruction.webp)
+
+הכיתוב ״1959 ואילך״ נשען על שנת הצבת השעון. תמונת השעון שפורסמה ביוני 1959 ומופיעה בסקר השימור היא פריים אחר. קובץ הארכיון שהתקבל מהעירייה אינו מתוארך.
 
 Create a natural-color documentary reconstruction of the flower clock at Ramat Gan City Hall as documented in 2024. Strictly lock camera to first archive photo: preserve ellipse position, outline, scale and angle, its shadow and facing direction, hands' pivot placement, full width through the center with plaque in perspective, background wall at upper left, garden and stairs to the rear right, and grass at the bottom. Reference 2 is a more recent photo of this exact flower clock taken closer from a steeper camera. Use only its documented present-day landscaping and parts: thin pale buff stone perimeter, low white blossoms with pale yellow-green ribbon planting, four widely spaced round buff medallions at 12, 3, 6, 9 with dark numerals and paired dark grey hands. Render these parts from the ground-level archive camera, preserving the old broad flattened ellipse and keeping visible ground around it. Don't import reference 2's crop, signs or extra objects. Neutral daytime photo, level camera, no frames or captions. Landscape 1.434:1 full bleed.
 
