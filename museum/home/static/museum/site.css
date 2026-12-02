@@ -39,7 +39,7 @@ html {
     navigation: auto;
   }
   ::view-transition {
-    --card-exit: 610ms;
+    --card-exit: 710ms;
     --canvas-hold: 55ms;
     --card-motion: cubic-bezier(.35, 0, .25, 1);
     background: var(--page);
@@ -57,7 +57,7 @@ html {
     animation: page-card-dissolve var(--card-exit) var(--card-motion) both;
   }
   ::view-transition-new(root) {
-    animation: page-card-dissolve 700ms var(--card-motion)
+    animation: page-card-dissolve 800ms var(--card-motion)
       calc(var(--card-exit) + var(--canvas-hold)) reverse both;
   }
 }
@@ -67,7 +67,7 @@ html {
     transform: scale(1);
     clip-path: inset(0 round 0px);
   }
-  44% {
+  38.5% {
     opacity: 1;
     transform: scale(.966);
     clip-path: inset(0 round var(--radius-hero));
