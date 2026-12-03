@@ -215,7 +215,8 @@ html[data-pointer-input] :is(button, a):focus-visible {
     color var(--hover-time);
 }
 .btn:hover,
-.btn:focus-visible:where(:has(> .arr)) {
+.btn:focus-visible:where(:has(> .arr)),
+.activity-card:focus-visible .btn {
   background: var(--cream);
   color: var(--ink);
 }
@@ -229,13 +230,19 @@ html[data-pointer-input] :is(button, a):focus-visible {
   overflow: hidden;
 }
 :is(.btn, .arrow-button):focus-visible,
-.next-chapter:focus-visible .btn {
+.next-chapter:focus-visible .btn,
+.activity-card:focus-visible .btn {
   --btn-swapped: 1;
 }
 @media (hover: hover) {
   :is(.btn, .arrow-button):hover:not(:disabled),
-  .next-chapter:hover .btn {
+  .next-chapter:hover .btn,
+  .activity-card:hover .btn {
     --btn-swapped: 1;
+  }
+  .activity-card:hover .btn {
+    background: var(--cream);
+    color: var(--ink);
   }
 }
 .btn > .btn-label {
@@ -566,12 +573,24 @@ html[data-pointer-input] :is(button, a):focus-visible {
   display: flex;
   flex-direction: column;
   gap: var(--card-gap);
+  background-color: color-mix(in srgb, var(--glass), #33281e calc(var(--feature-active, 0) * 42%));
+  box-shadow:
+    inset 0 1px 1px #fff4,
+    inset 1px 0 1px #fff2,
+    inset -1px -1px 1px #fff1,
+    inset 0 0 0 1px rgb(253 230 197 / calc(var(--feature-active, 0) * .44)),
+    0 5px 18px rgb(0 0 0 / calc(var(--feature-active, 0) * .22));
+  transition: background-color 300ms var(--ease), box-shadow 300ms var(--ease);
 }
-.feature > img {
+.feature-image {
+  display: block;
+  overflow: clip;
+  border-radius: var(--radius-small);
+}
+.feature-image img {
   width: 100%;
   aspect-ratio: 225/175;
   object-fit: cover;
-  border-radius: var(--radius-small);
 }
 .feature strong {
   font-weight: 700;
@@ -602,10 +621,27 @@ html[data-pointer-input] :is(button, a):focus-visible {
   height: 18px;
   border: 1px solid;
   border-radius: var(--radius-button);
+  background: rgb(253 230 197 / var(--feature-active, 0));
+  transition: background-color 250ms var(--ease), translate 300ms var(--ease);
 }
 .feature-arrow img {
   width: 11.83px;
   height: 11.83px;
+  filter: brightness(calc(1 - var(--feature-active, 0) * .85));
+  transition: filter 250ms var(--ease);
+}
+.feature:focus-visible {
+  --feature-active: 1;
+}
+@media (hover: hover) {
+  .feature:hover { --feature-active: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .feature-image img {
+    scale: calc(1 + var(--feature-active, 0) * .042);
+    transition: scale 480ms var(--ease);
+  }
+  .feature-arrow { translate: calc(var(--feature-active, 0) * -3px) 0; }
 }
 .hero-foot {
   --hero-foot-row-gap: clamp(10px, .93vw, 16px);
@@ -1250,12 +1286,35 @@ html:not([data-pointer-input]) .pair[data-slot="front"] .compare-stage:is(:focus
     --text-reveal-distance: 12px;
     --text-reveal-delay: 70ms;
   }
+  [data-text-reveal="media"] {
+    --text-reveal-distance: 16px;
+    --text-reveal-delay: 120ms;
+  }
+  [data-text-reveal="action"] {
+    --text-reveal-distance: 8px;
+    --text-reveal-delay: 170ms;
+  }
+  [data-text-reveal="card"] {
+    --text-reveal-distance: 14px;
+  }
+  @media (min-width: 701px) {
+    [data-text-reveal="card"]:nth-child(3n + 2) { --text-reveal-delay: 70ms; }
+    [data-text-reveal="card"]:nth-child(3n) { --text-reveal-delay: 140ms; }
+  }
+  [data-page-arrival] :is(.chapter-hero, .place-hero, .directory-hero) {
+    --hero-reveal-delay: 900ms;
+  }
+  .chapter-hero--scene .chapter-hero-media,
+  .chapter-hero--screening .chapter-hero-media {
+    --hero-reveal-delay: 0ms;
+  }
   [data-text-reveal-state="waiting"]:not(:focus-within) {
     opacity: 0;
     transform: translateY(var(--text-reveal-distance, 22px));
   }
   [data-text-reveal-state="visible"]:not(:focus-within) {
-    animation: text-reveal 560ms var(--ease) var(--text-reveal-delay, 0ms) both;
+    animation: text-reveal 560ms var(--ease)
+      calc(var(--hero-reveal-delay, 0ms) + var(--text-reveal-delay, 0ms)) both;
   }
 }
 @keyframes text-reveal {
@@ -1490,6 +1549,10 @@ html:not([data-pointer-input]) .pair[data-slot="front"] .compare-stage:is(:focus
   gap: var(--gutter);
   align-items: end;
 }
+.activity-card {
+  display: block;
+  border-radius: var(--radius-card);
+}
 .activity-grid img {
   width: 100%;
   height: 21vw;
@@ -1511,7 +1574,7 @@ html:not([data-pointer-input]) .pair[data-slot="front"] .compare-stage:is(:focus
   line-height: 1.45;
   margin-bottom: 10px;
 }
-.activity-grid a:hover img {
+.activity-card:is(:hover, :focus-visible) img {
   filter: brightness(1.08);
 }
 @property --mayor-focus-x {
@@ -2403,11 +2466,13 @@ dialog::backdrop {
     gap: 0 12px;
     align-content: center;
   }
-  .feature > img {
+  .feature-image {
     grid-row: 1/3;
     width: 70px;
     height: 52px;
-    object-fit: cover;
+  }
+  .feature-image img {
+    height: 100%;
   }
   .feature strong {
     margin: 0;
@@ -2513,13 +2578,18 @@ dialog::backdrop {
     grid-template-rows: subgrid;
     min-width: 0;
   }
-  .activity-grid article > a:first-child {
+  .activity-card {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+  }
+  .activity-picture {
     align-self: end;
   }
-  .activity-grid article > :is(h3, p, .btn) {
+  .activity-card > :is(h3, p, .btn) {
     margin-inline: max(0px, calc((100% - 517 * var(--activity-unit)) / 2));
   }
-  .activity-grid article:nth-child(n + 4) > a:first-child {
+  .activity-grid article:nth-child(n + 4) .activity-picture {
     padding-top: var(--gutter);
   }
   .activity-grid h3 {

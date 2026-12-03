@@ -1,7 +1,7 @@
 {% load static wagtailcore_tags wagtailimages_tags %}
 <header class="chapter-hero chapter-hero--{{ chapter_design.style|default:'index' }}"{% if chapter_design %} data-art="{{ chapter_design.image }}"{% endif %}>
   {% if chapter_design %}
-    <figure class="chapter-hero-media" aria-hidden="true">
+    <figure class="chapter-hero-media" aria-hidden="true" data-text-reveal="media">
       {% with prefix="museum/art/chapters/"|add:chapter_design.image %}
         <picture>
           <source media="(max-width: 700px)" srcset="{% static prefix|add:'-small.webp' %}">
@@ -10,7 +10,7 @@
       {% endwith %}
     </figure>
   {% elif page.image %}
-    <figure class="chapter-hero-media" aria-hidden="true">
+    <figure class="chapter-hero-media" aria-hidden="true" data-text-reveal="media">
       {% image page.image max-1600x1100 format-webp alt="" fetchpriority="high" %}
     </figure>
   {% endif %}
@@ -23,9 +23,9 @@
       {% endif %}
     </nav>
     <div class="chapter-hero-copy">
-      <h1>{{ page.title }}</h1>
-      {% if page.introduction %}<p>{{ page.introduction }}</p>{% endif %}
-      <a class="btn primary chapter-hero-action" href="#{{ chapter_target }}">{% include "home/button_content.html" with label=chapter_action only %}</a>
+      <h1 data-text-reveal>{{ page.title }}</h1>
+      {% if page.introduction %}<p data-text-reveal="body">{{ page.introduction }}</p>{% endif %}
+      <a class="btn primary chapter-hero-action" data-text-reveal="action" href="#{{ chapter_target }}">{% include "home/button_content.html" with label=chapter_action only %}</a>
     </div>
   </div>
   {% if chapter_design.credit %}

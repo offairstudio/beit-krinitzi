@@ -1,18 +1,27 @@
 {% extends "home/base.html" %}
 {% load static wagtailcore_tags wagtailimages_tags museum_links %}
 {% block styles %}{% if interior_page %}<link rel="stylesheet" href="{% museum_asset 'museum/interior.css' %}">
-    <link rel="stylesheet" href="{% museum_asset 'museum/chapter.css' %}">{% endif %}{% endblock %}
+    <link rel="stylesheet" href="{% museum_asset 'museum/chapter.css' %}">
+    {% if directory_types %}<link rel="stylesheet" href="{% museum_asset 'museum/directory.css' %}">{% endif %}{% endif %}{% endblock %}
 {% block main %}
   {% if interior_page %}
     <article class="interior interior--{{ page.presentation }}">
       <div class="chapter-design">
-        {% include "home/interior/chapter_hero.html" %}
-        {% if interior_shortcuts %}
+        {% if chapter_directory %}
+          {% include "home/interior/directory_hero.html" %}
+        {% else %}
+          {% include "home/interior/chapter_hero.html" %}
+        {% endif %}
+        {% if interior_shortcuts and not chapter_directory %}
           {% include "home/interior/chapter_shortcuts.html" %}
         {% endif %}
         <div class="chapter-body{% if chapter_programs %} chapter-body--programs{% endif %}">
           {% for section in chapter_sections %}
-            {% include "home/interior/section.html" with part=section.part %}
+            {% if section.part.widget == "directory" %}
+              {% include "home/interior/directory.html" with part=section.part %}
+            {% else %}
+              {% include "home/interior/section.html" with part=section.part %}
+            {% endif %}
           {% endfor %}
         </div>
         {% if page.body or page.image and chapter_design %}

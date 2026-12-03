@@ -6,8 +6,8 @@
 {% endblock %}
 {% block main %}
   <article class="interior chapter-design place-page">
-    <header class="place-hero{% if not place_image %} place-hero--text{% endif %}{% if object_page %} place-hero--object{% endif %}">
-      {% if place_image %}
+    <header class="place-hero {% if object_page %}place-hero--object{% else %}place-hero--editorial{% endif %}{% if not place_image %} place-hero--text{% endif %}">
+      {% if object_page and place_image %}
         {% image place_image max-1800x1150 as hero_photo %}
         <img class="place-hero-photo" src="{{ hero_photo.url }}" width="{{ hero_photo.width }}" height="{{ hero_photo.height }}"
              alt="{{ place_image.title }}" fetchpriority="high" decoding="async">
@@ -21,21 +21,41 @@
             <a href="/city/directory/?kind=places#search">מקומות בעיר</a>
           {% endif %}
         </nav>
-        <div class="place-hero-feature">
-          {% if place.group %}<p class="place-category">{{ place.group }}</p>{% endif %}
-          <h1>{{ place.title }}</h1>
-          {% if place.subtitle %}<p class="place-deck">{{ place.subtitle }}</p>{% endif %}
+        <div class="place-hero-copy">
+          <div class="place-hero-feature">
+            {% if place.group %}<p class="place-category">{{ place.group }}</p>{% endif %}
+            <h1 data-text-reveal>{{ place.title }}</h1>
+            {% if place.subtitle %}<p class="place-deck" data-text-reveal="body">{{ place.subtitle }}</p>{% endif %}
+          </div>
+          <div class="place-hero-foot" data-text-reveal="action">
+            {% if place.text %}
+              <a class="btn scroll-btn" href="#story">
+                {% if object_page %}{% include "home/button_content.html" with label="לסיפור הפריט" only %}
+                {% else %}{% include "home/button_content.html" with label="לסיפור המקום" only %}{% endif %}
+              </a>
+            {% endif %}
+            {% if place_map_url %}<a class="place-map-link" href="{{ place_map_url }}">הצגה במפה</a>{% endif %}
+            {% if object_page and place.caption %}<p>{{ place.caption }}</p>{% endif %}
+          </div>
         </div>
-        <div class="place-hero-foot">
-          {% if place.text %}
-            <a class="btn scroll-btn" href="#story">
-              {% if object_page %}{% include "home/button_content.html" with label="לסיפור הפריט" only %}
-              {% else %}{% include "home/button_content.html" with label="לסיפור המקום" only %}{% endif %}
+        {% if not object_page and place_image %}
+          {% image place_image max-1360x850 format-webp as hero_photo %}
+          {% image place_image max-760x500 format-webp as hero_small %}
+          <figure class="place-hero-media" data-text-reveal="media"
+                  style="--photo-width: {{ hero_photo.width }}px; --photo-ratio: {{ hero_photo.width }} / {{ hero_photo.height }}">
+            <a href="{{ hero_photo.url }}" data-enlarge aria-label="הגדלת תצלום: {{ place_image.title }}">
+              <img class="place-hero-photo" src="{{ hero_photo.url }}" width="{{ hero_photo.width }}" height="{{ hero_photo.height }}"
+                   {% if hero_small.width != hero_photo.width %}
+                     srcset="{{ hero_small.url }} {{ hero_small.width }}w, {{ hero_photo.url }} {{ hero_photo.width }}w"
+                     sizes="(max-width: 700px) calc(100vw - 32px), (max-width: 1728px) 54vw, 900px"
+                   {% endif %}
+                   alt="" fetchpriority="high" decoding="async">
             </a>
-          {% endif %}
-          {% if place_pair.before_label %}<p>{{ place_pair.before_label }}</p>
-          {% elif place.caption %}<p>{{ place.caption }}</p>{% endif %}
-        </div>
+            {% if place_hero_caption %}
+              <figcaption>{{ place_hero_caption }}{% if place_hero_source %} · <a href="{{ place_hero_source }}">מקור התצלום</a>{% endif %}</figcaption>
+            {% endif %}
+          </figure>
+        {% endif %}
       </div>
     </header>
     {% if place.text %}

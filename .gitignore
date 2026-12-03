@@ -19,6 +19,8 @@
 /assets/production/krinitzi-rise/reconstruction-03/site-demo/*
 !/assets/production/krinitzi-rise/reconstruction-03/site-demo/preview.css
 /assets/production/krinitzi-rise/reconstruction-04/*
+!/assets/production/krinitzi-rise/reconstruction-04/finish_take.py
+!/assets/production/krinitzi-rise/reconstruction-04/repair_hands.py
 !/assets/production/krinitzi-rise/reconstruction-04/site-demo/
 /assets/production/map-journey/*
 !/assets/production/map-journey/street-take-01/

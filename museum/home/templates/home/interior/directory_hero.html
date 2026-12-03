@@ -1,0 +1,12 @@
+{% load wagtailcore_tags %}
+<header class="directory-hero chapter-wrap">
+  <nav class="chapter-trail" aria-label="מיקום באתר">
+    <a href="/">דף הבית</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% pageurl interior_parent %}">{{ interior_parent.title }}</a>
+  </nav>
+  <div class="directory-hero-copy">
+    <h1 data-text-reveal>{{ page.title }}</h1>
+    {% if page.introduction %}<p data-text-reveal="body">{{ page.introduction }}</p>{% endif %}
+  </div>
+</header>

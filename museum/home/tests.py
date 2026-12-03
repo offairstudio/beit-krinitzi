@@ -83,7 +83,7 @@ class EditorialFlowTests(TestCase):
         for path, title in routes.items():
             with self.subTest(path=path):
                 response = self.client.get(path)
-                self.assertContains(response, f"<h1>{title}</h1>", html=True)
+                self.assertContains(response, f"<h1 data-text-reveal>{title}</h1>", html=True)
                 self.assertContains(response, 'aria-label="ניווט תחתון"')
                 self.assertContains(response, 'class="next-chapter next-chapter--category"')
                 self.assertContains(response, 'href="/visit/"')
@@ -113,7 +113,7 @@ class EditorialFlowTests(TestCase):
         places = self.client.get("/city/directory/", {"q": "קולנוע אורדע", "kind": "places"})
         self.assertContains(places, 'href="/city/places/cinema-ordea/"')
         orda = self.client.get("/city/places/cinema-ordea/")
-        self.assertContains(orda, "<h1>קולנוע אורדע</h1>", html=True)
+        self.assertContains(orda, "<h1 data-text-reveal>קולנוע אורדע</h1>", html=True)
         self.assertContains(orda, "בניית קולנוע אורדע, 1937")
         self.assertContains(orda, 'class="place-compare"')
         self.assertContains(orda, 'class="compare-stage"')
@@ -126,9 +126,9 @@ class EditorialFlowTests(TestCase):
         self.assertContains(amphitheatre, "טריבונות האמפיתיאטרון וקיר הבמה")
         self.assertContains(amphitheatre, "אירוע באמפיתיאטרון עם שושנה דמארי")
         garden = self.client.get("/city/places/abraham-garden/")
-        self.assertContains(garden, "<h1>גן אברהם</h1>", html=True)
+        self.assertContains(garden, "<h1 data-text-reveal>גן אברהם</h1>", html=True)
         self.assertNotContains(garden, 'class="place-compare"')
-        self.assertContains(self.client.get("/the-house/objects/entry/"), "<h1>קיר התמונות</h1>", html=True)
+        self.assertContains(self.client.get("/the-house/objects/entry/"), "<h1 data-text-reveal>קיר התמונות</h1>", html=True)
         self.assertEqual(self.client.get("/the-house/objects/unknown/").status_code, 404)
         self.assertEqual(self.client.get("/city/places/krinitzi-street/").status_code, 404)
 

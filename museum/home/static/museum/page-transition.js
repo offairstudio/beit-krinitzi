@@ -3,10 +3,18 @@ window.addEventListener("pageswap", event => {
   if (!transition) return;
   transition.ready.catch(() => {});
   const activation = event.activation;
-  if (activation?.navigationType === "traverse" && activation.entry.url) {
-    const destination = new URL(activation.entry.url);
+  if (!activation?.entry.url) return;
+  const destination = new URL(activation.entry.url);
+  const filteringDirectory = location.pathname === "/city/directory/" && destination.pathname === location.pathname;
+  if (filteringDirectory) transition.skipTransition();
+  if (activation.navigationType === "traverse") {
     // The homepage must restore its scroll position before decoding the saved frame.
     if (destination.pathname === "/" && destination.hash) transition.skipTransition();
   }
 });
-window.addEventListener("pagereveal", event => { event.viewTransition?.ready.catch(() => {}); });
+window.addEventListener("pagereveal", event => {
+  if (!event.viewTransition) return;
+  const root = document.documentElement;
+  root.setAttribute("data-page-arrival", "");
+  event.viewTransition.ready.catch(() => root.removeAttribute("data-page-arrival"));
+});

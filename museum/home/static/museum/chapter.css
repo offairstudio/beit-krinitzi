@@ -420,6 +420,9 @@
   color: var(--cream);
   font-size: 13px;
 }
+.place-hero-copy {
+  display: contents;
+}
 .place-hero-feature {
   align-self: end;
   max-inline-size: min(92%, 1180px);
@@ -464,6 +467,66 @@
   min-height: 44px;
   --btn-pad-start: 12px;
   --btn-pad-end: 12px;
+}
+.place-hero--editorial {
+  min-block-size: 0;
+  background: var(--page);
+}
+.place-hero--editorial::after {
+  content: none;
+}
+.place-hero--editorial .place-hero-layout {
+  grid-template: auto auto / minmax(0, 1fr) minmax(0, 1.6fr);
+  align-items: center;
+  gap: clamp(14px, 1.5vw, 24px) clamp(30px, 5vw, 86px);
+  padding-block: calc(var(--mast-clearance) + 12px) clamp(28px, 3.4vw, 50px);
+}
+.place-hero--editorial.place-hero--text .place-hero-layout {
+  grid-template-columns: minmax(0, 760px);
+}
+.place-hero--editorial .chapter-trail {
+  grid-column: 1 / -1;
+  color: var(--chapter-soft);
+}
+.place-hero--editorial .place-hero-copy {
+  display: block;
+}
+.place-hero--editorial .place-hero-feature {
+  max-inline-size: none;
+}
+.place-hero--editorial h1 {
+  font-size: clamp(48px, 5.5vw, 98px);
+  line-height: .99;
+}
+.place-hero--editorial .place-hero-foot {
+  margin-block-start: clamp(18px, 2.4vw, 36px);
+  border-color: var(--chapter-rule);
+}
+.place-hero-media {
+  inline-size: min(100%, var(--photo-width), calc(clamp(195px, 37svh, 344px) * (var(--photo-ratio))));
+  margin: 0;
+  justify-self: center;
+}
+.place-hero-media > a {
+  display: block;
+  border-radius: var(--radius-card);
+  cursor: zoom-in;
+}
+.place-hero-media .place-hero-photo {
+  position: static;
+  display: block;
+  block-size: auto;
+  border-radius: inherit;
+}
+.place-hero-media figcaption {
+  margin-block-start: 10px;
+  color: var(--chapter-soft);
+  font-size: .75rem;
+  line-height: 1.5;
+}
+.place-hero-media figcaption a {
+  text-decoration: underline;
+  text-underline-offset: .18em;
 }
 .place-story {
   background: var(--paper);
@@ -642,6 +705,24 @@ html:not([data-pointer-input]) .place-compare .compare-stage:has(input:focus-vis
   .place-hero-feature h1 {
     font-size: clamp(52px, 15vw, 90px);
   }
+  .place-hero--editorial {
+    min-block-size: 0;
+  }
+  .place-hero--editorial .place-hero-layout {
+    grid-template: auto / minmax(0, 1fr);
+    gap: 20px;
+    padding-block: calc(var(--mast-clearance) + 10px) 32px;
+  }
+  .place-hero--editorial h1 {
+    font-size: clamp(44px, 12vw, 64px);
+  }
+  .place-hero--editorial .place-category {
+    margin-block-end: 6px;
+  }
+  .place-hero--editorial .place-hero-foot {
+    margin-block-start: 16px;
+    padding-block-start: 12px;
+  }
   .place-story-layout,
   .place-visual {
     grid-template-columns: minmax(0, 1fr);
@@ -650,3 +731,12 @@ html:not([data-pointer-input]) .place-compare .compare-stage:has(input:focus-vis
     max-inline-size: none;
   }
 }
+
+.place-map-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--action);
+  font-size: .9rem;
+}
+.place-map-link:hover { text-decoration: underline; }

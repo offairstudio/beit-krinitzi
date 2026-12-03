@@ -9,6 +9,8 @@ from django.utils import timezone
 from wagtail import blocks
 from wagtail.images.blocks import ImageChooserBlock
 
+from .directory_map import LOCATIONS, pin_for
+
 EDITORIAL_FEATURES = ["h3", "h4", "bold", "italic", "link", "ol", "ul"]
 DIRECTORY_TYPES = {
     "people": "אנשים",
@@ -87,25 +89,52 @@ def searchable(text):
 
 
 def directory_context(request, entries):
+    from .places import directory_place_images
+
     query = request.GET.get("q", "")[:100].strip()
     kind = request.GET.get("kind", "")
-    records = entries.filter(kind__in=DIRECTORY_TYPES).select_related("image")
-    if kind in DIRECTORY_TYPES:
+    kind = kind if kind in DIRECTORY_TYPES else ""
+    view = "map" if request.GET.get("view") == "map" and kind in ("places", "") else "cards"
+    records = entries.filter(kind__in=DIRECTORY_TYPES).select_related("image").order_by("order", "title", "pk")
+    if kind:
         records = records.filter(kind=kind)
     for term in searchable(query).split():
         records = records.filter(search_text__contains=term)
-    results = Paginator(records.order_by("order", "title", "pk"), 15).get_page(request.GET.get("p"))
+    results = Paginator(records, 12).get_page(request.GET.get("p"))
     selected = request.GET.get("record")
     record = records.filter(key=selected).first() if selected else None
+
+    cards = []
+    pins = []
+    current_pin = None
+    if view == "map":
+        pins = [pin_for(entry) for entry in records.filter(kind="places", key__in=LOCATIONS)]
+        current_pin = next((pin for pin in pins if pin["entry"].key == request.GET.get("pin")), None)
+        if current_pin:
+            entry = current_pin["entry"]
+            current_pin["image"] = directory_place_images(request, {entry.key}).get(entry.key, entry.image)
+    else:
+        entries_on_page = list(results)
+        place_images = directory_place_images(request, {entry.key for entry in entries_on_page if entry.kind == "places"})
+        cards = [
+            {
+                "entry": entry,
+                "image": place_images.get(entry.key, entry.image),
+                "has_pin": entry.key in LOCATIONS,
+            }
+            for entry in entries_on_page
+        ]
+
     return {
         "directory_types": DIRECTORY_TYPES,
         "directory_kind": kind,
         "directory_query": query,
         "directory_results": results,
         "directory_record": record,
-        "featured_records": entries.filter(
-            key__in=["abraham-krinitzi", "king-david-garden", "krinitzi-street", "tel-binyamin"]
-        ).order_by("order", "pk"),
+        "directory_view": view,
+        "directory_cards": cards,
+        "directory_pins": pins,
+        "directory_current_pin": current_pin,
     }
 
 

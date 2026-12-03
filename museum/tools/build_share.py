@@ -48,7 +48,7 @@ def main():
 
     from home.house_items import house_items
     from home.models import CollectionEntry, HomePage
-    from home.places import PLACE_KEYS, place_url
+    from home.places import PLACE_KEYS, comparison_pairs, place_url
 
     call_command("migrate", interactive=False, verbosity=0)
     call_command("seed_museum")
@@ -67,10 +67,13 @@ def main():
     # Search, albums and timeline filters can expose photos outside the default views.
     used_images = CollectionEntry.objects.exclude(image=None).values("image_id")
     for image in get_image_model().objects.filter(pk__in=used_images).iterator(chunk_size=100):
-        image.get_renditions("max-1100x850", "max-420x290")
+        image.get_renditions("max-1100x850", "max-420x290", "max-720x520|format-webp")
     place_images = CollectionEntry.objects.filter(kind="places").exclude(image=None).values("image_id")
     for image in get_image_model().objects.filter(pk__in=place_images).iterator(chunk_size=100):
-        image.get_rendition("max-1800x1150")
+        image.get_renditions("max-760x500|format-webp", "max-1360x850|format-webp")
+    for pair in comparison_pairs(home):
+        if pair.get("directory_record") and pair.get("before"):
+            pair["before"].get_rendition("max-720x520|format-webp")
     call_command("collectstatic", interactive=False, verbosity=0)
 
 

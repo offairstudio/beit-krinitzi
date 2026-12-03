@@ -23,7 +23,9 @@
       <span class="year last">2027</span>
     </div>
     <a class="feature glass" href="{{ v.feature_url|museum_link }}">
-      {% include "home/photo.html" with picture=v.feature_image sizes="225px" loading="eager" %}
+      <span class="feature-image">
+        {% include "home/photo.html" with picture=v.feature_image sizes="(max-width: 700px) 70px, 225px" loading="eager" %}
+      </span>
       <small>לאחרונה</small>
       <strong>{{ v.feature_title }}</strong>
       <span class="feature-arrow" aria-hidden="true"><img src="{% static 'museum/art/feature-arrow.svg' %}" alt=""></span>

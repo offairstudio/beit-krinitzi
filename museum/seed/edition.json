@@ -6,7 +6,7 @@
     "compare-stadium-reconstruction": "שחזור AI של אצטדיון רמת גן מזווית תצלום הארכיון",
     "compare-school-archive": "חזית גימנסיה אהל שם בתצלום ארכיון",
     "compare-school-reconstruction": "שחזור AI של חזית בית ספר יהל״ם מזווית תצלום הגימנסיה",
-    "feature-keyboard": "פעילות ילדים במוזיאון",
+    "feature-keyboard": "שלושה משתתפים לצד הפסנתר בבית קריניצי",
     "portrait-rise": "אברהם קריניצי עומד לפני משפחתו בחצר הבית",
     "desk": "קריניצי מעיין בתכנית",
     "map": "תכנית היישוב",
@@ -91,8 +91,8 @@
         "caption": "מסע אל רמת גן דרך בית משפחת קריניצי, מראשיתה ועד היום.",
         "credit": "אילוסטרציה מבוססת AI על פי תצלומי הבית והמשפחה",
         "feature_image": "image:feature-keyboard",
-        "feature_title": "פעילות עם ילדים במוזיאון",
-        "feature_url": "https://www.beit-krinitzi.org.il/?catid=%7B8C706DDA-50C3-4A7D-9DC6-D8D1FE6CFB4A%7D",
+        "feature_title": "מוזיקה בתלת מימד",
+        "feature_url": "https://www.facebook.com/kriniziblog/posts/pfbid0ufHbTZnSmk7ccPCtRJ6jdshXd7YKKRxAUYnQXB3HTsmLRavWgC6SPgJDRGUkLEJAl",
         "intro_poster": "image:intro_poster"
       }
     },

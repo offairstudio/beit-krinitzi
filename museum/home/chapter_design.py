@@ -28,9 +28,6 @@ CHAPTERS = {
     "/the-house/archive/": ChapterDesign(
         "archive", "מסמכים בתצוגה · גלריית ״הצלמניה״", "exhibit", "albums", "לאלבומי הגלריה",
     ),
-    "/city/directory/": ChapterDesign(
-        "directory", "מגלריית אתרים ואירועים · אוסף בית קריניצי", "index", "search", "לחיפוש במאגר",
-    ),
     "/association/": ChapterDesign(
         "association", "משפחת קריניצי · אוסף בית קריניצי", "exhibit", "vision", "לחזון העמותה",
     ),
@@ -54,7 +51,6 @@ PAPER_SECTIONS = {
     ("/events/", "calendar"),
     ("/visit/", "booking"),
     ("/visit/contact/", "booking"),
-    ("/city/directory/", "search"),
     ("/public-information/", "accessibility"),
     ("/public-information/", "terms"),
     ("/association/", "documents"),
@@ -79,6 +75,7 @@ def chapter_context(page, parts):
     target = next((part for part in parts if design and part["anchor"] == design.target), parts[0])
     return {
         "chapter_design": design,
+        "chapter_directory": route == "/city/directory/",
         "chapter_target": target["anchor"],
         "chapter_action": design.action if design and target["anchor"] == design.target else target["title"],
         "chapter_programs": route == "/events/programs/",

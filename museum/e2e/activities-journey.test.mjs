@@ -68,7 +68,7 @@ for (const engine of [chromium, webkit]) {
         assert(values.slice(i + 1).every(p => p === 0));
       }
       await enterRow(grid, 0, .15);
-      await cards.last().locator(".btn").focus();
+      await cards.last().getByRole("link").focus();
       assert.equal(await cards.last().evaluate(el => +getComputedStyle(el).opacity), 1);
       await page.emulateMedia({ reducedMotion: "reduce" });
       await enterRow(grid, 0, .15);

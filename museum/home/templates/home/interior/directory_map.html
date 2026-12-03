@@ -1,0 +1,42 @@
+{% load static wagtailimages_tags museum_links %}
+<div class="directory-map-layout" id="map">
+  <p class="directory-count">{{ directory_pins|length }} מקומות במפה{% if directory_query %} לחיפוש ״{{ directory_query }}״{% endif %}</p>
+  <div class="directory-map-main">
+    <div class="directory-map-stage">
+      <img src="{% static 'museum/art/directory-map.webp' %}" width="1320" height="1080" alt="מפת רמת גן" decoding="async">
+      {% for pin in directory_pins %}
+        <a class="directory-map-pin" style="--x:{{ pin.x|floatformat:'4u' }}%; --y:{{ pin.y|floatformat:'4u' }}%"
+           href="{% querystring pin=pin.entry.key %}#map" title="{{ pin.entry.title }}" aria-label="{{ pin.entry.title }}"
+           {% if pin.entry.pk == directory_current_pin.entry.pk %}aria-current="true"{% endif %}><span aria-hidden="true">{{ forloop.counter }}</span></a>
+      {% endfor %}
+      <a class="directory-map-credit" href="https://www.openstreetmap.org/copyright" lang="en" dir="ltr">© OpenStreetMap contributors</a>
+    </div>
+    <div class="directory-map-panel">
+      {% if directory_current_pin %}
+        {% with entry=directory_current_pin.entry %}
+          <div class="directory-map-feature">
+            {% if directory_current_pin.image %}
+              {% image directory_current_pin.image max-720x520 format-webp as pin_photo %}
+              <img src="{{ pin_photo.url }}" alt="" width="{{ pin_photo.width }}" height="{{ pin_photo.height }}">
+            {% endif %}
+            <h3>{{ entry.title }}</h3>
+            {% if entry.subtitle %}<p>{{ entry.subtitle }}</p>{% endif %}
+            <a class="btn" href="{% museum_place_url entry.key %}">{% include "home/button_content.html" with label="לעמוד המקום" only %}</a>
+            <a class="directory-map-external" href="{{ directory_current_pin.external_url }}">פתיחה ב־OpenStreetMap</a>
+          </div>
+        {% endwith %}
+      {% endif %}
+      {% if directory_pins %}
+        <ol class="directory-map-index" aria-label="מקומות במפה">
+          {% for pin in directory_pins %}
+            <li><a href="{% querystring pin=pin.entry.key %}#map"{% if pin.entry.pk == directory_current_pin.entry.pk %} aria-current="true"{% endif %}>
+              <span aria-hidden="true">{{ forloop.counter }}</span>{{ pin.entry.title }}
+            </a></li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p>לא נמצאו מקומות עם מיקום במפה לחיפוש הזה.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
