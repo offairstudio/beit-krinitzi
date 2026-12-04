@@ -22,14 +22,27 @@
       <span class="year first">1925</span>
       <span class="year last">2027</span>
     </div>
-    <a class="feature glass" href="{{ v.feature_url|museum_link }}">
-      <span class="feature-image">
-        {% include "home/photo.html" with picture=v.feature_image sizes="(max-width: 700px) 70px, 225px" loading="eager" %}
-      </span>
-      <small>לאחרונה</small>
-      <strong>{{ v.feature_title }}</strong>
-      <span class="feature-arrow" aria-hidden="true"><img src="{% static 'museum/art/feature-arrow.svg' %}" alt=""></span>
-    </a>
+    <div class="feature glass" role="region" aria-label="עדכונים מבית קריניצי">
+      {% if v.feature_stories %}
+        <div class="feature-controls" hidden>
+          <div class="feature-steps" role="group" aria-label="בחירת כרטיס">
+            <button type="button" aria-label="{{ v.feature_title }}" aria-current="true"><span></span></button>
+            {% for story in v.feature_stories %}
+              <button type="button" aria-label="{{ story.title }}"><span></span></button>
+            {% endfor %}
+          </div>
+          <button class="feature-playback" type="button" aria-label="השהיית המעבר בין הכרטיסים"><span aria-hidden="true"></span></button>
+        </div>
+      {% endif %}
+      <a class="feature-link" href="{{ v.feature_url|museum_link }}">
+        {% include "home/sections/feature_story.html" with image=v.feature_image title=v.feature_title label="לאחרונה" loading="eager" only %}
+      </a>
+      {% for story in v.feature_stories %}
+        <template data-feature-story="{{ story.url|museum_link }}">
+          {% include "home/sections/feature_story.html" with image=story.image title=story.title label=story.label loading="eager" only %}
+        </template>
+      {% endfor %}
+    </div>
     <div class="hero-foot"><img class="city-crest"
                                 src="{% static 'museum/art/city.svg' %}"
                                 alt="עיריית רמת גן"><div class="hero-foot-inner"><div class="hero-caption"><strong>{{ v.caption }}</strong><a class="btn scroll-btn" href="#portrait">{% include "home/button_content.html" with label="גללו לסיפור" only %}</a></div><div class="credits"><span>מאת עיריית רמת גן</span><span>{{ v.credit }}</span></div></div></div>

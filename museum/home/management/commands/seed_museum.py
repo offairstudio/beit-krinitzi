@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 from django.conf import settings
 from django.core.files import File
 from django.core.management.base import BaseCommand, CommandError
@@ -51,7 +52,7 @@ class Command(BaseCommand):
                     with (directory / "images" / filename).open("rb") as stream:
                         images[name] = get_image_model().objects.create(
                             title=edition["images"][name],
-                            file=File(stream, name=filename),
+                            file=File(stream, name=Path(filename).name),
                             **focal_points.get(name, {}),
                         )
                 return images[name].pk

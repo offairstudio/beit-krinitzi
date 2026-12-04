@@ -22,6 +22,13 @@ DESTINATIONS = {
 }
 
 
+EVENT_NAV_CARDS = (
+    ("events/", "calendar", "פעילויות בבית קריניצי", "events-source"),
+    ("events/", "tours", "סיורים ברחבי העיר", "tour-square"),
+    ("events/programs/", "schools", "חוויות לקבוצות ולכיתות", "programs"),
+)
+
+
 @register.filter
 def museum_link(value):
     return DESTINATIONS.get(value, value)
@@ -58,7 +65,7 @@ def museum_navigation(context):
     categories = (
         ("the-house", "הבית והמוזיאון", ("inside", "abraham"), "association/"),
         ("city", "סיפורה של רמת גן", ("timeline",), None),
-        ("events", "אירועים ופעילויות", ("tours",), None),
+        ("events", "אירועים ופעילויות", (), None),
     )
     request = context.get("request")
     site = Site.find_for_request(request) if request else None
@@ -79,6 +86,16 @@ def museum_navigation(context):
         cards = []
         links = []
         if page:
+            if slug == "events":
+                for path, anchor, label, image in EVENT_NAV_CARDS:
+                    target = pages.get(path)
+                    if target and any(block.value["anchor"] == anchor for block in target.content_sections):
+                        cards.append({
+                            "title": label,
+                            "href": f"/{path}#{anchor}",
+                            "image": f"museum/art/chapters/{image}.webp",
+                        })
+            featured_links = {card["href"] for card in cards}
             for block in page.content_sections:
                 part = block.value
                 anchor = part["anchor"]
@@ -86,7 +103,7 @@ def museum_navigation(context):
                 if anchor in featured:
                     image = SECTION_PHOTOS.get((route, anchor), (CHAPTERS[route].image,))[0]
                     cards.append({**destination, "image": f"museum/art/chapters/{image}.webp"})
-                elif part["shortcut"]:
+                elif part["shortcut"] and destination["href"] not in featured_links:
                     links.append(destination)
             if slug == "city" and "city/directory/" in pages:
                 cards.append({
@@ -98,7 +115,7 @@ def museum_navigation(context):
                 if path.startswith(f"{slug}/") and child.depth == page.depth + 1:
                     href = f"/{path}"
                     destination = {"title": child.title, "href": href}
-                    if href in CHAPTERS:
+                    if slug != "events" and href in CHAPTERS:
                         image = CHAPTERS[href].image
                         cards.append({**destination, "image": f"museum/art/chapters/{image}.webp"})
                     else:

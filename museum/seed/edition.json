@@ -7,6 +7,8 @@
     "compare-school-archive": "חזית גימנסיה אהל שם בתצלום ארכיון",
     "compare-school-reconstruction": "שחזור AI של חזית בית ספר יהל״ם מזווית תצלום הגימנסיה",
     "feature-keyboard": "שלושה משתתפים לצד הפסנתר בבית קריניצי",
+    "interior/156afabc5b47": "פעילויות גלרייה3",
+    "interior/d56acc75fda9": "פעילויות גלרייה20",
     "portrait-rise": "אברהם קריניצי עומד לפני משפחתו בחצר הבית",
     "desk": "קריניצי מעיין בתכנית",
     "map": "תכנית היישוב",
@@ -93,6 +95,20 @@
         "feature_image": "image:feature-keyboard",
         "feature_title": "מוזיקה בתלת מימד",
         "feature_url": "https://www.facebook.com/kriniziblog/posts/pfbid0ufHbTZnSmk7ccPCtRJ6jdshXd7YKKRxAUYnQXB3HTsmLRavWgC6SPgJDRGUkLEJAl",
+        "feature_stories": [
+          {
+            "title": "כנס מאה שנים לארגון ההגנה",
+            "label": "מן הארכיון",
+            "image": "image:interior/156afabc5b47",
+            "url": "/events/haganah-centenary/#recording"
+          },
+          {
+            "title": "פעילויות בבית קריניצי",
+            "label": "לוח פעילויות",
+            "image": "image:interior/d56acc75fda9",
+            "url": "/events/#calendar"
+          }
+        ],
         "intro_poster": "image:intro_poster"
       }
     },

@@ -32,6 +32,21 @@ class Heading(blocks.StructBlock):
     text = blocks.TextBlock(label="תיאור")
 
 
+class FeatureURL(blocks.CharBlock):
+    def clean(self, value):
+        url = super().clean(value)
+        if not re.fullmatch(r"/(?!/)[^\s\\]*", url):
+            URLValidator(schemes=["https"])(url)
+        return url
+
+
+class FeatureStory(blocks.StructBlock):
+    image = ImageChooserBlock(label="תמונה")
+    title = blocks.CharBlock(label="כותרת", max_length=64)
+    label = blocks.CharBlock(label="כיתוב קצר מעל הכותרת", max_length=24, required=False)
+    url = FeatureURL(label="קישור", help_text="כתובת HTTPS או נתיב באתר שמתחיל בלוכסן")
+
+
 class Hero(blocks.StructBlock):
     image = ImageChooserBlock(label="תמונת המשפחה")
     intro = VideoURL(label="סרטון פתיחה")
@@ -40,9 +55,12 @@ class Hero(blocks.StructBlock):
     rise = VideoURL(label="סרטון קימה בשליטת גלילה")
     caption = blocks.CharBlock(label="שורת הפתיחה")
     credit = blocks.CharBlock(label="קרדיט")
-    feature_image = ImageChooserBlock(label="תמונה בכרטיס")
-    feature_title = blocks.CharBlock(label="פעילות נבחרת")
-    feature_url = blocks.URLBlock(label="קישור לפעילות")
+    feature_image = ImageChooserBlock(label="תמונה בכרטיס הראשון")
+    feature_title = blocks.CharBlock(label="כותרת הכרטיס הראשון")
+    feature_url = FeatureURL(label="קישור לכרטיס הראשון")
+    feature_stories = blocks.ListBlock(
+        FeatureStory(), label="כרטיסי עדכון נוספים", default=[], max_num=4, required=False,
+    )
 
 
 class Portrait(Heading):

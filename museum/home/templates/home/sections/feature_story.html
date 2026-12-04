@@ -1,0 +1,7 @@
+{% load static %}
+<span class="feature-image" aria-hidden="true">
+  {% include "home/photo.html" with picture=image sizes="(max-width: 700px) 70px, 225px" loading=loading %}
+</span>
+{% if label %}<small>{{ label }}</small>{% endif %}
+<strong>{{ title }}</strong>
+<span class="feature-arrow" aria-hidden="true"><img src="{% static 'museum/art/feature-arrow.svg' %}" alt=""></span>
