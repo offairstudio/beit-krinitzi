@@ -16,7 +16,7 @@ async function loadSurvey(url, bundle) {
   try {
     const response = await fetch(bundle, { signal: request.signal });
     if (!response.ok) throw new Error("House bundle unavailable");
-    // Some CDNs unpack .gz when serving it with Content-Encoding: gzip.
+    // Inspect the payload in case the server already decoded the gzip stream.
     const file = await response.blob();
     const header = new Uint8Array(await file.slice(0, 2).arrayBuffer());
     const bytes = header[0] === 0x1f && header[1] === 0x8b

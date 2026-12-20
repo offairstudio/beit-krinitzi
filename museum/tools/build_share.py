@@ -75,8 +75,10 @@ def main():
     for pair in comparison_pairs(home):
         if pair.get("directory_record") and pair.get("before"):
             pair["before"].get_rendition("max-720x520|format-webp")
+    # Vercel runs collectstatic again after the build command. Both passes
+    # need to discover the packed geometry from the same static source.
+    pack_house(MUSEUM / "home/static/museum/art/house-model")
     call_command("collectstatic", interactive=False, verbosity=0)
-    pack_house(settings.STATIC_ROOT / "museum/art/house-model")
 
 
 def stage_webfonts():

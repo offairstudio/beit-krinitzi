@@ -79,7 +79,7 @@ for (const engine of [chromium, webkit]) {
       }
 
       const reduced = await browser.newPage({ reducedMotion: "reduce" });
-      await reduced.route("**/house-model/house-rear-roof.glb.gz", route => route.abort());
+      await reduced.route("**/house-model/house-rear-roof.packed.bin", route => route.abort());
       await reduced.route("**/house-model/house-rear-roof.gltf", route => route.abort());
       await reduced.goto(new URL("#house", demo).href);
       await reduced.locator(".house-orbit[data-render-mode='outline']").waitFor();

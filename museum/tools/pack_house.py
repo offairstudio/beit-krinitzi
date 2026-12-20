@@ -19,7 +19,7 @@ def pack_house(directory: Path):
     descriptor += b" " * (-len(descriptor) % 4)
     geometry += b"\0" * (-len(geometry) % 4)
     length = 28 + len(descriptor) + len(geometry)
-    with (directory / f"{name}.glb.gz").open("wb") as output:
+    with (directory / f"{name}.packed.bin").open("wb") as output:
         with gzip.GzipFile(fileobj=output, mode="wb", compresslevel=6, mtime=0) as bundle:
             bundle.write(struct.pack("<4sII", b"glTF", 2, length))
             for kind, chunk in ((b"JSON", descriptor), (b"BIN\0", geometry)):
