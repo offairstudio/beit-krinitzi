@@ -4,15 +4,43 @@ import {
 } from "./vendor/three/three.js";
 import { GLTFLoader } from "./vendor/three/loader.js";
 
+// Use a single cancellable request for the building, keeping its textures
+// relative to the original glTF. The wireframe is independent of this request.
+async function loadSurvey(url, bundle) {
+  const loader = new GLTFLoader();
+  if (!bundle || typeof DecompressionStream === "undefined") return loader.loadAsync(url);
+
+  const request = new AbortController();
+  const cancel = () => request.abort();
+  window.addEventListener("pagehide", cancel, { once: true });
+  try {
+    const response = await fetch(bundle, { signal: request.signal });
+    if (!response.ok) throw new Error("House bundle unavailable");
+    // Some CDNs unpack .gz when serving it with Content-Encoding: gzip.
+    const file = await response.blob();
+    const header = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+    const bytes = header[0] === 0x1f && header[1] === 0x8b
+      ? await new Response(file.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()
+      : await file.arrayBuffer();
+    request.signal.throwIfAborted();
+    return await loader.parseAsync(bytes, new URL(".", new URL(url, document.baseURI)).href);
+  } catch (error) {
+    if (request.signal.aborted) throw error;
+    return loader.loadAsync(url);
+  } finally {
+    window.removeEventListener("pagehide", cancel);
+  }
+}
+
 // The survey is authored Z-up in Blender. glTF maps (x, y, z) to (x, z, -y).
-export async function loadHouseModel(url, canvas, centre, pitch, grid) {
+export async function loadHouseModel(url, canvas, centre, pitch, grid, bundle) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
 
   try {
-    const { scene: model } = await new GLTFLoader().loadAsync(url);
+    const { scene: model } = await loadSurvey(url, bundle);
     // The exhibition view places the house on the survey grid.
     model.traverse((object) => {
       if (!object.isMesh) return;

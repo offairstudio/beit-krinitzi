@@ -1,7 +1,8 @@
 {% load museum_links %}
 {% load static %}
 <section id="house" class="house dark scene" data-mesh="{% static 'museum/art/house-rear-roof.edges' %}"
-         data-model="{% static 'museum/art/house-model/house-rear-roof.gltf' %}">
+         data-model="{% static 'museum/art/house-model/house-rear-roof.gltf' %}"
+         {% if packed_house %}data-bundle="{% static 'museum/art/house-model/house-rear-roof.glb.gz' %}"{% endif %}>
   <h2 class="section-title" data-text-reveal>{{ v.title }}</h2>
   <p class="section-intro" data-text-reveal="body">{{ v.text }}</p>
   <div class="house-view">

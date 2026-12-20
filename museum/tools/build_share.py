@@ -21,6 +21,7 @@ def main():
         MUSEUM_SHARE_BUILD="1",
     )
     from django.core.management.utils import get_random_secret_key
+    from tools.pack_house import pack_house
 
     os.environ.setdefault("DJANGO_SECRET_KEY", get_random_secret_key())
 
@@ -75,6 +76,7 @@ def main():
         if pair.get("directory_record") and pair.get("before"):
             pair["before"].get_rendition("max-720x520|format-webp")
     call_command("collectstatic", interactive=False, verbosity=0)
+    pack_house(settings.STATIC_ROOT / "museum/art/house-model")
 
 
 def stage_webfonts():

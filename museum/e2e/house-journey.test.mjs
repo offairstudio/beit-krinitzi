@@ -26,7 +26,7 @@ for (const engine of [chromium, webkit]) {
         const house = page.locator("#house");
         const orbit = house.locator(".house-orbit");
         await page.locator(".house-entering").waitFor({ state: "attached" });
-        await page.locator(".pair-controls [data-step='1']").click();
+        await page.locator("#then-now .pair-controls [data-step='1']").click();
         assert.equal(await enter(house, .45), 0);
         const mid = await enter(house, .72);
         assert(mid > .25 && mid < .75);
@@ -79,6 +79,7 @@ for (const engine of [chromium, webkit]) {
       }
 
       const reduced = await browser.newPage({ reducedMotion: "reduce" });
+      await reduced.route("**/house-model/house-rear-roof.glb.gz", route => route.abort());
       await reduced.route("**/house-model/house-rear-roof.gltf", route => route.abort());
       await reduced.goto(new URL("#house", demo).href);
       await reduced.locator(".house-orbit[data-render-mode='outline']").waitFor();

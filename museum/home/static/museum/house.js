@@ -263,7 +263,7 @@ export async function createHouseViewer(section) {
       ready();
     }),
     import("./house-model.js").then(async ({ loadHouseModel }) => {
-      textured = await loadHouseModel(section.dataset.model, surface, centre, pitch, siteGrid);
+      textured = await loadHouseModel(section.dataset.model, surface, centre, pitch, siteGrid, section.dataset.bundle);
       canvas.before(surface);
       ready();
     }),
