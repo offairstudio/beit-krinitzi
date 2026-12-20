@@ -101,7 +101,7 @@ else:
 INSTALLED_APPS = [
     "home",
     # Serve local assets through WhiteNoise too, so scroll-seekable films support byte ranges.
-    *(["whitenoise.runserver_nostatic"] if LOCAL else []),
+    *(["whitenoise.runserver_nostatic"] if LOCAL or SHARE else []),
     "wagtail.contrib.redirects",
     "wagtail.sites",
     "wagtail.users",

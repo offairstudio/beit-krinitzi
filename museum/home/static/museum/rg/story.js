@@ -108,13 +108,22 @@ function project(){
  if(!selected)positionPins(left,top,desk.width,desk.height);
  bar.style.left=left+desk.width*192/720+'px';
  bar.style.width=desk.width*330/720+'px';
- bar.style.top=top+desk.height*.899+'px';
- bar.style.height=desk.height*.066+'px';
+ // The photographed front edge is at 96.9% of the film height. Leave a
+ // small reveal below the plinth even when the touch keys are taller.
+ const limit=Math.min(top+desk.height*.956,box.height-7);
+ bar.style.top='min('+(top+desk.height*.924)+'px, calc('+limit+'px - .80em))';
 
  slide.style.left=(left+desk.width*192/720)+'px';
  slide.style.width=desk.width*330/720+'px';
  slide.style.top=(top+desk.height*190/405)+'px';
  slide.style.height=desk.height*202/405+'px';
+ if(selected&&!bar.hidden){
+  // Move the miniature, not the paper, when a short screen limits the space.
+  const key=parseFloat(getComputedStyle(bar).fontSize);
+  const edge=Math.min(top+desk.height*.924,limit-.80*key)-.65*key;
+  const clearance=edge-(top+.887*desk.height)-.48*key;
+  view.style.translate='0 '+Math.min(0,clearance)+'px';
+ }
 
 }
 const ground=['exchange','national','rambam','david','cityhall','centennial','shaul','abraham','memorial'].map(key=>path('ground-'+key+'.webp'));
@@ -132,7 +141,6 @@ slide.append(baseSheet,marker);
 function revealPaper(id,open){
  baseSheet.style.setProperty('--ground','url("'+ground[id]+'")');
 
- bar.classList.toggle('night',id===5||id===3);
  plane.classList.toggle('after-dark',id===5||id===3);
  const progress=Number(baseSheet.dataset.cover||0);
  const token=++paperRun;
@@ -208,7 +216,9 @@ async function kindle(){
  move(marker,[{opacity:1,left:x,top:y},{opacity:0,left:x,top:y}],260);
  await preloadGround(id);
  if(!valid())return;
- await revealPaper(id,true);
+ const openingSheet=revealPaper(id,true);
+ if(bar.hidden||bar.inert)foldHolder(true);
+ await openingSheet;
  const item=await loading;
  if(!valid())return;
  if(!item){images.delete(id);closePlace();return}
@@ -255,40 +265,126 @@ function mapPoint([lat,lon]){
 }
 const spots=coordinates.map(mapPoint);
 marker.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="7" fill="#ff983f" stroke="#281d16" stroke-width="2"/></svg>';
-// The needle ends at the registered spot. Tilt only the heads to separate
-// neighbouring sites, including on the narrower portrait desk.
-const lean=[[-9,-12],[-10,-22],[0,-31],[-15,-14],[16,-24],[11,-13],[6,-10],[-17,-32],[12,-19]];
+// The tip stays at the map coordinate. Only the heads move apart when a
+// small projection leaves too little room between adjacent locations.
+const lean=[[-9,-14],[-18,-28],[-1,-37],[-25,-13],[21,-29],[16,-13],[12,-12],[-22,-32],[23,-15]];
 const pins=projects.map(([title],id)=>{
  const pin=document.createElement('button');
  pin.type='button';pin.className='office-tag';pin.dataset.site=id;
  pin.setAttribute('aria-label',title);
- const head=document.createElement('b'),tip=document.createElement('span');
-
- tip.textContent=title;pin.append(head,tip);
+ pin.innerHTML='<i class="pin-hit"></i><i class="pin-shadow"></i><i class="pin-shaft"><b></b></i><span></span>';
+ pin.lastElementChild.textContent=title;
+ let warmTimer;
  const warm=()=>{
+  endHint();
   if(selected||closing||navigator.connection?.saveData)return;
-  preloadGround(id);
-  prepareModel(id);
+  clearTimeout(warmTimer);
+  // The user may be moving across several neighbouring pins.
+  warmTimer=setTimeout(()=>{
+   if(selected||closing||board.hidden)return;
+   prepareHolder();
+   preloadGround(id);
+  },130);
  };
  pin.addEventListener('pointerenter',warm);
+ pin.addEventListener('pointerleave',()=>clearTimeout(warmTimer));
  pin.addEventListener('focus',warm);
- pin.onclick=()=>openPlace(id,true);
+ pin.onclick=()=>{endHint();openPlace(id)};
  board.append(pin);return pin;
 });
-function positionPins(left,top,width,height){
- const scale=Math.max(1,Math.min(1.52,width/1150));
- board.style.setProperty('--chip',26*scale+'px');
- pins.forEach((pin,id)=>{
-  const [x,y]=spots[id],dx=lean[id][0]*scale,dy=lean[id][1]*scale;
-  pin.style.left=(left+x*width/100+dx)+'px';
-  pin.style.top=(top+y*height/100+dy)+'px';
-  const px=left+x*width/100+dx;
-  pin.style.setProperty('--tip-offset',Math.min(innerWidth-84,Math.max(84,px))-px+'px');
-  pin.style.setProperty('--shadow-x',(-dx+scale*5)+'px');
-  pin.style.setProperty('--shadow-y',(-dy+scale*1.5)+'px');
-  pin.style.setProperty('--angle',Math.atan2(dx,-dy)+'rad');
-  pin.style.setProperty('--length',Math.hypot(dx,dy)+'px');
+
+function pinLayout(width,height){
+ const size=Math.max(19,Math.min(31,width*.017));
+ const separation=Math.max(36,Math.min(48,width*.033));
+ const points=spots.map(([x,y],i)=>{
+  const tx=width*x/100,ty=height*y/100;
+  return {tx,ty,x:tx+lean[i][0]*size/24,y:ty+lean[i][1]*size/24};
  });
+ for(let pass=0;pass<18;pass++){
+  let clear=true;
+  points.forEach((a,i)=>{
+   for(let j=0;j<i;j++){
+    const b=points[j],dx=b.x-a.x,dy=b.y-a.y;
+    const length=Math.hypot(dx,dy);
+    if(length>=separation-.05)continue;
+    clear=false;
+    const shift=(separation-length)/(2*length);
+    a.x-=dx*shift;a.y-=dy*shift;
+    b.x+=dx*shift;b.y+=dy*shift;
+   }
+  });
+  for(const p of points)p.y=Math.min(p.y,p.ty-size*.60);
+  if(clear)break;
+ }
+ return {points,size};
+}
+
+// Split overlapping touch areas along their perpendicular bisectors.
+// The closest head wins regardless of DOM order, focus, and hover z-index.
+function hitRegion(point,points,half){
+ let region=[[-half,-half],[half,-half],[half,half],[-half,half]];
+ for(const other of points){
+  if(other===point)continue;
+  const dx=other.x-point.x,dy=other.y-point.y;
+  if(Math.abs(dx)>half*2||Math.abs(dy)>half*2)continue;
+  const distance=([x,y])=>dx*x+dy*y-(dx*dx+dy*dy)/2;
+  const clipped=[];
+  region.forEach((a,i)=>{
+   const b=region[(i+1)%region.length],da=distance(a),db=distance(b);
+   if(da<=0)clipped.push(a);
+   if((da<0&&db>0)||(da>0&&db<0)){
+    const t=da/(da-db);
+    clipped.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);
+   }
+  });
+  region=clipped;
+ }
+ return 'polygon('+region.map(([x,y])=>(half+x).toFixed(2)+'px '+(half+y).toFixed(2)+'px').join(',')+')';
+}
+
+let lastProjection='';
+function positionPins(left,top,width,height){
+ const signature=[left,top,width,height,innerWidth].join('/');
+ if(signature===lastProjection)return;
+ lastProjection=signature;
+ const {points,size}=pinLayout(width,height);
+ const half=Math.max(23,Math.ceil(size*.91));
+ board.style.setProperty('--hit',half*2+'px');
+ board.style.setProperty('--cap',size+'px');
+ pins.forEach((pin,id)=>{
+  const {x,y,tx,ty}=points[id],dx=x-tx,dy=y-ty;
+  const angle=Math.atan2(dx,-dy);
+  const style=pin.style;
+  style.left=left+x-half+'px';
+  style.top=top+y-half+'px';
+  style.setProperty('--tip-offset',Math.min(innerWidth-84,Math.max(84,left+x))-(left+x)+'px');
+  style.setProperty('--foot-x',-dx+'px');
+  style.setProperty('--foot-y',-dy+'px');
+  style.setProperty('--lean',angle+'rad');
+  style.setProperty('--tilt',(-angle*.78)+'rad');
+  style.setProperty('--length',Math.hypot(dx,dy)+'px');
+  style.setProperty('--hit-region',hitRegion(points[id],points,half));
+  style.setProperty('--arrival',([4,0,5,7,3,1,8,6,2][id]*55)+'ms');
+ });
+}
+
+let hintTimer,usedHint=false;
+function endHint(){
+ usedHint=true;
+ clearTimeout(hintTimer);
+ pins[1].classList.remove('suggest');
+}
+function hintWhenIdle(){
+ if(usedHint||reduced.matches||selected||gallery.hidden||gallery.inert)return;
+ clearTimeout(hintTimer);
+ hintTimer=setTimeout(()=>{
+  const box=bar.parentElement.getBoundingClientRect();
+  if(usedHint||selected||gallery.hidden||gallery.inert||reduced.matches||
+     document.hidden||box.top>innerHeight*.2||box.bottom<innerHeight*.85)return;
+  usedHint=true;
+  pins[1].classList.add('suggest');
+  hintTimer=setTimeout(endHint,2400);
+ },1100);
 }
 let selected=false,closing=false;
 function fade(node,opening,ms=240){
@@ -297,81 +393,134 @@ function fade(node,opening,ms=240){
  const a={opacity:0},b={opacity:1};
  return move(node,opening?[a,b]:[b,a],ms);
 }
-async function openPlace(id,focus){
+// The nameplate is separate from the model. Turning a page never detaches
+// its controls or moves focus, even when the requested scene is still loading.
+const faces=[...bar.querySelectorAll('.desk-face')];
+const heading=bar.querySelector('h3');
+let holder,holderLoad,hinge=0,hingeFrame=0,desired=0,turning=false;
+function prepareHolder(){
+ if(!holderLoad){
+  holderLoad=import('./holder.js?rev=117').then(({buildHolder})=>{
+   holder=buildHolder(bar);
+   drawHolder(hinge);
+  }).catch(()=>{}); // The DOM nameplate also works without WebGL.
+ }
+}
+function drawHolder(value){
+ hinge=value;
+ const amount=v=>Math.min(1,Math.max(0,v));
+ const phases=[amount(value*1.09),amount((value-.09)*1.1)];
+ faces.forEach((face,i)=>{
+  const progress=phases[i];
+  face.style.setProperty('--tilt',(1.55-1.38*progress)+'rad');
+  face.style.setProperty('--rise',Math.min(1,progress*4));
+  face.style.opacity=amount((progress-.42)*2.3);
+ });
+ bar.style.setProperty('--shadow',value);
+ holder?.render(...phases);
+}
+function foldHolder(open){
+ cancelAnimationFrame(hingeFrame);
+ const from=hinge,to=Number(open);
+ bar.hidden=false;
+ bar.inert=!open;
+ project();
+ holder?.layout();
+ const start=performance.now();
+ function step(now){
+  const t=reduced.matches?1:Math.min(1,Math.max(0,(now-start)/(open?660:380)));
+  const eased=t*t*(3-2*t);
+  drawHolder(from+(to-from)*eased);
+  if(t<1)hingeFrame=requestAnimationFrame(step);
+  else if(!open)bar.hidden=true;
+ }
+ step(start);
+}
+function caption(id){
+ heading.getAnimations().forEach(a=>a.cancel());
+ heading.textContent=projects[id][0];
+ if(!reduced.matches&&!bar.hidden)heading.animate([
+  {opacity:0,translate:'0 .14em'},{opacity:1,translate:'0 0'}
+ ],{duration:220,easing:'ease-out'});
+}
+async function openPlace(id){
  if(selected||closing)return;
- selected=true;current=id;
+ selected=true;
+ current=desired=id;
  gallery.focus({preventScroll:true});
+ prepareHolder();
  preloadGround(id);
  prepareModel(id);
  const ticket=revision;
+ board.dataset.visited='';
  board.inert=true;
- if(!board.hidden)await fade(board,false,195);
-
- if(ticket!==revision||gallery.hidden)return;
+ await fade(board,false,195);
+ if(ticket!==revision||gallery.hidden||closing)return;
  board.hidden=true;
  slide.hidden=false;
- el('.city-bar h3').textContent=projects[id][0];
+ caption(id);
  project();
  await kindle();
  if(!selected||closing||gallery.hidden||shown!==id)return;
- bar.hidden=false;
- fade(bar,true,270);
- if(focus&&gallery.contains(document.activeElement)){
-  const target=typeof focus==='string'?el(focus):back;
-  target.focus({preventScroll:true});
- }
+ if(document.activeElement===gallery)back.focus({preventScroll:true});
 }
-async function closePlace(next=null){
- if(!selected||closing)return;
- closing=true;
+async function retract(){
  paperRun++;
- gallery.focus({preventScroll:true});
- if(next!==null){
-  const nextId=(next+projects.length)%projects.length;
-  preloadGround(nextId);
-  prepareModel(nextId);
- }
  const id=shown;
  resetSequence();
  const token=revision;
- fade(bar,false);
  if(id!==null&&!reduced.matches){
   view.style.opacity=1;
-  if(scenes.has(id)){
-   scenes.get(id).canvas.animate([{filter:'blur(0px)'},{filter:'blur(clamp(.5px,.072vw,1.35px))'}],510);
-   scenes.get(id).play(true,false);
+  const scene=scenes.get(id);
+  if(scene){
+   scene.canvas.animate([{filter:'blur(0px)'},{filter:'blur(clamp(.5px,.072vw,1.35px))'}],510);
+   scene.play(true,false);
    await new Promise(done=>setTimeout(done,550));
-   if(token===revision)scenes.get(id).stop();
+   if(token===revision)scene.stop();
   }else{
    await move(view,[{opacity:1,clipPath:'inset(0)'},{opacity:0,clipPath:'inset(82% 0 18% 0)'}],310);
   }
  }
- if(token===revision&&Number(baseSheet.dataset.cover)>0){
+ if(token===revision){
   view.style.opacity=0;
-  await revealPaper(current,false);
+  if(Number(baseSheet.dataset.cover)>0)await revealPaper(current,false);
  }
- closing=false;
- if(token!==revision)return;
- selected=false;
- slide.hidden=bar.hidden=true;
+ return token===revision;
+}
+async function browse(delta){
+ if(!selected||closing||bar.hidden)return;
+ desired=(desired+delta+projects.length)%projects.length;
+ caption(desired);
+ preloadGround(desired);
+ prepareModel(desired);
+ // Coalesce repeated clicks during the return animation into one destination.
+ if(turning)return;
+ turning=true;
+ if(!await retract()||closing)return;
+ turning=false;
+ current=desired;
+ kindle();
+}
+async function closePlace(){
+ if(!selected||closing)return;
+ closing=true;
+ gallery.focus({preventScroll:true});
+ if(!bar.hidden)foldHolder(false);
+ if(!await retract())return;
+ selected=closing=turning=false;
+ slide.hidden=true;
  board.hidden=false;board.inert=false;
  project();
- if(next!==null){
-  board.hidden=true;
-  openPlace((next+projects.length)%projects.length,next>current?'.map-next':'.map-prev');
- }else{
-  fade(board,true,280);
-  pins[current].focus({preventScroll:true});
- }
+ fade(board,true,280);
+ pins[desired].focus({preventScroll:true});
 }
 back.onclick=()=>closePlace();
-el('.map-prev').onclick=()=>closePlace(current-1);
-el('.map-next').onclick=()=>closePlace(current+1);
+el('.map-prev').onclick=()=>browse(-1);
+el('.map-next').onclick=()=>browse(1);
 gallery.addEventListener('keydown',event=>{
  if(selected&&!bar.hidden&&['ArrowLeft','ArrowRight'].includes(event.key)){
-  event.preventDefault();closePlace(current+(event.key==='ArrowLeft'?1:-1));
+  event.preventDefault();browse(event.key==='ArrowLeft'?1:-1);
  }
-
  if(event.key==='Escape'&&selected){event.preventDefault();event.stopPropagation();closePlace()}
 });
 function revealSlide(t){
@@ -395,13 +544,16 @@ function revealSlide(t){
   board.getAnimations().forEach(a=>a.cancel());
   board.style.opacity=1;
   resetSequence();
-  selected=closing=false;
+  selected=closing=turning=false;
+  cancelAnimationFrame(hingeFrame);
+  hinge=0;
   slide.hidden=bar.hidden=true;
   board.hidden=false;
  }
  if(!gallery.hidden){
   project();
-  if(wasHidden&&selected)kindle();
+  hintWhenIdle();
+  if(wasHidden&&!navigator.connection?.saveData)prepareHolder();
  }
 }
 const layout=new ResizeObserver(project);
@@ -484,6 +636,7 @@ addEventListener('pageshow',event=>{
  schedule();
 });
 reduced.addEventListener('change',()=>{
+ if(reduced.matches)endHint();
  sync();
  if(!gallery.hidden&&selected&&!closing&&shown!==null){
   const scene=scenes.get(current);

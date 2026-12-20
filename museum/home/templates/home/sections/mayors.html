@@ -1,9 +1,9 @@
 {% load static %}
-<link rel="stylesheet" href="{% static 'museum/rg/story.css' %}?rev=office115">
+<link rel="stylesheet" href="{% static 'museum/rg/story.css' %}?rev=office117">
 <div id="mayors" class="rg-story">
 <section class="mayors scene" aria-label="ראשי העיר ופרויקטים ברמת גן">
   <div class="mayors-art">
-    <img class="rg-shot" src="{% static 'museum/rg/start70.png' %}?rev=office115" alt="ששת ראשי העיר בחדר ההיסטורי" loading="lazy">
+    <img class="rg-shot" src="{% static 'museum/rg/start70.png' %}?rev=office117" alt="ששת ראשי העיר בחדר ההיסטורי" loading="lazy">
     <h2 class="mayors-title">{{ v.title }}</h2>
     <div class="mayors-focus"></div>
     <div class="people">{% for person in v.people %}{% if 'שמרלינג' not in person.name %}
@@ -20,12 +20,17 @@
     <div id="place-stage" class="city-slide" hidden>
       <div class="city-view"><span class="map-model" aria-hidden="true"></span></div>
     </div>
-    <div class="city-bar pair-controls" hidden>
-      <button class="map-prev arrow-button" data-step="-1" type="button" aria-label="למקום הקודם"><span class="arr" aria-hidden="true"></span></button>
-      <h3 aria-live="polite" aria-atomic="true"></h3>
-      <button class="map-next arrow-button" data-step="1" type="button" aria-label="למקום הבא"><span class="arr" aria-hidden="true"></span></button>
-      <button type="button" class="return-map" aria-label="סגירה וחזרה למפה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
+    <div class="city-bar pair-controls" role="group" aria-label="דפדוף בין מקומות" hidden>
+      <canvas class="desk-holder" aria-hidden="true"></canvas>
+      <div class="desk-face desk-navigation">
+        <button class="map-prev arrow-button" data-step="-1" type="button" aria-label="למקום הקודם"><span class="arr" aria-hidden="true"></span></button>
+        <button class="map-next arrow-button" data-step="1" type="button" aria-label="למקום הבא"><span class="arr" aria-hidden="true"></span></button>
+        <div class="desk-title"><h3 aria-live="polite" aria-atomic="true"></h3></div>
+      </div>
+      <div class="desk-face desk-close">
+        <button type="button" class="return-map" aria-label="סגירה וחזרה למפה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
+      </div>
     </div>
   </div>
 </section></div>
-<script type="module" src="{% static 'museum/rg/story.js' %}?rev=office115"></script>
+<script type="module" src="{% static 'museum/rg/story.js' %}?rev=office117"></script>
