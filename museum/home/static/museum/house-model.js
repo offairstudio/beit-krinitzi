@@ -15,20 +15,28 @@ async function loadSurvey(url, bundle) {
   window.addEventListener("pagehide", cancel, { once: true });
   try {
     const response = await fetch(bundle, { signal: request.signal });
-    if (!response.ok) throw new Error("House bundle unavailable");
-    // Inspect the payload in case the server already decoded the gzip stream.
+    if (!response.ok) return loader.loadAsync(url);
+    // On navigation WebKit can cancel a pending read before firing pagehide.
+    // Only try the larger source when a complete bundle fails to decode.
     const file = await response.blob();
+    return await decodeSurvey(file, loader, url, request.signal);
+  } finally {
+    window.removeEventListener("pagehide", cancel);
+  }
+}
+
+async function decodeSurvey(file, loader, url, signal) {
+  try {
+    // Inspect the payload in case the server already decoded the gzip stream.
     const header = new Uint8Array(await file.slice(0, 2).arrayBuffer());
     const bytes = header[0] === 0x1f && header[1] === 0x8b
       ? await new Response(file.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()
       : await file.arrayBuffer();
-    request.signal.throwIfAborted();
+    signal.throwIfAborted();
     return await loader.parseAsync(bytes, new URL(".", new URL(url, document.baseURI)).href);
   } catch (error) {
-    if (request.signal.aborted) throw error;
+    if (signal.aborted) throw error;
     return loader.loadAsync(url);
-  } finally {
-    window.removeEventListener("pagehide", cancel);
   }
 }
 
