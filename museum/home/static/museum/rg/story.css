@@ -73,7 +73,7 @@
 .map-light svg{width:100%;height:auto}
 .map-light{translate:-50% -50%;width:30px}
 @media(max-aspect-ratio:1/1){
- .rg-story .mayors-art:has(.rg-film.ready){top:calc(46% + var(--lift,53svh));width:calc(100vw + var(--desk-zoom,0vw))}
+ .rg-story .mayors-art:has(.rg-film.ready, .desk-still:not([hidden])){top:calc(46% + var(--lift,53svh));width:calc(100vw + var(--desk-zoom,0vw))}
 }
 @property --radius{syntax:"<percentage>";inherits:true;initial-value:-25%}
 .paper-base{position:absolute;inset:0;pointer-events:none;filter:blur(clamp(.48px,.055vw,1.1px))}

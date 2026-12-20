@@ -43,7 +43,7 @@ class EditorialFlowTests(TestCase):
         self.assertContains(response, "1959 ואילך")
         self.assertNotContains(response, 'class="pair-credit"')
         self.assertNotContains(response, "הדמיית תקופת המגורים")
-        self.assertContains(response, 'class="person"', count=7)
+        self.assertContains(response, 'class="person"', count=6)
         self.assertContains(response, "לאוסף פריטי המוזיאון")
         self.assertNotContains(response, 'class="house-hint"')
         self.assertContains(self.client.get("/the-house/"), "מבית המשפחה")
@@ -70,7 +70,10 @@ class EditorialFlowTests(TestCase):
             "/city/": "סיפורה של רמת גן",
             "/events/": "אירועים ופעילויות",
             "/visit/": "לביקור במוזיאון",
+            "/the-house/inside/": "הבית מבפנים",
+            "/the-house/abraham/": "אברהם קריניצי",
             "/the-house/archive/": "האוספים והארכיון",
+            "/city/timeline/": "רמת גן לאורך השנים",
             "/city/directory/": "מאגר העיר",
             "/association/": "אודות העמותה",
             "/public-information/": "מידע לציבור",
@@ -89,6 +92,19 @@ class EditorialFlowTests(TestCase):
                 self.assertContains(response, 'href="/visit/"')
         for path in ("/the-house/", "/city/", "/events/", "/visit/"):
             self.assertContains(home, f'href="{path}"')
+
+    def test_story_navigation_and_year_lookup(self):
+        lobby = self.client.get("/the-house/")
+        for slug in ("inside", "abraham", "archive"):
+            self.assertContains(lobby, f'href="/the-house/{slug}/"')
+        tour = self.client.get("/the-house/inside/")
+        self.assertContains(tour, "data-stop=", count=7)
+        self.assertContains(tour, 'name="period"', count=4)
+        timeline = self.client.get("/city/timeline/")
+        self.assertContains(timeline, 'class="year-story"', count=12)
+        self.assertContains(timeline, 'href="#year-1956"')
+        self.assertContains(timeline, 'value="2017"')
+        self.assertContains(self.client.get("/city/?year=1926"), 'class="timeline-search" open')
 
     def test_catalog_and_timeline_filter_published_content(self):
         directory = "/city/directory/"

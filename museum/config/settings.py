@@ -178,6 +178,21 @@ MEDIA_URL = "/static/published-media/" if SHARE else "/media/"
 STATICFILES_DIRS = (
     [STATE / "dev-fonts"] if LOCAL and (STATE / "dev-fonts").exists() else []
 )
+LOCAL_FILM_PREVIEW = False
+if LOCAL:
+    production = BASE_DIR.parent / "assets/production"
+    plates = production / "krinitzi-rise/reconstruction-04/site-demo"
+    shot = production / "krinitzi-rise/reconstruction-03/site-demo"
+    street = production / "map-journey/street-take-01/site-demo"
+    LOCAL_FILM_PREVIEW = all(asset.is_file() for asset in (
+        shot / "preview.css", street / "street-journey.mp4",
+        *(plates / name for name in (
+            "opening.webp", "standing.webp", "rise-first.webp", "rise.mp4",
+            "settling.mp4", "leaves.mp4", "leaves-mask.png",
+        )),
+    ))
+    if LOCAL_FILM_PREVIEW:
+        STATICFILES_DIRS.extend([("frames", plates), ("shot", shot), ("map-street", street)])
 if SHARE:
     STATICFILES_DIRS.extend(
         (prefix, folder) for prefix, folder in (

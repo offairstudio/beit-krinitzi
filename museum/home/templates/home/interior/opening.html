@@ -1,0 +1,26 @@
+{% load static %}
+<header class="folio chapter-wrap">
+  <div class="folio-title">
+    <h1 data-text-reveal>{{ page.title }}</h1>
+    <p>{{ page.introduction }}</p>
+  </div>
+  <nav aria-label="בחירת מסלול" class="folio-plates">
+    {% for image,title,deck,url in opening %}
+      <a href="{{ url }}">
+        <figure>
+          <img src="{% static 'museum/art/chapters/'|add:image|add:'.webp' %}" alt="" decoding="async">
+          {% if image == 'events-source' %}<figcaption>הרקע הורחב ב־AI</figcaption>{% endif %}
+        </figure>
+        <div><span aria-hidden="true">0{{ forloop.counter }}</span><strong>{{ title }}</strong><i aria-hidden="true">↙</i></div>
+        <p>{{ deck }}</p>
+      </a>
+    {% endfor %}
+  </nav>
+  <nav aria-label="בעמוד זה" class="folio-index">
+    {% for part in interior_parts %}
+      {% if not house_lobby or part.anchor == 'family' or part.anchor == 'museum' %}
+        <a href="#{{ part.anchor }}">{{ part.title }} ↓</a>
+      {% endif %}
+    {% endfor %}
+  </nav>
+</header>

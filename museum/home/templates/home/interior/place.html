@@ -2,7 +2,7 @@
 {% load static museum_links wagtailimages_tags %}
 {% block styles %}
   <link rel="stylesheet" href="{% museum_asset 'museum/interior.css' %}">
-  <link rel="stylesheet" href="{% museum_asset 'museum/chapter.css' %}">
+  <link rel="stylesheet" href="{% museum_asset 'museum/chapter.css' %}?rev=115">
 {% endblock %}
 {% block main %}
   <article class="interior chapter-design place-page">
@@ -124,7 +124,7 @@
           {% endfor %}
         </ul>
       {% endif %}
-      {% if object_page %}<a class="btn" href="/#house">{% include "home/button_content.html" with label="למודל הבית" only %}</a>
+      {% if object_page %}<a class="btn" href="/the-house/inside/#tour">{% include "home/button_content.html" with label="למודל הבית" only %}</a>
       {% else %}<a class="btn" href="/city/directory/?kind=places#search">{% include "home/button_content.html" with label="לכל המקומות בעיר" only %}</a>{% endif %}
     </section>
   </article>

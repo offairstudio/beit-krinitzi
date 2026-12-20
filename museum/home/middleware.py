@@ -19,6 +19,4 @@ class PublicHeaders:
                 "connect-src 'self'; object-src 'none'; base-uri 'none'; "
                 "form-action 'self'; frame-ancestors 'self'"
             )
-            if settings.SHARE and request.get_host() == "127.0.0.1:8799" and request.path == "/":
-                response.headers["Content-Security-Policy"] = response.headers["Content-Security-Policy"].replace("media-src 'self'", "media-src 'self' blob:")
         return response

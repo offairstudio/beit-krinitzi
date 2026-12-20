@@ -41,6 +41,17 @@ class ArticlePage(Page):
             interior_shortcuts=[part for part in parts if part["shortcut"]],
         )
         context.update(chapter_context(self, parts))
+        if context["chronicle"]:
+            context["archive_years"] = sorted(set(CollectionEntry.objects.filter(
+                kind="timeline", year__isnull=False
+            ).values_list("year", flat=True)))
+        if context["tour_page"]:
+            from .house_items import house_items
+
+            root = self.get_parent().get_parent().specific
+            house = next((b.value for b in root.sections if b.block_type == "house"), None)
+            if house:
+                context.update(tour=house, stops=house_items(house))
         entries = CollectionEntry.objects.all()
         widgets = {
             "timeline": lambda: interior.timeline_context(request, entries),

@@ -19,6 +19,8 @@
       </div>
     {% endif %}
     {% if part.text %}<div class="interior-prose chapter-section-copy" data-text-reveal="body">{{ part.text|richtext }}</div>{% endif %}
+    {% if house_lobby and part.anchor == "abraham" %}<a class="btn primary story-link" href="/the-house/abraham/">לסיפורו של אברהם קריניצי ←</a>{% endif %}
+    {% if house_lobby and part.anchor == "inside" %}<a class="btn primary story-link" href="/the-house/inside/">לסיור בבית מבפנים ←</a>{% endif %}
     {% if part.widget == "floor_plan" %}
       {% include "home/interior/floor_plan.html" %}
     {% elif part.widget == "timeline" %}

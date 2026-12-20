@@ -1,0 +1,18 @@
+{% load static %}
+<section class="periods chapter-wrap" id="periods">
+  <h2>אותו חלון, בית אחר</h2>
+  <p>הביטו בחלון בעל שלוש הכנפיים ובגג הרעפים שמעליו. החליפו תקופה כדי לראות את השינויים מאותה זווית, או הציצו פנימה אל חדרי המשפחה.</p>
+  <fieldset>
+    <legend>הדמיות מתוך דגם הבית</legend>
+    <input id="early" type="radio" name="period" checked><label for="early">בית המשפחה</label>
+    <input id="today" type="radio" name="period"><label for="today">המוזיאון</label>
+    <input id="meal" type="radio" name="period"><label for="meal">חדר האוכל</label>
+    <input id="lounge" type="radio" name="period"><label for="lounge">הסלון</label>
+    <div aria-live="polite">
+      <figure class="early"><img loading="lazy" src="{% static 'museum/art/periods/timeline-refined-bay-early.jpg' %}" alt="חלון עץ כהה בחזית המצולעת"><figcaption>שחזור החזית המוקדמת. קו הגג עוקב אחר הפינות של חדר האוכל.</figcaption></figure>
+      <figure class="today"><img loading="lazy" src="{% static 'museum/art/periods/timeline-refined-bay-museum.jpg' %}" alt="חלונות בהירים וסורגים בדוגמה חוזרת"><figcaption>דגם המוזיאון מאותה נקודה. שימו לב לסורגים ולמסגרות הבהירות.</figcaption></figure>
+      <figure class="meal"><img loading="lazy" src="{% static 'museum/art/periods/timeline-refined-family-meal.jpg' %}" alt="הדמיה של שולחן ארוך וכיסאות עץ בחדר האוכל"><figcaption>הצעה לסידור שולחן האירוח בתקופת המגורים המאוחרת, על פי תצלום משפחתי שמועדו אינו ידוע.</figcaption></figure>
+      <figure class="lounge"><img loading="lazy" src="{% static 'museum/art/periods/timeline-refined-family-salon.jpg' %}" alt="הדמיה של הסלון ובו כורסה וארון עץ"><figcaption>צורת הרהיטים נשענת על פריטים שצולמו במוזיאון. מיקומם המדויק ותכולת החדר בשנות העשרים אינם ידועים.</figcaption></figure>
+    </div>
+  </fieldset>
+</section>

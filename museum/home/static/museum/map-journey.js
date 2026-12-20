@@ -1,4 +1,5 @@
-import { createScrollVideo } from "./scroll-video.js";
+import { createScrollVideo } from "./scroll-video.js?rev=115";
+import { filmSource } from "./film-source.js";
 
 // Coordinates in the four 1672 × 941 production plates, expressed as fractions.
 const W = 1672, H = 941;
@@ -97,7 +98,7 @@ export function createMapJourney(opening, schedule) {
   world.append(...photos);
   const subscriptions = new AbortController();
   let previous = "", primed = false, buffering = false, active = true;
-  const takeUrl = map.dataset.mapPreview;
+  const takeUrl = filmSource(map.dataset.mapPreview);
   const take = takeUrl ? document.createElement("video") : null;
   const surround = take ? document.createElement("canvas") : null;
   const surroundContext = surround?.getContext("2d", { alpha: false });
@@ -136,7 +137,7 @@ export function createMapJourney(opening, schedule) {
     const p = unit(filmProgress);
     const introScroll = photos[0].naturalWidth ? Math.min(offset, lead) : 0;
     // Prepare the next scene as the visitor approaches the portrait.
-    if (!primed && bounds.top < h && bounds.bottom > 0) {
+    if (!primed && bounds.top < h * 1.45 && bounds.bottom > 0) {
       primed = true;
       photos[0].loading = "eager";
       if (take) {
@@ -144,7 +145,7 @@ export function createMapJourney(opening, schedule) {
         take.src = takeUrl;
       }
     }
-    if (primed && !buffering && bounds.top < h * .25 && bounds.bottom > 0) {
+    if (primed && !buffering && bounds.top < h * .78 && bounds.bottom > 0) {
       buffering = true;
       for (const photo of photos.slice(1)) photo.loading = "eager";
       if (take) take.preload = "auto";
@@ -184,7 +185,7 @@ export function createMapJourney(opening, schedule) {
     const targetFrame = p < firstProgress
       ? Math.round(firstFrame * unit((offset - startDesk) / (lead + firstProgress * travel - startDesk)))
       : takeFrame(filmProgress, stops);
-    if (film && buffering && bounds.bottom > 0) {
+    if (film && buffering && bounds.bottom > 0 && bounds.top < h * .3) {
       // Aim inside the requested frame, including during rapid reverse scroll.
       film.seek((targetFrame + .25) / 24, .016);
     }

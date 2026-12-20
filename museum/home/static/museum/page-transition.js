@@ -6,7 +6,9 @@ window.addEventListener("pageswap", event => {
   if (!activation?.entry.url) return;
   const destination = new URL(activation.entry.url);
   const filteringDirectory = location.pathname === "/city/directory/" && destination.pathname === location.pathname;
-  if (filteringDirectory) transition.skipTransition();
+  const selectingYear = destination.pathname === "/city/" && destination.hash === "#timeline"
+    && (location.pathname === "/city/timeline/" || location.pathname === "/city/");
+  if (filteringDirectory || selectingYear) transition.skipTransition();
   if (activation.navigationType === "traverse") {
     // The homepage must restore its scroll position before decoding the saved frame.
     if (destination.pathname === "/" && destination.hash) transition.skipTransition();

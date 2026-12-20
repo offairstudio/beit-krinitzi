@@ -4,7 +4,7 @@
     <figure class="chapter-hero-media" aria-hidden="true" data-text-reveal="media">
       {% with prefix="museum/art/chapters/"|add:chapter_design.image %}
         <picture>
-          <source media="(max-width: 700px)" srcset="{% static prefix|add:'-small.webp' %}">
+          {% if not tour_page and not family_page %}<source media="(max-width: 700px)" srcset="{% static prefix|add:'-small.webp' %}">{% endif %}
           <img src="{% static prefix|add:'.webp' %}" alt="" fetchpriority="high" decoding="async">
         </picture>
       {% endwith %}
@@ -25,7 +25,7 @@
     <div class="chapter-hero-copy">
       <h1 data-text-reveal>{{ page.title }}</h1>
       {% if page.introduction %}<p data-text-reveal="body">{{ page.introduction }}</p>{% endif %}
-      <a class="btn primary chapter-hero-action" data-text-reveal="action" href="#{{ chapter_target }}">{% include "home/button_content.html" with label=chapter_action only %}</a>
+      <a class="btn primary chapter-hero-action" data-text-reveal="action" href="#{% if tour %}tour{% else %}{{ chapter_target }}{% endif %}">{% include "home/button_content.html" with label=chapter_action only %}</a>
     </div>
   </div>
   {% if chapter_design.credit %}

@@ -2,7 +2,7 @@
 // and recover if the browser never completes it after suspending the page.
 export function createScrollVideo(video, schedule, signal) {
   let timer = 0, expired = false, retried = false, failed = false;
-  let reloadOnSeek = false, shownTime = 0;
+  let reloadOnSeek = false, shownTime = 0, lastAttempt = -Infinity;
   const options = { signal };
 
   function clearWatchdog() {
@@ -33,6 +33,7 @@ export function createScrollVideo(video, schedule, signal) {
 
   function reload() {
     clearWatchdog();
+    lastAttempt = -Infinity;
     video.classList.remove("ready");
     shownTime = 0;
     video.load();
@@ -48,6 +49,9 @@ export function createScrollVideo(video, schedule, signal) {
   }
   for (const event of ["loadeddata", "canplay", "seeked"]) video.addEventListener(event, present, options);
   video.addEventListener("loadedmetadata", schedule, options);
+  video.addEventListener("progress", () => {
+    if (timer && !video.seeking) schedule();
+  }, options);
   video.addEventListener("error", () => {
     clearWatchdog();
     video.classList.remove("ready");
@@ -87,9 +91,22 @@ export function createScrollVideo(video, schedule, signal) {
         reload();
         return;
       }
+      // Some servers initially report an empty seekable range. Browsers
+      // can acknowledge an out-of-range seek at zero, causing a busy loop.
+      // Retry as the range grows, keeping only the latest scroll position.
       if (seekable && !atTarget) {
-        video.currentTime = target;
-        schedule();
+        const ranges = video.seekable;
+        let available = false;
+        for (let i = 0; i < ranges.length; i++) {
+          if (target >= ranges.start(i) && target <= ranges.end(i)) {
+            available = true;
+            break;
+          }
+        }
+        if (available || performance.now() - lastAttempt >= 350) {
+          lastAttempt = performance.now();
+          video.currentTime = target;
+        }
       }
       watch(target);
     },

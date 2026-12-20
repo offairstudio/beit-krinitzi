@@ -87,6 +87,7 @@ for (const engine of [chromium, webkit]) {
         await stage.waitFor({ state: "attached" });
         await page.waitForFunction(() => scrollY > innerHeight && +getComputedStyle(document.querySelector(".archives")).opacity > .98);
         await page.waitForFunction(() => [...document.querySelectorAll(".journey-landscape img")].every(img => img.naturalWidth));
+        await page.waitForFunction(() => document.querySelector(".archive-lines path")?.getAttribute("d"));
         const start = await handoff(page);
         assert.equal(start.copyOpacity, 0);
         assert(start.deskTop >= viewport.height);
@@ -202,9 +203,11 @@ for (const engine of [chromium, webkit]) {
         assert(galleryBox.y < viewport.height && galleryBox.y > streetBox.y + streetBox.height);
         assert(galleryBox.y - streetBox.y - streetBox.height < viewport.height * .12);
         assert(await picture.evaluate(el => parseFloat(getComputedStyle(el).borderTopLeftRadius) >= 13));
-        assert.equal(await film.evaluate(el => el.videoWidth), 1600);
         const streetPath = await film.evaluate(el => new URL(el.currentSrc).pathname);
-        assert.match(streetPath, /^\/(?:static\/)?map-street\/street-journey\.mp4$/);
+        const compact = streetPath.includes("/films/compact/");
+        if (viewport.width <= 960 && streetPath.startsWith("/static/")) assert(compact);
+        assert.equal(await film.evaluate(el => el.videoWidth), compact ? 1024 : 1600);
+        assert.match(streetPath, /^\/(?:static\/)?(?:map-street|museum\/films\/compact)\/street-journey\.mp4$/);
         assert.equal(await film.evaluate(el => Math.round(el.duration * 24)), 232);
         // Check the carrier and the distant walkers in actual screen coordinates.
         assert(await film.evaluate(el => {
@@ -268,7 +271,7 @@ for (const engine of [chromium, webkit]) {
         await direct.close();
       }
       const fallback = await browser.newPage();
-      await fallback.route("**/map-street/street-journey.mp4", route => route.abort());
+      await fallback.route("**/street-journey.mp4", route => route.abort());
       await fallback.goto(new URL("#city", url).href);
       await fallback.locator("#city.map-story .map-end .map-pin").first().click();
       await fallback.locator("#information[open]").waitFor();

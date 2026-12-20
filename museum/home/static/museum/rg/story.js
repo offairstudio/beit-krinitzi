@@ -1,3 +1,5 @@
+import {createScrollVideo} from '../scroll-video.js?rev=115';
+import {filmSource} from '../film-source.js';
 import {opening} from './opening.js?rev=73';
 const root=document.querySelector('.rg-story');
 const el=s=>root.querySelector(s);
@@ -263,6 +265,13 @@ const pins=projects.map(([title],id)=>{
  const head=document.createElement('b'),tip=document.createElement('span');
 
  tip.textContent=title;pin.append(head,tip);
+ const warm=()=>{
+  if(selected||closing||navigator.connection?.saveData)return;
+  preloadGround(id);
+  prepareModel(id);
+ };
+ pin.addEventListener('pointerenter',warm);
+ pin.addEventListener('focus',warm);
  pin.onclick=()=>openPlace(id,true);
  board.append(pin);return pin;
 });
@@ -366,14 +375,18 @@ gallery.addEventListener('keydown',event=>{
  if(event.key==='Escape'&&selected){event.preventDefault();event.stopPropagation();closePlace()}
 });
 function revealSlide(t){
- deskStill.hidden=t<9.94&&!(selected&&t>=8.45);
+ // Anchor the pins to a real frame even if the network or decoder stalls.
+ const filmedDesk=film.classList.contains('ready') && player.time>=8.35;
+ const fallback=reduced.matches || !filmedDesk;
+ const useStill=t>=9.94 || (t>=8.45 && (selected||fallback)) || (t>=6 && !film.classList.contains('ready'));
+ deskStill.hidden=!(useStill && deskStill.naturalWidth);
+ const deskVisible=!deskStill.hidden || filmedDesk;
  const amount=Math.max(0,Math.min(1,(t-8.45)/1.23));
  const wasHidden=gallery.hidden;
  const shift=Math.max(0,Math.min(1,(t-5)/2.65));
- if(t>4&&current<2&&!pending.has(current))prepareModel(current);
  art.style.setProperty('--desk-zoom',shift*Math.min(98,Math.max(0,innerHeight/innerWidth*120-100))+'vw');
 
- gallery.hidden=amount===0 || film.readyState<2 || film.currentTime<7.5;
+ gallery.hidden=amount===0 || !deskVisible;
  gallery.inert=amount<.65;
  gallery.style.opacity=reduced.matches?Number(amount>=.65):amount;
  if(gallery.hidden&&!wasHidden){
@@ -403,7 +416,7 @@ shot.after(film);
 const detail=new Image();
 detail.className="rg-detail-frame";
 detail.alt="";
-detail.src=path("portrait69.webp");
+detail.decoding="async";
 film.after(detail);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const intro=opening(root);
@@ -411,37 +424,65 @@ const deskStill=new Image();
 deskStill.alt='';
 deskStill.className='desk-still';
 deskStill.hidden=true;
-deskStill.src=path('desk-final.webp');
+deskStill.decoding='async';
 el('.rg-card').append(deskStill);
-let time=0;
-function seek(){
- if(film.readyState && !film.seeking && Math.abs(film.currentTime-time)>.016)film.currentTime=time;
+const player=createScrollVideo(film,schedule,new AbortController().signal);
+const direct=new URLSearchParams(location.search).has('projects');
+let frame=0,primed=false;
+function schedule(){
+ if(!frame)frame=requestAnimationFrame(sync);
 }
-film.onloadeddata=()=>{film.classList.add('ready');seek()};
-film.onseeked=()=>{
- seek();
- if(!film.seeking){revealSlide(time);project()}
-};
-film.onerror=()=>film.classList.remove('ready');
+function prime(){
+ if(primed)return;
+ primed=true;
+ shot.loading='eager';
+ deskStill.fetchPriority='high';
+ deskStill.addEventListener('load',schedule);
+ deskStill.src=path('desk-final.webp');
+ detail.fetchPriority='low';
+ detail.src=path('portrait69.webp');
+}
+function requestFilm(){
+ if(film.hasAttribute('src')||reduced.matches||document.hidden)return;
+ // A same-origin URL lets Safari and Chromium request individual byte
+ // ranges. No full-file fetch, object URL or local-only CSP exception.
+ film.preload='auto';
+ film.src=filmSource(path('take01.mp4'));
+}
 new IntersectionObserver(([entry],observer)=>{
  if(!entry.isIntersecting)return;
  observer.disconnect();
- film.preload='auto';
- fetch(path('take01.mp4')).then(response=>{
-  if(!response.ok)throw Error(response.status);
-  return response.blob();
- }).then(blob=>{film.src=URL.createObjectURL(blob);film.load()}).catch(film.onerror);
-},{rootMargin:'1000px'}).observe(root);
+ prime();
+ if(!direct)requestFilm();
+},{rootMargin:navigator.connection?.saveData?'300px 0px':'2600px 0px'}).observe(root);
+
 function sync(){
- const distance=Math.max(1,root.offsetHeight-scene.offsetHeight);
- const progress=Math.min(15,Math.max(0,-root.getBoundingClientRect().top/distance*15));
- time=Math.min(10,Math.max(0,progress-4));
+ frame=0;
+ const bounds=root.getBoundingClientRect();
+ const distance=Math.max(1,bounds.height-scene.offsetHeight);
+ const progress=Math.min(15,Math.max(0,-bounds.top/distance*15));
+ const time=Math.min(10,Math.max(0,progress-4));
+ const visible=bounds.bottom>0 && bounds.top<innerHeight;
+ if(visible){
+  prime();
+  if(!reduced.matches && time<9.94){
+   requestFilm();
+   player.seek(time,.018);
+  }else player.suspend();
+ }else player.suspend();
  intro(reduced.matches?(time===0?.65:1):Math.min(1,progress/4));
  revealSlide(time);
- seek();
 }
-addEventListener('scroll',sync,{passive:true});
-addEventListener('resize',sync);
+addEventListener('scroll',schedule,{passive:true});
+addEventListener('resize',schedule);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)player.suspend();
+ else schedule();
+});
+addEventListener('pageshow',event=>{
+ if(event.persisted)player.resume();
+ schedule();
+});
 reduced.addEventListener('change',()=>{
  sync();
  if(!gallery.hidden&&selected&&!closing&&shown!==null){
@@ -451,8 +492,11 @@ reduced.addEventListener('change',()=>{
 });
 sync();
 
-if(new URLSearchParams(location.search).has('projects')){
+if(direct){
+ prime();
  const jump=()=>requestAnimationFrame(()=>scrollTo({top:scrollY+root.getBoundingClientRect().top+(root.offsetHeight-scene.offsetHeight)*14.2/15,behavior:'instant'}));
+ // Jump when modules have installed the sticky sections, without
+ // waiting for unrelated images and videos to finish downloading.
  if(document.readyState==='complete')jump();
- else addEventListener('load',jump,{once:true});
+ else addEventListener('DOMContentLoaded',jump,{once:true});
 }

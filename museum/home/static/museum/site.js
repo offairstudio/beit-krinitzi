@@ -1,7 +1,7 @@
 import { demoFontsRequested, enableDemoFonts } from "./demo-fonts.js";
 import { setupFeatureStories } from "./feature-stories.js";
 import { setupMayors } from "./mayors.js";
-import { enableFilms } from "./motion.js";
+import { enableFilms } from "./motion.js?rev=115";
 
 const root = document.documentElement;
 root.classList.add("enhanced");
@@ -375,7 +375,7 @@ for (const section of document.querySelectorAll(".comparison")) {
 setupFeatureStories(document.querySelector(".hero .feature"));
 setupMayors(document.querySelector(".mayors"));
 
-const house = document.querySelector(".house");
+const house = document.querySelector(".house, .survey");
 if (house) {
   const observer = new IntersectionObserver(async (entries) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
@@ -386,7 +386,7 @@ if (house) {
     } catch {
       // The opening image and the room list remain available.
     }
-  }, { rootMargin: "500px 0px" });
+  }, { rootMargin: "140% 0px 180% 0px" });
   observer.observe(house);
 }
 enableFilms();

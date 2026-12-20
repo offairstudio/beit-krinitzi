@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { chromium, webkit } from "playwright";
+
+const base = process.env.MUSEUM_URL || "http://127.0.0.1:8766/";
+for (const engine of [chromium, webkit]) {
+  test(engine.name() + " — house tour, chronology and year lookup", async () => {
+    const browser = await engine.launch();
+    try {
+      for (const width of [1280, 390]) {
+        const page = await browser.newPage({
+          viewport: { width, height: 860 }, reducedMotion: width === 390 ? "reduce" : "no-preference",
+        });
+        page.setDefaultTimeout(10000);
+        const errors = [];
+        page.on("pageerror", error => errors.push(error.message));
+        page.on("response", response => {
+          if (response.status() >= 400) errors.push(response.url());
+        });
+        await page.goto(new URL("the-house/inside/#tour", base).href);
+        await page.locator(".house-orbit[data-render-mode]").waitFor();
+        for (const key of ["entry", "dining", "salon", "interior", "sewing", "archive", "all"]) {
+          await page.locator(`[data-stop="${key}"]`).click();
+          await page.locator(`[data-note="${key}"]`).waitFor();
+          assert.equal(await page.locator("[data-stop][aria-pressed=true]").count(), 1);
+          if (process.env.TOUR_PREVIEWS && width === 1280 && engine === chromium) {
+            await page.locator(".house-view").screenshot({ path: process.env.TOUR_PREVIEWS + "/" + key + ".jpg" });
+          }
+        }
+        await page.locator('label[for="today"]').click();
+        await page.locator(".periods .today").waitFor();
+        await page.goto(new URL("city/timeline/", base).href);
+        await page.evaluate(() => Promise.allSettled(document.getAnimations().map(a => a.finished)));
+        await page.locator('a[href="#year-1956"]').click();
+        await page.locator('a[href="#year-1956"][aria-current=step]').waitFor();
+        await page.locator("#year-1956 [data-enlarge]").click();
+        await page.locator(".interior-lightbox[open]").waitFor();
+        await page.keyboard.press("Escape");
+        await page.locator(".time-dial select").selectOption("1988");
+        await page.locator(".time-dial button").click();
+        await page.waitForURL("**/city/timeline/#year-1988");
+        await page.locator('a[href="#year-1988"][aria-current=step]').waitFor();
+        await page.locator(".time-dial select").selectOption("1926");
+        await page.locator(".time-dial button").click();
+        await page.waitForURL("**/city/?year=1926#timeline");
+        await page.locator(".timeline-result h3").waitFor();
+        assert.equal(await page.locator(".timeline-result h3").innerText(), "1926");
+        assert.deepEqual(errors, []);
+        await page.close();
+      }
+    } finally {
+      await browser.close();
+    }
+  });
+}

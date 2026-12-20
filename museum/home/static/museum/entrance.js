@@ -1,3 +1,5 @@
+import { filmSource } from "./film-source.js";
+
 export function createEntrance(hero, visit) {
   const intro = hero.querySelector(".entrance-settling");
   const leaves = hero.querySelector(".entrance-leaves");
@@ -6,7 +8,7 @@ export function createEntrance(hero, visit) {
   let currentProgress = 0, inView = false, pending;
 
   function play(video, src) {
-    if (!video.hasAttribute("src")) video.src = src;
+    if (!video.hasAttribute("src")) video.src = filmSource(src);
     if (!video.paused || pending === video) return;
     pending = video;
     video.play().catch(() => {}).finally(() => {

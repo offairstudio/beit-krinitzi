@@ -1,0 +1,32 @@
+{% load static wagtailimages_tags %}
+<section class="survey chapter-wrap" id="tour" aria-label="סיור בדגם הבית"
+  data-mesh="{% static 'museum/art/house-rear-roof.edges' %}" data-model="{% static 'museum/art/house-model/house-rear-roof.gltf' %}">
+  <h2>בין הדגם לתצלום</h2>
+  <p>הדגם מציג את הבית כמוזיאון. גגות נפתחו כדי לחשוף את החדרים. הצריף שבחצר נוסף בשנים 1990–1991.</p>
+  <div class="survey-controls" hidden>
+    <button type="button" data-stop="all" aria-pressed="true">מבט כללי</button>
+    {% for key,item in stops.items %}{% if item.image %}
+      <button type="button" data-stop="{{ key }}" aria-pressed="false">{{ item.title }}</button>
+    {% endif %}{% endfor %}
+    <button type="button" data-lines hidden aria-pressed="false">שרטוט קווי</button>
+  </div>
+  <div class="survey-stage">
+    <div class="house-view">
+      {% image tour.image width-1200 class="house-poster" alt="מבט כללי על דגם הבית" %}
+      <canvas class="house-orbit" hidden tabindex="0" aria-label="סיבוב הבית בגרירה או בחצים ימינה ושמאלה. מקש Home מחזיר למבט כללי."></canvas>
+    </div>
+    <div class="survey-notes" aria-live="polite">
+      <div data-note="all" hidden><h3>איך מסתכלים?</h3><p>בחרו תחנה כדי להתקרב לפרט בדגם ולראות את התצלום שלו. אפשר לסובב את הדגם בגרירה או בחצים ימינה ושמאלה.</p></div>
+      {% for key,item in stops.items %}{% if item.image %}
+        <div data-note="{{ key }}">
+          {% include "home/interior/photo.html" with picture=item.image enlarge=True %}
+          <h3>{{ item.title }}</h3><p>{{ item.text }}</p>
+          {% if key == "dining" %}<p>על המזנון ניצבים פסל ראש ושעון. נסו לזהות את המסגרת שיוצר הריצוף סביבם.</p>
+          {% elif key == "salon" %}<p>חפשו את גוף התאורה התלוי מעל הדוגמה הגאומטרית ברצפה ואת הרדיו שעל הארון הכהה.</p>
+          {% elif key == "entry" %}<p>בתצלומי המבואה נראות שמונה מסגרות זהב. מיקום המחיצות בדגם משוער.</p>{% endif %}
+          <a href="{% url 'museum-house-item' key %}">לעמוד הפריט ←</a>
+        </div>
+      {% endif %}{% endfor %}
+    </div>
+  </div>
+</section>

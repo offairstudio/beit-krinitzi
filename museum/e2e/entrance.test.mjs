@@ -115,7 +115,7 @@ for (const engine of [chromium, webkit]) {
         return images.length === 6 && images.every(img => img.complete && img.naturalWidth > 0);
       });
       assert.equal(await page.locator(".portrait > .cover").evaluate(el => getComputedStyle(el).visibility), "hidden");
-      const bridge = page.getByRole("button", { name: "מפגש על גשר האבן" });
+      const bridge = page.getByRole("button", { name: /ראובן ואסתר רובין עם קריניצי/ });
       const edgeX = () => page.locator(".archive-lines path").first().evaluate(path =>
         path.getPointAtLength(path.getTotalLength()).x);
       // With no pointer over it, the print drifts but the silhouette anchor stays fixed.

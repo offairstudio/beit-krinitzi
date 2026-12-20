@@ -32,7 +32,7 @@ for (const engine of [chromium, webkit]) {
               word.left < bounds.left - 1 || word.right > bounds.right + 1
             );
             const fonts = [...document.fonts].filter(font =>
-              font.family.includes("Noto Sans Hebrew") && font.status === "loaded"
+              font.family.includes("Shomrey Mishkal Display") && font.status === "loaded"
             );
             return { wordCount: words.length, overlap, outside, fontCount: fonts.length };
           });

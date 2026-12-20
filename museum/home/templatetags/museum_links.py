@@ -8,10 +8,10 @@ register = template.Library()
 
 LEGACY = {
     "8C706DDA-50C3-4A7D-9DC6-D8D1FE6CFB4A": "/events/#calendar",
-    "37DCB569-4145-451A-BA26-CE2AB7194710": "/the-house/#abraham",
+    "37DCB569-4145-451A-BA26-CE2AB7194710": "/the-house/abraham/",
     "F8DD09FE-2AA5-4CA6-B296-1CD556B2E130": "/city/",
     "C6C5E6B8-0F64-4279-B2D9-05A122AF62E5": "/city/directory/?kind=places#search",
-    "69C30C9C-ABF8-4363-96B0-975630602FA8": "/the-house/#inside",
+    "69C30C9C-ABF8-4363-96B0-975630602FA8": "/the-house/inside/",
     "FCEE2315-665A-41BA-B7B8-0BE8CE6D55F6": "/events/#tours",
     "D25C6981-F851-40F6-B638-964155B8EBE6": "/events/programs/#schools",
     "DF51964A-84A7-4A4F-B464-9F2E89149BD6": "/the-house/archive/",
@@ -100,6 +100,12 @@ def museum_navigation(context):
                 part = block.value
                 anchor = part["anchor"]
                 destination = {"title": part["title"], "href": f"{route}#{anchor}"}
+                if slug == "the-house" and anchor in (*featured, "collection"):
+                    child_slug = "archive" if anchor == "collection" else anchor
+                    if f"the-house/{child_slug}/" in pages:
+                        continue
+                if slug == "city" and anchor == "timeline" and "city/timeline/" in pages:
+                    destination["href"] = "/city/timeline/"
                 if anchor in featured:
                     image = SECTION_PHOTOS.get((route, anchor), (CHAPTERS[route].image,))[0]
                     cards.append({**destination, "image": f"museum/art/chapters/{image}.webp"})
@@ -113,6 +119,8 @@ def museum_navigation(context):
                 })
             for path, child in pages.items():
                 if path.startswith(f"{slug}/") and child.depth == page.depth + 1:
+                    if path == "city/timeline/":
+                        continue
                     href = f"/{path}"
                     destination = {"title": child.title, "href": href}
                     if slug != "events" and href in CHAPTERS:

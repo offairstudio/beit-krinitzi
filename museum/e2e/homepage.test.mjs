@@ -230,7 +230,7 @@ for (const engine of [chromium, webkit]) {
       assert(Math.abs(wideFoot.x - wideBanner.x - wideBanner.width - 20) < 1);
       assert(Math.abs(wideBanner.x - 40) < 1);
       assert(wideTitle.x + wideTitle.width < wideFoot.x + wideFoot.width);
-      assert(wideCaption.width <= 512);
+      assert(wideCaption.width < wideFoot.width);
       const footerAlignment = await page.locator(".hero-foot").evaluate(el => {
         const box = selector => el.querySelector(selector).getBoundingClientRect();
         return [
@@ -256,10 +256,10 @@ for (const engine of [chromium, webkit]) {
         const foot = page.locator(".hero-foot");
         const footStart = await foot.boundingBox();
         const bannerStart = await banner.boundingBox();
-        const year = await page.locator(".year.first").boundingBox();
+        const leftTitle = await page.locator(".hero-left").boundingBox();
         const rightTitle = await page.locator(".hero-right").boundingBox();
-        const yearGap = rightTitle.y - year.y - year.height;
-        assert(yearGap >= 4 && yearGap <= 11);
+        assert(Math.abs(rightTitle.y + rightTitle.height - leftTitle.y - leftTitle.height) < 1);
+        assert(leftTitle.x + leftTitle.width < rightTitle.x);
         await page.evaluate(() => {
           const opening = document.querySelector(".opening-sequence");
           scrollTo({top:(opening.offsetHeight - innerHeight) * .065, behavior:"instant"});

@@ -1,4 +1,7 @@
 <div class="interior-widget timeline-browser">
+  <a class="btn primary" href="/city/timeline/">לגלילה בין סיפורי העיר ←</a>
+  <details class="timeline-search"{% if request.GET.year or request.GET.subject or request.GET.decade %} open{% endif %}>
+  <summary>חיפוש באוסף לפי שנה, עשור ונושא</summary>
   <form class="interior-form" action="#{{ part.anchor }}" method="get">
     <label>עשור
       <select name="decade">
@@ -38,4 +41,5 @@
       {% endfor %}
     </div>
   </div>
+  </details>
 </div>

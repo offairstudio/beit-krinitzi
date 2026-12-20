@@ -40,11 +40,13 @@ export async function loadHouseModel(url, canvas, centre, pitch, grid) {
       new LineBasicMaterial({ color: 0xf8973c, opacity: .31, transparent: true, toneMapped: false })));
 
     const camera = new OrthographicCamera(-1, 1, 1, -1, .1, 140);
-    const target = axis(centre);
-    let width, height;
+
+    let width, height, previousUnit;
     return {
-      draw(w, h, angle, unit) {
-        if (width !== w || height !== h) {
+      draw(w, h, angle, unit, focus = centre, elevation = pitch) {
+        const target = axis(focus);
+        if (width !== w || height !== h || previousUnit !== unit) {
+          previousUnit = unit;
           width = w;
           height = h;
           renderer.setSize(w, h, false);
@@ -55,9 +57,9 @@ export async function loadHouseModel(url, canvas, centre, pitch, grid) {
           camera.updateProjectionMatrix();
         }
         const distance = 65;
-        const radius = distance * Math.cos(pitch);
+        const radius = distance * Math.cos(elevation);
         camera.position.copy(target).add(new Vector3(-Math.sin(angle) * radius,
-          distance * Math.sin(pitch), Math.cos(angle) * radius));
+          distance * Math.sin(elevation), Math.cos(angle) * radius));
         camera.lookAt(target);
         renderer.render(scene, camera);
         return (xyz) => {

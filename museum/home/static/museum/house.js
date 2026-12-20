@@ -47,7 +47,7 @@ async function loadWire(section, canvas) {
   if (!ctx) throw Error("House canvas unavailable");
 
   return {
-    draw(w, h, angle, unit) {
+    draw(w, h, angle, unit, centre, pitch) {
       const density = Math.min(devicePixelRatio, 2);
       const width = Math.round(w * density), height = Math.round(h * density);
       if (canvas.width !== width || canvas.height !== height) {
@@ -116,6 +116,31 @@ export async function createHouseViewer(section) {
   const information = document.getElementById("information");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let angle = openingAngle;
+  const controls = section.querySelector(".survey-controls");
+  const lines = controls?.querySelector("[data-lines]");
+  let stop = "all";
+  function selectStop(key) {
+    stop = key;
+    angle = openingAngle;
+    wireWidth = undefined;
+    for (const button of controls.querySelectorAll("[data-stop]")) {
+      button.setAttribute("aria-pressed", String(button.dataset.stop === key));
+    }
+    for (const note of section.querySelectorAll("[data-note]")) {
+      note.hidden = note.dataset.note !== key;
+    }
+    schedule();
+  }
+  controls?.addEventListener("click", event => {
+    const key = event.target.dataset.stop;
+    if (key) selectStop(key);
+    if (event.target === lines) {
+      const outline = section.classList.toggle("house-tracing");
+      lines.setAttribute("aria-pressed", String(outline));
+      section.style.setProperty("--house-surface", outline ? "0" : "1");
+      schedule();
+    }
+  });
   let idleOffset = 0, idleTime = 0, lastIdleFrame = 0;
   let inView = false;
   let frame = 0;
@@ -127,7 +152,7 @@ export async function createHouseViewer(section) {
     const w = view.clientWidth, h = view.clientHeight;
     if (!w || !h) return;
     const facingFront = Math.acos(Math.cos(angle - openingAngle)) < .25;
-    const idle = textured && inView && facingFront && !document.hidden && !reducedMotion.matches
+    const idle = !controls && textured && inView && facingFront && !document.hidden && !reducedMotion.matches
       && !dragging && !information?.open
       && (document.documentElement.hasAttribute("data-pointer-input") || !view.querySelector(":focus-visible"))
       && !section.classList.contains("house-tracing");
@@ -140,12 +165,16 @@ export async function createHouseViewer(section) {
       lastIdleFrame = 0;
     }
     const orientation = angle + idleOffset;
-    const unit = Math.max((w < 600 ? 43 : 47) / w, 17 / h);
-    let project = textured?.draw(w, h, orientation, unit);
+    const focus = anchors[stop] || centre;
+    const close = focus !== centre;
+    const elevation = close && stop !== "archive" ? 1.05 : pitch;
+    const detail = stop === "sewing" || stop === "interior";
+    const unit = close ? Math.max((detail ? 5 : 10) / w, (detail ? 4 : 8) / h) : Math.max((w < 600 ? 43 : 47) / w, 17 / h);
+    let project = textured?.draw(w, h, orientation, unit, focus, elevation);
     // Repaint the survey only while its lines contribute to the composition.
     if (wire && (!textured || section.classList.contains("house-tracing"))) {
       if (!textured || w !== wireWidth || h !== wireHeight || orientation !== wireAngle) {
-        const wireProjection = wire.draw(w, h, orientation, unit);
+        const wireProjection = wire.draw(w, h, orientation, unit, focus, elevation);
         project ??= wireProjection;
         wireWidth = w;
         wireHeight = h;
@@ -209,13 +238,19 @@ export async function createHouseViewer(section) {
     if (!["ArrowLeft", "ArrowRight", "Home"].includes(event.key)) return;
     event.preventDefault();
     takeControl();
-    if (event.key === "Home") angle = openingAngle;
+    if (event.key === "Home" && controls) selectStop("all");
+    else if (event.key === "Home") angle = openingAngle;
     else angle += event.key === "ArrowLeft" ? -.18 : .18;
     schedule();
   });
   function ready() {
     canvas.dataset.renderMode = textured ? "textured" : "outline";
     canvas.hidden = false;
+    if (controls) {
+      controls.hidden = false;
+      lines.hidden = !(wire && textured);
+      if (stop === "all") selectStop(stop);
+    }
     view.classList.toggle("house-layers", Boolean(wire && textured));
     schedule();
     if (poster) poster.hidden = true;

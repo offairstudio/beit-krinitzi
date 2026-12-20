@@ -1,6 +1,7 @@
-import { createScrollVideo } from "./scroll-video.js";
-import { createEntrance } from "./entrance.js";
-import { createMapJourney } from "./map-journey.js";
+import { createScrollVideo } from "./scroll-video.js?rev=115";
+import { filmSource } from "./film-source.js";
+import { createEntrance } from "./entrance.js?rev=115";
+import { createMapJourney } from "./map-journey.js?rev=115";
 import { createPortraitArchive } from "./portrait-archive.js";
 
 // Scroll distances are viewport lengths. Phase boundaries use normalized progress.
@@ -143,8 +144,10 @@ export function enableFilms() {
     ? hero.nextElementSibling : null;
   const archive = createPortraitArchive(portrait);
   const portraitLink = portrait?.querySelector(".portrait-copy .btn");
-  const linkedInsidePage = Boolean(location.hash && location.hash !== "#opening");
+  const projectsLink = new URLSearchParams(location.search).has("projects");
+  const linkedInsidePage = projectsLink || Boolean(location.hash && location.hash !== "#opening");
   const visit = { entered: preference.matches || linkedInsidePage || scrollY > 0 };
+  let awaitingJump = projectsLink;
   let cleanup = () => {};
   function configure() {
     cleanup();
@@ -178,6 +181,7 @@ export function enableFilms() {
     const mapFilm = mapVideo ? createScrollVideo(mapVideo, schedule, opt.signal) : null;
     let lastHouseEntry = -1;
 
+
     function update() {
       frame = 0;
       const scene = opening?.element || hero;
@@ -186,14 +190,15 @@ export function enableFilms() {
       const p = opening ? clamp(-rect.top / Math.max(1, rect.height - stageHeight)) : 0;
       // Spend less scroll on the seated frames and ease into the held ending.
       const riseProgress = 1 - (1 - phase(p, motion.rise)) ** 1.6;
-      const showOpening = !heroCover || heroCover.complete || p > 0;
+      if (scrollY > 0) awaitingJump = false;
+      const showOpening = !awaitingJump && (!heroCover || heroCover.complete || p > 0);
       entrance?.update(riseProgress, showOpening && rect.bottom > 0 && rect.top < innerHeight);
       if (film && showOpening && !document.hidden && rect.bottom > 0) {
         // Give the first image the connection. A visitor who starts scrolling
         // can request the film immediately even if that image is still loading.
         if (!video.hasAttribute("src")) {
           video.preload = entrance || p > 0 ? "auto" : "metadata";
-          video.src = film;
+          video.src = filmSource(film);
         }
         if (!filmRequested && (p > 0 || entrance)) {
           filmRequested = true;

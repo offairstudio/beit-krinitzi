@@ -1,5 +1,6 @@
 <nav class="chapter-shortcuts" aria-label="בעמוד זה">
   <ul class="chapter-wrap">
+    {% if tour_page %}<li><a href="#periods">הבית בשתי תקופות ↙</a></li>{% endif %}
     {% for shortcut in interior_shortcuts %}
       <li><a href="#{{ shortcut.anchor }}">{{ shortcut.title }} <span aria-hidden="true">↙</span></a></li>
     {% endfor %}

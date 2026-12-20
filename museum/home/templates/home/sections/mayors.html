@@ -1,9 +1,9 @@
 {% load static %}
-<link rel="stylesheet" href="{% static 'museum/rg/story.css' %}?rev=office114">
+<link rel="stylesheet" href="{% static 'museum/rg/story.css' %}?rev=office115">
 <div id="mayors" class="rg-story">
 <section class="mayors scene" aria-label="ראשי העיר ופרויקטים ברמת גן">
   <div class="mayors-art">
-    <img class="rg-shot" src="{% static 'museum/rg/start70.png' %}?rev=office114" alt="ששת ראשי העיר בחדר ההיסטורי" loading="lazy">
+    <img class="rg-shot" src="{% static 'museum/rg/start70.png' %}?rev=office115" alt="ששת ראשי העיר בחדר ההיסטורי" loading="lazy">
     <h2 class="mayors-title">{{ v.title }}</h2>
     <div class="mayors-focus"></div>
     <div class="people">{% for person in v.people %}{% if 'שמרלינג' not in person.name %}
@@ -28,4 +28,4 @@
     </div>
   </div>
 </section></div>
-<script type="module" src="{% static 'museum/rg/story.js' %}?rev=office114"></script>
+<script type="module" src="{% static 'museum/rg/story.js' %}?rev=office115"></script>

@@ -1,29 +1,44 @@
 {% extends "home/base.html" %}
 {% load static wagtailcore_tags wagtailimages_tags museum_links %}
 {% block styles %}{% if interior_page %}<link rel="stylesheet" href="{% museum_asset 'museum/interior.css' %}">
-    <link rel="stylesheet" href="{% museum_asset 'museum/chapter.css' %}">
+    <link rel="stylesheet" href="{% museum_asset 'museum/chapter.css' %}?rev=115">
     {% if directory_types %}<link rel="stylesheet" href="{% museum_asset 'museum/directory.css' %}">{% endif %}{% endif %}{% endblock %}
 {% block main %}
   {% if interior_page %}
     <article class="interior interior--{{ page.presentation }}">
       <div class="chapter-design">
-        {% if chapter_directory %}
-          {% include "home/interior/directory_hero.html" %}
+        {% if chronicle %}
+          {% include "home/interior/chronicle.html" %}
         {% else %}
-          {% include "home/interior/chapter_hero.html" %}
+          {% if opening %}
+            {% include "home/interior/opening.html" %}
+          {% elif chapter_directory %}
+            {% include "home/interior/directory_hero.html" %}
+          {% else %}
+            {% include "home/interior/chapter_hero.html" %}
+          {% endif %}
+          {% if interior_shortcuts and not chapter_directory and not opening %}
+            {% include "home/interior/chapter_shortcuts.html" %}
+          {% endif %}
+          {% if tour %}{% include "home/interior/tour.html" %}{% endif %}
+          <div class="chapter-body{% if chapter_programs %} chapter-body--programs{% endif %}">
+            {% for section in chapter_sections %}
+              {% if section.part.widget == "directory" %}
+                {% include "home/interior/directory.html" with part=section.part %}
+              {% else %}
+                {% include "home/interior/section.html" with part=section.part %}
+              {% endif %}
+              {% if tour_page and section.part.anchor == "plan" %}{% include "home/interior/periods.html" %}{% endif %}
+            {% endfor %}
+          </div>
+          {% if tour_page or family_page %}
+            <aside class="chapter-wrap story-notes">
+              <h3>מאחורי הסיפור</h3>
+              <p>זיכרונות המשפחה, עדות הקבלן והיתרי הבנייה מובאים מתוך <a href="https://www.beit-krinitzi.org.il/?catid=%7B84BAC516-6C1E-4298-8C88-E4587A91E158%7D">תיעוד המבנה</a> של בית קריניצי. פרטי הכהונה והחיים הציבוריים מתוך <a href="https://www.beit-krinitzi.org.il/?catid=%7B37DCB569-4145-451A-BA26-CE2AB7194710%7D">הביוגרפיה של המוזיאון</a>.</p>
+              <a href="/the-house/">לכל סיפורי הבית והמוזיאון ←</a>
+            </aside>
+          {% endif %}
         {% endif %}
-        {% if interior_shortcuts and not chapter_directory %}
-          {% include "home/interior/chapter_shortcuts.html" %}
-        {% endif %}
-        <div class="chapter-body{% if chapter_programs %} chapter-body--programs{% endif %}">
-          {% for section in chapter_sections %}
-            {% if section.part.widget == "directory" %}
-              {% include "home/interior/directory.html" with part=section.part %}
-            {% else %}
-              {% include "home/interior/section.html" with part=section.part %}
-            {% endif %}
-          {% endfor %}
-        </div>
         {% if page.body or page.image and chapter_design %}
           <div class="interior-wrap interior-prose chapter-afterword">
             {% if page.image and chapter_design %}{% include "home/interior/photo.html" with picture=page.image caption=page.image.title %}{% endif %}

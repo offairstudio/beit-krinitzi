@@ -12,7 +12,37 @@ class ChapterDesign:
     action: str
 
 
+# The front of each department is an illustrated table of contents.
+OPENINGS = {
+    "/the-house/": (
+        ("house", "הבית מבפנים", "סיור בין החדרים והחפצים", "/the-house/inside/"),
+        ("portrait", "אברהם קריניצי", "המשפחה, הבוסתן והעיר", "/the-house/abraham/"),
+        ("archive", "האוספים והארכיון", "תצלומים, מסמכים ומחקר", "/the-house/archive/"),
+    ),
+    "/city/": (
+        ("city", "ציר הזמן", "סיפורים ותצלומים מ־1914 ואילך", "/city/timeline/"),
+        ("directory", "מאגר העיר", "אנשים, רחובות ושכונות", "/city/directory/"),
+        ("exhibits", "גן אברהם", "מה רואים מראש הגבעה?", "/city/places/abraham-garden/"),
+    ),
+    "/events/": (
+        ("events-source", "לוח הפעילויות", "חיפוש לפי מועד וקהל", "#calendar"),
+        ("programs", "תוכניות הדרכה", "למשפחות, לגנים ולבתי ספר", "/events/programs/"),
+        ("exhibits", "תערוכות", "מפות, כרזות וסיפורי אהבה", "/events/programs/#maps"),
+    ),
+    "/visit/": (
+        ("visit", "תיאום ביקור", "הביקור בבית בתיאום מראש", "#booking"),
+        ("visit-interior", "הגעה ונגישות", "ניווט והמעבר בין המפלסים", "#arrival"),
+        ("tour", "ביקור בקבוצה", "הדרכה ואירוח בבית", "#groups"),
+    ),
+}
+
 CHAPTERS = {
+    "/the-house/inside/": ChapterDesign(
+        "visit-interior", "חלל התצוגה · תיעוד הבית", "exhibit", "tour", "לסיור בדגם",
+    ),
+    "/the-house/abraham/": ChapterDesign(
+        "portrait", "אברהם קריניצי · אוסף בית קריניצי", "exhibit", "road", "לסיפור המשפחה",
+    ),
     "/the-house/": ChapterDesign(
         "house", "שולחן ערוך בתצוגה · תצלום מתיעוד הבית", "scene", "inside", "להיכנס לבית",
     ),
@@ -47,6 +77,8 @@ CHAPTERS = {
 
 PAPER_SECTIONS = {
     ("/the-house/", "inside"),
+    ("/the-house/inside/", "plan"),
+    ("/the-house/abraham/", "garden"),
     ("/city/", "timeline"),
     ("/events/", "calendar"),
     ("/visit/", "booking"),
@@ -57,6 +89,11 @@ PAPER_SECTIONS = {
 }
 
 SECTION_PHOTOS = {
+    ("/the-house/", "family"): ("association", "משפחת קריניצי · אוסף בית קריניצי"),
+    ("/the-house/", "collection"): ("archive", "מסמכים בתצוגה · הצלמניה"),
+    ("/city/", "history"): ("exhibits", "מתוך ״רמת גן במפות״"),
+    ("/the-house/archive/", "research"): ("public-information", "חלל התצוגה בבית"),
+    ("/visit/", "groups"): ("workshop", "פעילות במוזיאון"),
     ("/the-house/", "abraham"): ("portrait", "אברהם קריניצי · אוסף בית קריניצי"),
     ("/events/", "exhibitions"): ("exhibits", "מתוך ״רמת גן במפות״ · אוסף בית קריניצי"),
     ("/events/", "tours"): ("tour", ""),
@@ -75,9 +112,14 @@ def chapter_context(page, parts):
     target = next((part for part in parts if design and part["anchor"] == design.target), parts[0])
     return {
         "chapter_design": design,
+        "chronicle": route == "/city/timeline/",
+        "opening": OPENINGS.get(route),
+        "house_lobby": route == "/the-house/",
+        "tour_page": route == "/the-house/inside/",
+        "family_page": route == "/the-house/abraham/",
         "chapter_directory": route == "/city/directory/",
         "chapter_target": target["anchor"],
-        "chapter_action": design.action if design and target["anchor"] == design.target else target["title"],
+        "chapter_action": design.action if design and (target["anchor"] == design.target or design.target == "tour") else target["title"],
         "chapter_programs": route == "/events/programs/",
         "chapter_sections": [
             {

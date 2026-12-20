@@ -10,6 +10,10 @@ urlpatterns = [
     path("documents/", include(documents)),
     path("", include("home.detail_urls")),
 ]
+if settings.LOCAL_FILM_PREVIEW:
+    from home.share_preview import homepage
+
+    urlpatterns.append(path("", homepage))
 if settings.LOCAL:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 urlpatterns += [path("", include(pages))]
