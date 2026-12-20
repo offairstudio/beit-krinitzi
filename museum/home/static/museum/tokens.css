@@ -25,7 +25,7 @@
   --radius-button: 6px;
   --mast-clearance: 5rem;
   --body: clamp(16px, 1.042vw, 18px);
-  --display: "Museum BarLev", "Noto Sans Hebrew", Rubik, Arial, sans-serif;
+  --display: "Shomrey Mishkal", "Museum BarLev", "Noto Sans Hebrew", Rubik, Arial, sans-serif;
   --editorial: Rubik, Arial, sans-serif;
   --ease: cubic-bezier(0.22, 0.68, 0.16, 1);
   --hover-time: 180ms;
@@ -39,4 +39,38 @@
     --radius-hero: 14px;
     --mast-clearance: 74px;
   }
+}
+
+/* Optical sizes calibrated against the Hebrew display titles and four-digit years. */
+@font-face {
+  font-family: "Shomrey Mishkal";
+  src: url("fonts/shomreymishkallightwebfont.woff2") format("woff2");
+  font-weight: 300 500;
+  size-adjust: 83%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shomrey Mishkal";
+  src: url("fonts/shomreymishkalboldwebfont.woff2") format("woff2");
+  font-weight: 600 700;
+  size-adjust: 76%;
+  font-display: swap;
+}
+
+/* The legacy demo remains available for a direct comparison. */
+:root.has-demo-fonts { --display: "Museum BarLev", "Noto Sans Hebrew", Rubik, Arial, sans-serif; }
+:root.has-shomrey:not(.has-demo-fonts) { --portrait-display-scale: 1; }
+
+/* Frame 376:454 uses native font sizes, separate from the optically scaled article faces. */
+@font-face {
+  font-family: "Shomrey Mishkal Display";
+  src: url("fonts/shomreymishkallightwebfont.woff2") format("woff2");
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shomrey Mishkal Display";
+  src: url("fonts/shomreymishkalboldwebfont.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
 }

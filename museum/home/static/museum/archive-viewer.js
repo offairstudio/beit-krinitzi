@@ -5,10 +5,10 @@ function addFilm(frame) {
   video.muted = true;
   video.defaultMuted = true;
   video.playsInline = true;
-  video.loop = true;
+  video.loop = false;
   video.setAttribute("aria-hidden", "true");
   video.addEventListener("playing", () => { video.dataset.playing = ""; });
-  for (const event of ["pause", "error", "emptied"]) {
+  for (const event of ["pause", "error", "emptied", "ended"]) {
     video.addEventListener(event, () => { delete video.dataset.playing; });
   }
   frame.append(video);
@@ -73,12 +73,16 @@ export function createArchiveViewer(surface, reducedMotion) {
     if (dialog.open) return;
     selected = item;
     title.textContent = item.button.getAttribute("aria-label");
+    dialog.querySelector(".archive-story").textContent = item.frame.dataset.story;
+    const source = dialog.querySelector(".archive-source");
+    source.textContent = item.frame.dataset.source || "";
+    source.hidden = !source.textContent;
     image.src = item.picture.currentSrc || item.picture.src;
     const { naturalWidth, naturalHeight } = item.picture;
     print.style.setProperty("--print-ratio", naturalHeight
       ? String(naturalWidth / naturalHeight)
       : getComputedStyle(item.button.closest(".archive-card")).getPropertyValue("--archive-ratio"));
-    const startTime = item.film.currentTime;
+    const startTime = item.film.ended ? 0 : item.film.currentTime;
     if (item.frame.dataset.motionSrc && !reducedMotion.matches) {
       detailFilm.src = item.frame.dataset.motionSrc;
       detailFilm.currentTime = startTime;

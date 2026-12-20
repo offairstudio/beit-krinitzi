@@ -498,10 +498,9 @@ html[data-pointer-input] :is(button, a):focus-visible {
 .hero-stage {
   --feature-width: clamp(142px, min(14.873vw, 27svh), 257px);
   --feature-travel: calc(var(--feature-width) + var(--margin));
-  --hero-title-width: min(calc(27.2 * var(--layout-unit)), 48svh);
-  --hero-title-body: calc(var(--hero-title-width) * 0.3741);
-  --hero-title-baseline: 61.22%;
-  --hero-year-gap: clamp(5px, 0.58vw, 10px);
+  --hero-title-width: min(calc(27.468 * var(--layout-unit)), 48svh);
+  --hero-title-body: calc(var(--hero-title-width) * 0.36073);
+  --hero-title-baseline: 58.75%;
   position: relative;
   height: 100vh;
   height: 100dvh;
@@ -541,23 +540,11 @@ html[data-pointer-input] :is(button, a):focus-visible {
   height: auto;
 }
 .hero-right {
-  right: var(--margin);
+  right: calc(var(--margin) + .503 * var(--layout-unit));
 }
 .hero-left {
-  left: var(--margin);
-}
-.year {
-  position: absolute;
-  bottom: calc(var(--hero-title-body) + var(--hero-year-gap));
-  font-size: clamp(12px, 0.926vw, 16px);
-  line-height: 1;
-  letter-spacing: 0.07em;
-}
-.first {
-  right: var(--margin);
-}
-.last {
-  left: var(--margin);
+  left: calc(var(--margin) + .154 * var(--layout-unit));
+  width: calc(var(--hero-title-width) * 1.05496);
 }
 .hero h1 {
   line-height: 0;
@@ -753,10 +740,12 @@ html[data-pointer-input] :is(button, a):focus-visible {
   border-bottom: 1px solid #fde6c599;
 }
 .hero-caption strong {
-  max-inline-size: 32rem;
+  max-inline-size: 100%;
+  font-family: var(--editorial);
+  line-height: 1.18;
   overflow-wrap: anywhere;
-  font-size: clamp(20px, 1.64vw, 28px);
-  font-weight: 700;
+  font-size: clamp(16px, 1.62vw, 28px);
+  font-weight: 500;
 }
 .scroll-btn {
   --btn-pad-start: 8px;
@@ -2526,9 +2515,6 @@ dialog::backdrop {
     --hero-title-width: 31vw;
     --hero-title-baseline: calc(clamp(110px, 33vw, 150px) + var(--hero-title-body));
   }
-  .year {
-    font-size: 11px;
-  }
   .hero-image::after {
     inset: 54% 0 0;
     background: linear-gradient(transparent, #100c08db);
@@ -2589,7 +2575,7 @@ dialog::backdrop {
     inset-block-end: calc(121px + env(safe-area-inset-bottom));
   }
   .hero-caption strong {
-    font-size: 24px;
+    font-size: clamp(15px, 4vw, 20px);
   }
   .hero-caption {
     border: 0;
@@ -2998,6 +2984,20 @@ html:has(.archive-viewer[open]) {
   gap: 3px;
   margin-top: 12px;
 }
+.archive-viewer-panel { width: min-content; margin: auto; }
+.archive-viewer-print { margin-inline: auto; }
+.archive-viewer figcaption {
+  width: min(84vw, 580px);
+  margin-inline: auto;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.archive-story { font-size: clamp(14px, 1.1vw, 17px); }
+.archive-source { font-size: 12px; opacity: .8; }
+.archive-viewer[open] { overflow-y: auto; }
+@media (max-height: 750px), (max-width: 600px) {
+  .archive-viewer-print { max-width: calc(53svh * var(--print-ratio, 1.33)); }
+}
 .archive-viewer-credit {
   font-size: .76rem;
   opacity: .75;
@@ -3027,4 +3027,33 @@ html:has(.archive-viewer[open]) {
 @media (prefers-reduced-motion: reduce) {
   .archive-viewer::backdrop { animation: none; }
   .archive-viewer :is(figcaption, .archive-viewer-close) { transition: none; }
+}
+
+/* Homepage typography, Figma 376:454 on the 1728px grid. */
+:root:not(.has-demo-fonts) body:not(.interior-site) :is(.feature strong, .portrait-lockup, .desk h2, .section-title, .activity-grid h3, .mayors-title, .visit-main h2) {
+  font-family: "Shomrey Mishkal Display", var(--display);
+  font-weight: 700;
+}
+.portrait-lockup .small-word { font-size: .41176em; font-weight: 300; }
+.has-shomrey .portrait-copy .portrait-lockup {
+  font-size: calc(var(--portrait-copy-width) * .2);
+  width: 132%;
+  margin-inline: -16%;
+  row-gap: .124em;
+}
+@media (min-width: 701px) {
+  .feature strong { font-size: clamp(18px, 1.62vw, 28px); }
+  .dark .section-title, .map-journey > .desk .desk-copy h2, .desk-copy h2 {
+    font-size: clamp(36px, calc(3.935 * var(--layout-unit)), 68px);
+    line-height: 1.08;
+  }
+  .activity-grid .activity-card h3 { font-size: max(21px, calc(28 * var(--activity-unit))); }
+  .mayors-title { font-size: min(calc(9.375 * var(--layout-unit)), 15.4svh); }
+  body:not(.interior-site) .visit-main h2 { font-size: calc(13.194 * var(--layout-unit)); line-height: .74; }
+}
+@media (max-width: 700px) {
+  .has-shomrey .portrait-copy .portrait-lockup { font-size: 10vw; width: 108%; margin-inline: -4%; }
+  .dark .section-title, .desk-copy h2 { font-size: clamp(32px, 8.7vw, 48px); line-height: 1.08; }
+  .mayors-title { font-size: 9.3vw; }
+  .activity-grid h3 { font-size: 26px; }
 }

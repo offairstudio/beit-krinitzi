@@ -216,7 +216,10 @@ MUSEUM_WEBFONT_STYLESHEET = (
     if font_dir or (LOCAL and (STATE / "dev-fonts/museum/fonts/display.css").exists())
     else ""
 )
-if SHARE and any(os.getenv(name) for name in ("MUSEUM_BARLEV_REGULAR_WOFF2", "MUSEUM_BARLEV_WOFF2")):
+if SHARE and (
+    (STATE / "webfonts" / "barlev-share.css").is_file()
+    or any(os.getenv(name) for name in ("MUSEUM_BARLEV_REGULAR_WOFF2", "MUSEUM_BARLEV_WOFF2"))
+):
     MUSEUM_WEBFONT_STYLESHEET = "museum/fonts/barlev-share.css"
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 10000
 

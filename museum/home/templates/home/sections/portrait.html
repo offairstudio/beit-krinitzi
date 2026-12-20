@@ -3,12 +3,12 @@
   {% include "home/photo.html" with picture=v.image class="cover" sizes="(max-aspect-ratio: 100/61) 164vh, 100vw" %}
   <div class="archives">
     <svg class="archive-lines" aria-hidden="true" focusable="false"></svg>
-    {% include "home/sections/archive_card.html" with n="0" title="מפגש על גשר האבן" side="left" row="top" order="1" %}
-    {% include "home/sections/archive_card.html" with n="1" title="נסיעה במכונית פתוחה" side="right" row="top" order="0" %}
-    {% include "home/sections/archive_card.html" with n="2" title="דיוקן ליד שולחן העבודה" side="right" row="middle" order="2" %}
-    {% include "home/sections/archive_card.html" with n="3" title="סביב שולחן האירוח" side="right" row="bottom" order="5" %}
-    {% include "home/sections/archive_card.html" with n="4" title="מפגש על המדרגות" side="left" row="bottom" order="4" %}
-    {% include "home/sections/archive_card.html" with n="5" title="מעיינים בעיתון" side="left" row="middle" order="3" %}
+    {% include "home/sections/archive_card.html" with n="0" title="ראובן ואסתר רובין עם קריניצי בגן אברהם, שנות ה־40" story="כשהצייר ראובן רובין ורעייתו אסתר ביקרו כאן, ייתכן שהגן עוד נקרא ״גן הניצחון״. ב־1946, לכבוד יום הולדתו ה־60 של קריניצי, הוסב שמו ל״גן אברהם״." source="שלט ההיסטוריה בגן אברהם" side="left" row="top" order="1" %}
+    {% include "home/sections/archive_card.html" with n="1" title="קריניצי במכוניתו הפתוחה" story="בין 1926 ל־1969 ניצח קריניצי ב־12 מערכות בחירות רצופות ברמת גן. במשך רוב שנותיו בראש היישוב הוא עבד ללא שכר." source="Xnet, בית קריניצי • בית קריניצי, ראשי העיר" side="right" row="top" order="0" %}
+    {% include "home/sections/archive_card.html" with n="2" title="ברכת חתונה בכתב ידו של קריניצי, 31.12.1950" story="בפברואר 1950 חגגה רמת גן את הפיכתה לעיר. ביום האחרון של אותה שנה הקדיש קריניצי, ראש העיר הראשון שלה, את דיוקנו לזוג לרגל חתונתם." source="ההקדשה על התצלום • ציר הזמן של בית קריניצי" side="right" row="middle" order="2" %}
+    {% include "home/sections/archive_card.html" with n="3" title="יצחק רבין ומוטה גור בבית קריניצי" story="בבית המשפחה נפגשו קצינים בכירים עם מדינאים ודיפלומטים. לקריניצי היה קשר מיוחד עם הצנחנים. ב־1954, כשרמת גן אימצה את החטיבה ביוזמתו, העניקו לו הצנחנים כומתה אדומה." source="Xnet, בית קריניצי • בית קריניצי, בית הצנחן" side="right" row="bottom" order="5" %}
+    {% include "home/sections/archive_card.html" with n="4" title="דוד בן־גוריון וקריניצי על מדרגות עיריית רמת גן" story="משמאל ראש הממשלה דוד בן־גוריון ומימין ראש העיר אברהם קריניצי. ב־26 במאי 1948, במטה הכללי ברמת גן, ניסח בן־גוריון את הפקודה להקמת צה״ל." source="סיפור חייו–ימים, עמ׳ 47 • ציר הזמן של בית קריניצי" side="left" row="bottom" order="4" %}
+    {% include "home/sections/archive_card.html" with n="5" title="קריניצי עם נשיא המדינה יצחק בן־צבי" story="רמת גן העניקה לנשיא המדינה השני אזרחות כבוד. ביומן הקולנוע שתיעד את הטקס נראים קריניצי ורחל ינאית בן־צבי מלווים את הנשיא אל בניין העירייה." source="גלריית בית קריניצי, תצלום 4279 • ארכיון הסרטים הישראלי" side="left" row="middle" order="3" %}
   </div>
   <div class="portrait-copy">
     {% if v.title == "האיש שהנהיג את רמת גן במשך 43 שנים" %}
@@ -31,6 +31,8 @@
     </div>
     <figcaption>
       <span id="archive-viewer-title"></span>
+      <span class="archive-story"></span>
+      <small class="archive-source" hidden></small>
       <small class="archive-viewer-credit" hidden>תצלום ארכיון בהנפשת AI</small>
     </figcaption>
   </figure>

@@ -1,0 +1,458 @@
+import {opening} from './opening.js?rev=73';
+const root=document.querySelector('.rg-story');
+const el=s=>root.querySelector(s);
+const path=file=>new URL(file+new URL(import.meta.url).search,import.meta.url).href;
+const shot=el('.rg-shot');
+const positions={'עמית':[16,36],'פלד':[28,38],'קריניצי':[42,37],'שאמה':[56,36],'בר':[70,33],'זינגר':[83,35]};
+for(const b of root.querySelectorAll('.person')){
+ const key=Object.keys(positions).find(k=>b.dataset.name.includes(k));
+ if(!key) continue;
+ const [x,y]=positions[key];b.style.setProperty('--x',x+'%');b.style.setProperty('--y',y+'%');
+}
+const gallery=el('.office-gallery');
+gallery.tabIndex=-1;
+const projects=[
+ ['מתחם הבורסה',[11,7,10],'מגובה הרחוב רואים כל מגדל בנפרד. במבט מלמעלה אפשר לעקוב אחרי נתיבי איילון ומסילות הרכבת ולראות איך הם משרטטים את גבול המתחם.'],
+ ['הפארק הלאומי',[5,1,4,12],'מהאוויר אפשר לזהות את הפיתולים של שפת האגם ואת השבילים שבין המדשאות. בצילום האחרון יורדים לגובה הדשא ופוגשים את רכבת הפארק.'],
+ ['כיכר רמב״ם',[8,15],'במבט מלמעלה קל לראות איך העצים מחלקים את הכיכר לאזורים של אור וצל. חפשו את האנשים ברחבה כדי לקבל תחושה של גודלה.'],
+ ['גן המלך דוד',[14,13],'בשעות היום השבילים והעצים מגדירים את הגן. עם רדת החשכה סילוני המים המוארים הופכים למוקד המפגש.'],
+ ['בית העירייה',[6,9,0,2],'בין הדגלים לערוגות הפרחים מסתתר פרט שקל לפספס. התקרבו בתמונה הבאה לשלט שעל הקיר בכניסה.'],
+ ['מזרקת המאה',[3],'בתצלום הלילה אפשר להבחין בשורות נפרדות של מים. כל שורה מוארת בגוון אחר, מסגול וכחול ועד כתום וזהב.'],
+ ['גן שאול',[16],'אבנים שטוחות מלוות את שולי הבריכה. במרכז התצלום אפשר לראות את הגשר הקטן שמחבר בין שתי הגדות.'],
+ ['גן אברהם',[17],'השביל מתעקל סביב הבריכה, ובמים משתקפים הגזעים והצמרות של העצים שמעליה.'],
+ ['בית יד לבנים',[18],'ספר פתוח ולהבה מוזהבת מעל שם הבית. התצלום מתמקד בפרטים שנחרטו באבן בכניסה.'],
+];
+const photoURL=id=>path('citypress-'+id+'.webp');
+let current=0;
+const slide=el('.city-slide'), view=el('.city-view'), art=el('.mayors-art');
+
+const marker=el('.map-light');
+const model=el('.map-model');
+const images=new Map();
+function loadPhoto(i){
+ if(!images.has(i)){
+  const image=new Image();
+  image.src=photoURL(projects[i][1][0]);
+  images.set(i,image.decode().then(()=>image));
+ }
+ return images.get(i);
+}
+// Photo masks in source coordinates. Separate recessed and foreground layers
+// share a single registration, so every surface retains its original detail.
+const models=[
+ [500,748,[
+ 'M141 222V137L153 134L166 137V196L170 173H181V155L198 153V186L223 185V163L235 161L249 164V191L259 176H278L283 195L289 185V119H299V103L312 102L317 104V120L340 121V144L348 143V170H358V219L347 236L346 275L322 280L278 286L236 287L191 281L153 267L141 246Z',
+ 'M129 199L170 198V174H187V213H191V185L199 182L213 180L217 186V255L208 262L175 258L158 260L130 250Z M232 237V188L249 186L255 191V203H261V237L243 244Z M281 236V204H288V231Z M303 245V143H326V139L346 142L348 275L335 278L308 274Z',
+ 'M143 259L166 257L186 259L203 264L211 264L223 253L264 249L254 266L243 273L242 283L229 290L163 288L143 281Z'
+ ]],
+ [360,824,[
+ 'M23 107L35 90L46 85L55 86L58 81L72 85L82 89L104 87L114 91L126 82L143 81L150 85L158 78L171 80L177 75L192 80L200 78L206 84L225 89L241 85L256 92L268 90Q299 105 266 123L252 131L239 144L215 152Q193 166 148 175L118 181Q48 193 21 156L34 139L46 126L25 120Z',
+ 'M59 172L90 168L124 169L152 148L173 133L185 137L197 122L216 118L228 112L238 116L220 131L211 149L194 156L174 167L146 180L97 185L67 183Z'
+ ]],
+ [360,748,[
+ 'M71 81L67 59L74 42L87 38L100 46L112 42L111 30L125 19L140 14L162 21L170 33L184 39L197 36L201 20L217 12L230 4L244 8L253 15L265 19L272 38L256 54L240 56L235 77L212 83L198 96L107 107Z',
+ 'M87 120Q95 92 137 89L201 84L236 96L272 112Q247 132 215 133Q167 155 92 132Z M236 93L246 81L266 81L282 95L276 109L261 112L259 140L254 139L255 112L240 108Z'
+ ]],
+ [240,681,['M19 181L29 134L46 143L55 116L67 131L80 89L91 133L102 106L121 32L138 128L148 94L161 138L174 85L181 118L197 82L203 127L221 163L207 183L186 190L87 190L70 180Z']],
+ [360,717,[
+ 'M72 191L87 20L97 1L117 1L161 39L156 40L158 55L182 78L240 68L257 174L202 190Z',
+ 'M117 193L138 178L130 145L145 127L144 106L173 87L196 102L213 111L229 136L233 163L256 173L280 176L302 184L320 200Q218 221 108 202Z'
+ ]],
+ [360,737,['M12 172L18 82L29 75L45 66L54 53L61 49L73 71L84 42L95 72L103 30L115 44L124 15L135 53L151 0L164 45L179 60L193 11L207 56L220 22L240 58L244 29L254 54L263 33L276 64L288 59L296 66L301 58L311 77L327 69L341 171Q194 203 12 172Z']],
+ [240,712,[
+ 'M42 216L68 212L61 195L67 182L85 171L98 174L112 187L106 199L92 202L93 215L129 215L134 190L147 180L166 182L184 204L176 229L133 244L81 242Z',
+ 'M29 246Q38 233 58 230L92 221L125 223L164 228Q234 250 221 275Q218 305 173 307L85 303Q35 300 14 278Q4 256 29 246Z'
+ ]],
+ [360,820,[
+ 'M63 135L73 108L125 98L154 96L166 82L177 82L188 97L213 100L235 93L258 107L273 134L221 148L154 138Z',
+ 'M19 163Q35 126 117 130L170 135Q270 136 330 168L317 199Q291 232 151 218Q65 215 15 185Z'
+ ]],
+ [338,580,['M101 168L135 86L241 89Q237 74 256 54Q275 74 271 88L321 89L322 306L100 305Z','M49 158L268 161L269 206L49 202Z']]
+];
+function paintModel(image,i){
+ const [grid,width,paths]=models[i];
+ const ratio=grid/image.naturalWidth;
+ const [left,top,right,bottom]=[
+  [129,102,358,290],[21,75,283,185],[67,4,295,140],
+  [19,32,221,190],[72,1,320,210],[12,0,341,185],
+  [7,121,229,308],[15,82,330,218],[49,54,322,306]
+ ][i];
+ const middle=(left+right)/2;
+ const zoom=Math.min(width/(right-left),480/(bottom-top));
+ model.replaceChildren();
+ model.style.setProperty('--span',(right-left)*zoom/13.2+'%');
+ paths.forEach((pathData,n)=>{
+  const layer=document.createElement('canvas');
+  layer.width=1320;layer.height=808;
+  const ctx=layer.getContext('2d');
+  ctx.setTransform(zoom,0,0,zoom,660-middle*zoom,660-bottom*zoom);
+  ctx.clip(new Path2D(pathData));
+  ctx.drawImage(image,0,0,grid,image.naturalHeight*ratio);
+  if(i===3||i===5){
+   ctx.resetTransform();
+   const frame=ctx.getImageData(0,0,1320,808),data=frame.data;
+   for(let j=0;j<data.length;j+=4){
+    data[j+3]*=Math.min(1,Math.max(0,(Math.max(data[j],data[j+1],data[j+2])-52)/90));
+   }
+   ctx.putImageData(frame,0,0);
+  }
+  model.append(layer);
+ });
+}
+function project(){
+ if(gallery.hidden)return;
+ const box=gallery.getBoundingClientRect(), desk=art.getBoundingClientRect();
+ const left=desk.left-box.left,top=desk.top-box.top;
+ if(!selected)positionPins(left,top,desk.width,desk.height);
+ bar.style.left=left+desk.width*192/720+'px';
+ bar.style.width=desk.width*330/720+'px';
+ bar.style.top=top+desk.height*.899+'px';
+ bar.style.height=desk.height*.066+'px';
+
+ slide.style.left=(left+desk.width*192/720)+'px';
+ slide.style.width=desk.width*330/720+'px';
+ slide.style.top=(top+desk.height*190/405)+'px';
+ slide.style.height=desk.height*202/405+'px';
+
+}
+const ground=['exchange','national','rambam','david','cityhall','centennial','shaul','abraham','memorial'].map(key=>path('ground-'+key+'.webp'));
+const surfaces=new Map();
+function preloadGround(id){
+ if(!surfaces.has(id)){
+  const image=new Image();image.src=ground[id];
+  surfaces.set(id,image.decode().then(()=>image).catch(()=>null));
+ }
+ return surfaces.get(id);
+}
+const baseSheet=el('.paper-base');
+const plane=document.createElement('div');plane.className='desk-plane';baseSheet.append(plane);
+slide.append(baseSheet,marker);
+function revealPaper(id,open){
+ baseSheet.style.setProperty('--ground','url("'+ground[id]+'")');
+
+ bar.classList.toggle('night',id===5||id===3);
+ plane.classList.toggle('after-dark',id===5||id===3);
+ const progress=Number(baseSheet.dataset.cover||0);
+ const token=++paperRun;
+ return new Promise(resolve=>{
+  const start=performance.now();
+  function step(now){
+   if(token!==paperRun){resolve();return}
+   const u=reduced.matches?1:Math.min(1,(now-start)/(open?760:420));
+   const q=progress+((open?1:0)-progress)*u*u*(3-2*u);
+   baseSheet.dataset.cover=q;
+   plane.style.setProperty('--radius',(-34+q*136)+'%');
+   baseSheet.style.opacity=Number(q>0);
+   if(u<1)requestAnimationFrame(step);else resolve();
+  }
+  step(start);
+ });
+}
+let paperRun=0;
+let shown=null,revision=0;
+const scenes=new Map(),pending=new Map();
+const originOf=id=>{
+ const [u,v]=spots[id];
+ return [((u*7.2-192)/3.3)+'%',((v*4.05-190)/2.02)+'%'];
+};
+function prepareModel(id){
+ if(!pending.has(id)){
+  const load=id===0?import('./exchange.js?rev=113').then(m=>m.exchange()):
+    id===1?import('./park.js?rev=113').then(m=>m.park()):
+    id===5?import('./fountain.js?rev=113').then(m=>m.fountain()):
+    import('./places.js?rev=114').then(m=>m.place(id));
+  pending.set(id,load.then(scene=>{scenes.set(id,scene);return scene}).catch(error=>{
+   console.warn('Falling back to the city photograph',projects[id][0],error);
+   pending.delete(id);
+   return null;
+  }));
+ }
+ return pending.get(id);
+}
+function move(node,steps,duration){
+ if(reduced.matches)return Promise.resolve();
+ return node.animate(steps,{duration,easing:'cubic-bezier(.42,0,.21,1)',fill:'both'}).finished.catch(()=>{});
+}
+// Stop the two water animations when the sticky scene leaves the viewport.
+let inFrame=true;
+new IntersectionObserver(([entry])=>{
+ inFrame=entry.isIntersecting;
+ if(shown!==null&&!closing)scenes.get(shown)?.setVisible(inFrame);
+}).observe(gallery);
+function resetSequence(){
+ revision++;
+ scenes.forEach(scene=>scene.stop());
+ for(const n of [marker,view,...model.children])n.getAnimations().forEach(a=>a.cancel());
+ shown=null;
+ view.style.opacity=0;
+ marker.style.opacity=0;
+}
+async function kindle(){
+ const id=current;
+ resetSequence();
+ baseSheet.getAnimations().forEach(a=>a.cancel());
+ baseSheet.dataset.cover='0';
+ baseSheet.style.opacity=0;
+ const token=revision;
+ const valid=()=>token===revision&&!gallery.hidden;
+ const loading=prepareModel(id).then(scene=>scene||loadPhoto(id)).catch(()=>null);
+ const [x,y]=originOf(id);
+ await move(marker,[
+  {opacity:0,left:x,top:y,scale:'.4'},
+  {opacity:1,left:x,top:y,scale:'1.06',offset:.5},
+  {opacity:1,left:x,top:y,scale:'1'}
+ ],390);
+ if(!valid())return;
+ move(marker,[{opacity:1,left:x,top:y},{opacity:0,left:x,top:y}],260);
+ await preloadGround(id);
+ if(!valid())return;
+ await revealPaper(id,true);
+ const item=await loading;
+ if(!valid())return;
+ if(!item){images.delete(id);closePlace();return}
+ const spatial=item===scenes.get(id);
+ model.classList.toggle('spatial',spatial);
+
+ if(spatial)model.replaceChildren(item.canvas);
+ else paintModel(item,id);
+ shown=id;
+ view.getAnimations().forEach(a=>a.cancel());
+ view.style.opacity=1;
+
+ if(spatial){
+  if(!reduced.matches)item.canvas.animate([{filter:'blur(clamp(.5px,.072vw,1.35px))'},{filter:'blur(0px)'}],{duration:1750,easing:'ease-out'});
+  item.play(false,reduced.matches);
+  item.setVisible(inFrame);
+ }
+ else if(!reduced.matches)Array.from(model.children).forEach((layer,n)=>{
+  layer.animate([
+   {clipPath:'inset(82% 0 18% 0)',translate:'0 6%',opacity:0},
+   {opacity:1,offset:.26},
+   {clipPath:'inset(0)',translate:'0 0',opacity:1}
+  ],{duration:680,delay:n*95,easing:'cubic-bezier(.2,.66,.3,1)',fill:'backwards'});
+ });
+
+}
+const board=el('.place-board'),bar=el('.city-bar'),back=el('.return-map');
+// WGS84. King David, Ordea (square), city hall and Abraham: directory_map.py.
+// Other anchors and registration notes in PROJECT-CANON.md.
+const coordinates=[
+ [32.085,34.801944],[32.049225,34.825803],[32.084049,34.814524],
+ [32.086108,34.813670],[32.082575,34.814294],[32.04903,34.82399],
+ [32.08231,34.81181],[32.087116,34.818669],[32.07707,34.82126]
+];
+// Local affine fit to map.png, then project the eight matched outline points
+// onto the rotated sheet in take01 (1280 x 720). All positions approximate.
+ const h=[.45716854,1.62834585,-97.250105,-.68236955,-.007092,508.15539,.000896246,-.000103114,1];
+function mapPoint([lat,lon]){
+ const x=343+572.068*(lat-32.085)+7439.04*(lon-34.801944);
+ const y=176-8423.588*(lat-32.085)+446.267*(lon-34.801944);
+
+ const z=h[6]*x+h[7]*y+1;
+ return [(330+(h[0]*x+h[1]*y+h[2])/z/1.5)/12.8,(536+(h[3]*x+h[4]*y+h[5])/z/1.5)/7.2];
+}
+const spots=coordinates.map(mapPoint);
+marker.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="7" fill="#ff983f" stroke="#281d16" stroke-width="2"/></svg>';
+// The needle ends at the registered spot. Tilt only the heads to separate
+// neighbouring sites, including on the narrower portrait desk.
+const lean=[[-9,-12],[-10,-22],[0,-31],[-15,-14],[16,-24],[11,-13],[6,-10],[-17,-32],[12,-19]];
+const pins=projects.map(([title],id)=>{
+ const pin=document.createElement('button');
+ pin.type='button';pin.className='office-tag';pin.dataset.site=id;
+ pin.setAttribute('aria-label',title);
+ const head=document.createElement('b'),tip=document.createElement('span');
+
+ tip.textContent=title;pin.append(head,tip);
+ pin.onclick=()=>openPlace(id,true);
+ board.append(pin);return pin;
+});
+function positionPins(left,top,width,height){
+ const scale=Math.max(1,Math.min(1.52,width/1150));
+ board.style.setProperty('--chip',26*scale+'px');
+ pins.forEach((pin,id)=>{
+  const [x,y]=spots[id],dx=lean[id][0]*scale,dy=lean[id][1]*scale;
+  pin.style.left=(left+x*width/100+dx)+'px';
+  pin.style.top=(top+y*height/100+dy)+'px';
+  const px=left+x*width/100+dx;
+  pin.style.setProperty('--tip-offset',Math.min(innerWidth-84,Math.max(84,px))-px+'px');
+  pin.style.setProperty('--shadow-x',(-dx+scale*5)+'px');
+  pin.style.setProperty('--shadow-y',(-dy+scale*1.5)+'px');
+  pin.style.setProperty('--angle',Math.atan2(dx,-dy)+'rad');
+  pin.style.setProperty('--length',Math.hypot(dx,dy)+'px');
+ });
+}
+let selected=false,closing=false;
+function fade(node,opening,ms=240){
+ node.getAnimations().forEach(a=>a.cancel());
+ if(reduced.matches){node.style.opacity=opening?1:0;return Promise.resolve()}
+ const a={opacity:0},b={opacity:1};
+ return move(node,opening?[a,b]:[b,a],ms);
+}
+async function openPlace(id,focus){
+ if(selected||closing)return;
+ selected=true;current=id;
+ gallery.focus({preventScroll:true});
+ preloadGround(id);
+ prepareModel(id);
+ const ticket=revision;
+ board.inert=true;
+ if(!board.hidden)await fade(board,false,195);
+
+ if(ticket!==revision||gallery.hidden)return;
+ board.hidden=true;
+ slide.hidden=false;
+ el('.city-bar h3').textContent=projects[id][0];
+ project();
+ await kindle();
+ if(!selected||closing||gallery.hidden||shown!==id)return;
+ bar.hidden=false;
+ fade(bar,true,270);
+ if(focus&&gallery.contains(document.activeElement)){
+  const target=typeof focus==='string'?el(focus):back;
+  target.focus({preventScroll:true});
+ }
+}
+async function closePlace(next=null){
+ if(!selected||closing)return;
+ closing=true;
+ paperRun++;
+ gallery.focus({preventScroll:true});
+ if(next!==null){
+  const nextId=(next+projects.length)%projects.length;
+  preloadGround(nextId);
+  prepareModel(nextId);
+ }
+ const id=shown;
+ resetSequence();
+ const token=revision;
+ fade(bar,false);
+ if(id!==null&&!reduced.matches){
+  view.style.opacity=1;
+  if(scenes.has(id)){
+   scenes.get(id).canvas.animate([{filter:'blur(0px)'},{filter:'blur(clamp(.5px,.072vw,1.35px))'}],510);
+   scenes.get(id).play(true,false);
+   await new Promise(done=>setTimeout(done,550));
+   if(token===revision)scenes.get(id).stop();
+  }else{
+   await move(view,[{opacity:1,clipPath:'inset(0)'},{opacity:0,clipPath:'inset(82% 0 18% 0)'}],310);
+  }
+ }
+ if(token===revision&&Number(baseSheet.dataset.cover)>0){
+  view.style.opacity=0;
+  await revealPaper(current,false);
+ }
+ closing=false;
+ if(token!==revision)return;
+ selected=false;
+ slide.hidden=bar.hidden=true;
+ board.hidden=false;board.inert=false;
+ project();
+ if(next!==null){
+  board.hidden=true;
+  openPlace((next+projects.length)%projects.length,next>current?'.map-next':'.map-prev');
+ }else{
+  fade(board,true,280);
+  pins[current].focus({preventScroll:true});
+ }
+}
+back.onclick=()=>closePlace();
+el('.map-prev').onclick=()=>closePlace(current-1);
+el('.map-next').onclick=()=>closePlace(current+1);
+gallery.addEventListener('keydown',event=>{
+ if(selected&&!bar.hidden&&['ArrowLeft','ArrowRight'].includes(event.key)){
+  event.preventDefault();closePlace(current+(event.key==='ArrowLeft'?1:-1));
+ }
+
+ if(event.key==='Escape'&&selected){event.preventDefault();event.stopPropagation();closePlace()}
+});
+function revealSlide(t){
+ deskStill.hidden=t<9.94&&!(selected&&t>=8.45);
+ const amount=Math.max(0,Math.min(1,(t-8.45)/1.23));
+ const wasHidden=gallery.hidden;
+ const shift=Math.max(0,Math.min(1,(t-5)/2.65));
+ if(t>4&&current<2&&!pending.has(current))prepareModel(current);
+ art.style.setProperty('--desk-zoom',shift*Math.min(98,Math.max(0,innerHeight/innerWidth*120-100))+'vw');
+
+ gallery.hidden=amount===0 || film.readyState<2 || film.currentTime<7.5;
+ gallery.inert=amount<.65;
+ gallery.style.opacity=reduced.matches?Number(amount>=.65):amount;
+ if(gallery.hidden&&!wasHidden){
+  paperRun++;
+  board.inert=false;
+  board.getAnimations().forEach(a=>a.cancel());
+  board.style.opacity=1;
+  resetSequence();
+  selected=closing=false;
+  slide.hidden=bar.hidden=true;
+  board.hidden=false;
+ }
+ if(!gallery.hidden){
+  project();
+  if(wasHidden&&selected)kindle();
+ }
+}
+const layout=new ResizeObserver(project);
+[gallery,slide,art].forEach(node=>layout.observe(node));
+const scene=el('.mayors'), film=document.createElement('video');
+film.className='rg-film';
+film.muted=true;
+film.playsInline=true;
+film.preload='none';
+film.setAttribute('aria-label','המחשה של המעבר מקבוצת ראשי העיר ללשכה');
+shot.after(film);
+const detail=new Image();
+detail.className="rg-detail-frame";
+detail.alt="";
+detail.src=path("portrait69.webp");
+film.after(detail);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const intro=opening(root);
+const deskStill=new Image();
+deskStill.alt='';
+deskStill.className='desk-still';
+deskStill.hidden=true;
+deskStill.src=path('desk-final.webp');
+el('.rg-card').append(deskStill);
+let time=0;
+function seek(){
+ if(film.readyState && !film.seeking && Math.abs(film.currentTime-time)>.016)film.currentTime=time;
+}
+film.onloadeddata=()=>{film.classList.add('ready');seek()};
+film.onseeked=()=>{
+ seek();
+ if(!film.seeking){revealSlide(time);project()}
+};
+film.onerror=()=>film.classList.remove('ready');
+new IntersectionObserver(([entry],observer)=>{
+ if(!entry.isIntersecting)return;
+ observer.disconnect();
+ film.preload='auto';
+ fetch(path('take01.mp4')).then(response=>{
+  if(!response.ok)throw Error(response.status);
+  return response.blob();
+ }).then(blob=>{film.src=URL.createObjectURL(blob);film.load()}).catch(film.onerror);
+},{rootMargin:'1000px'}).observe(root);
+function sync(){
+ const distance=Math.max(1,root.offsetHeight-scene.offsetHeight);
+ const progress=Math.min(15,Math.max(0,-root.getBoundingClientRect().top/distance*15));
+ time=Math.min(10,Math.max(0,progress-4));
+ intro(reduced.matches?(time===0?.65:1):Math.min(1,progress/4));
+ revealSlide(time);
+ seek();
+}
+addEventListener('scroll',sync,{passive:true});
+addEventListener('resize',sync);
+reduced.addEventListener('change',()=>{
+ sync();
+ if(!gallery.hidden&&selected&&!closing&&shown!==null){
+  const scene=scenes.get(current);
+  if(scene){scene.stop();scene.play(false,reduced.matches);scene.setVisible(inFrame)}
+ }
+});
+sync();
+
+if(new URLSearchParams(location.search).has('projects')){
+ const jump=()=>requestAnimationFrame(()=>scrollTo({top:scrollY+root.getBoundingClientRect().top+(root.offsetHeight-scene.offsetHeight)*14.2/15,behavior:'instant'}));
+ if(document.readyState==='complete')jump();
+ else addEventListener('load',jump,{once:true});
+}

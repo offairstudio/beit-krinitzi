@@ -11,6 +11,11 @@ document.addEventListener("keydown", event => {
   if (event.key === "Tab" || event.key.startsWith("Arrow")) root.removeAttribute("data-pointer-input");
 }, true);
 if (demoFontsRequested()) enableDemoFonts();
+if (document.querySelector(".portrait-lockup")) {
+  document.fonts.load('700 1em "Shomrey Mishkal Display"', "רמת גן").then(faces => {
+    if (faces.length) root.classList.add("has-display-fonts", "has-shomrey");
+  }).catch(() => {}); // Retain the compact layout when the display face is unavailable.
+}
 const navigation = document.querySelector(".mast nav");
 const menu = navigation.querySelector(".menu-toggle");
 const categoryLinks = navigation.querySelector(".nav-links");

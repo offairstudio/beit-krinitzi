@@ -1,28 +1,31 @@
-<section class="mayors scene" id="mayors">
-  <div class="mayors-ambience" aria-hidden="true">
-    {% include "home/photo.html" with picture=v.image class="cover" %}
-  </div>
+{% load static %}
+<link rel="stylesheet" href="{% static 'museum/rg/story.css' %}?rev=office114">
+<div id="mayors" class="rg-story">
+<section class="mayors scene" aria-label="ראשי העיר ופרויקטים ברמת גן">
   <div class="mayors-art">
-    {% include "home/photo.html" with picture=v.image class="cover" %}
-    <h2 class="mayors-title"><span data-text-reveal>{{ v.title }}</span></h2>
-    {% include "home/photo.html" with picture=v.foreground class="people-front" %}
-    <div class="mayors-focus" aria-hidden="true"></div>
-    <div class="people">
-      {% for person in v.people %}
-        <button class="person" type="button"
-                style="--x:{{ person.x|stringformat:'g' }}%; --y:{{ person.y|stringformat:'g' }}%"
-                aria-label="{{ person.name }}, {{ person.term }}"
-                data-name="{{ person.name }}" data-term="{{ person.term }}"></button>
-      {% endfor %}
+    <img class="rg-shot" src="{% static 'museum/rg/start70.png' %}?rev=office114" alt="ששת ראשי העיר בחדר ההיסטורי" loading="lazy">
+    <h2 class="mayors-title">{{ v.title }}</h2>
+    <div class="mayors-focus"></div>
+    <div class="people">{% for person in v.people %}{% if 'שמרלינג' not in person.name %}
+      <button class="person" aria-label="{{ person.name }}, {{ person.term }}" data-name="{{ person.name }}" data-term="{{ person.term }}"></button>
+    {% endif %}{% endfor %}</div>
+  </div>
+  <div class="mayor-copy"><p>{{ v.text }}</p><button class="btn" data-open="leaders">{% include "home/button_content.html" with label="להיסטוריה של ראשי העיר" only %}</button></div>
+  <div class="person-label glass" aria-hidden="true"><b></b><small></small></div>
+  <template id="leaders"><h2>{{ v.title }}</h2><ul class="leaders">{% for person in v.people %}{% if 'שמרלינג' not in person.name %}<li><b>{{ person.name }}</b> {{ person.term }}</li>{% endif %}{% endfor %}</ul></template>
+  <div class="office-gallery" role="region" aria-label="מקומות על מפת רמת גן" hidden>
+    <div class="place-board" role="group" aria-label="בחירת מקום במפה. המיקומים משוערים"></div>
+    <div class="map-light" aria-hidden="true"></div>
+    <div class="paper-base" aria-hidden="true"></div>
+    <div id="place-stage" class="city-slide" hidden>
+      <div class="city-view"><span class="map-model" aria-hidden="true"></span></div>
+    </div>
+    <div class="city-bar pair-controls" hidden>
+      <button class="map-prev arrow-button" data-step="-1" type="button" aria-label="למקום הקודם"><span class="arr" aria-hidden="true"></span></button>
+      <h3 aria-live="polite" aria-atomic="true"></h3>
+      <button class="map-next arrow-button" data-step="1" type="button" aria-label="למקום הבא"><span class="arr" aria-hidden="true"></span></button>
+      <button type="button" class="return-map" aria-label="סגירה וחזרה למפה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
     </div>
   </div>
-  <div class="mayor-copy">
-    <p data-text-reveal="body">{{ v.text }}</p>
-    <button class="btn" data-open="leaders">{% include "home/button_content.html" with label="להיסטוריה של ראשי העיר" only %}</button>
-  </div>
-  <div class="person-label glass" aria-hidden="true"><b></b><small></small></div>
-  <template id="leaders">
-    <h2>{{ v.title }}</h2>
-    <ul class="leaders">{% for person in v.people %}<li><b>{{ person.name }}</b> {{ person.term }}</li>{% endfor %}</ul>
-  </template>
-</section>
+</section></div>
+<script type="module" src="{% static 'museum/rg/story.js' %}?rev=office114"></script>

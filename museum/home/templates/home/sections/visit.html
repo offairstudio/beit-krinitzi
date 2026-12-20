@@ -2,10 +2,12 @@
 {% load static wagtailcore_tags %}
 <div class="visit-reveal">
 {% include "home/shared_footer.html" %}
-<a class="next-chapter" href="{% pageurl v.chapter %}">
+<a class="next-chapter chapter-entry" href="{% pageurl v.chapter %}">
   {% include "home/photo.html" with picture=v.chapter_image class="cover" %}
   <h2 data-text-reveal><span>הבית</span> <span>והמוזיאון</span></h2>
   <span class="btn primary">{% include "home/button_content.html" with label="איך הכל התחיל" only %}</span>
   <small>פרק ראשון</small>
 </a>
 </div>
+<link rel="stylesheet" href="{% static 'museum/chapter.css' %}?rev=74">
+<script type="module" src="{% static 'museum/chapter.js' %}?rev=74"></script>
