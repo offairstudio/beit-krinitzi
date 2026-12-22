@@ -20,7 +20,7 @@ export function filmSource(url) {
   if (!url || !compactFilms()) return url;
   const source = new URL(url, document.baseURI);
   if (source.origin !== location.origin ||
-      !/^\/static\/(frames\/(rise|settling)|map-street\/street-journey|museum\/rg\/take01)\.mp4$/.test(source.pathname)) return url;
+      !/^\/static\/(frames\/(rise|settling)|map-street\/street-journey|museum\/rg\/office-pair)\.mp4$/.test(source.pathname)) return url;
   const filename = source.pathname.split("/").pop();
   return new URL("./films/compact/" + filename + source.search, import.meta.url).href;
 }

@@ -30,6 +30,12 @@ EVENT_NAV_CARDS = (
 
 
 @register.filter
+def term_parts(value):
+    role, _, years = value.partition(" · ")
+    return role, years
+
+
+@register.filter
 def museum_link(value):
     return DESTINATIONS.get(value, value)
 

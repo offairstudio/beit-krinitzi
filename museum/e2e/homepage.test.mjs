@@ -176,15 +176,8 @@ for (const engine of [chromium, webkit]) {
       assert(await page.locator("#information[open] img").isVisible());
       await page.keyboard.press("Escape");
 
-      const mayor = page.locator(".person").last();
-      await mayor.click();
-      assert.equal(await mayor.getAttribute("aria-pressed"), "true");
-      assert.equal(await page.locator(".person-label b").textContent(), await mayor.getAttribute("data-name"));
-      await page.keyboard.press("Escape");
-      assert.equal(await mayor.getAttribute("aria-pressed"), "false");
-      await page.locator("[data-open='leaders']").click();
-      assert.equal(await page.locator("#information[open] li").count(), 7);
-      await page.keyboard.press("Escape");
+      assert.equal(await page.locator(".pair-name").count(), 2);
+      assert.equal(await page.locator("[data-open='leaders']").count(), 0);
       await page.locator(".next-chapter").click();
       await page.waitForURL("**/the-house/");
       await page.setViewportSize({width:1728,height:1053});
@@ -392,36 +385,12 @@ for (const engine of [chromium, webkit]) {
         const shade = +getComputedStyle(document.querySelector(".mayors"), "::after").opacity;
         return shade > .02 && shade < .25;
       });
-      const initialMotion = await mayors.evaluate(el => ({
-        title: getComputedStyle(el.querySelector(".mayors-title")).translate,
-        copy: getComputedStyle(el.querySelector(".mayor-copy")).translate,
-        shade: +getComputedStyle(el, "::after").opacity,
+      await page.locator("#mayors").evaluate(el => scrollTo({
+        top: scrollY + el.getBoundingClientRect().top + .2 * (el.offsetHeight - innerHeight),
+        behavior: "instant",
       }));
-      await page.evaluate(() => scrollBy({top:200, behavior:"instant"}));
-      await page.waitForFunction(initial => {
-        const el = document.querySelector(".mayors");
-        return getComputedStyle(el.querySelector(".mayors-title")).translate !== initial.title
-          && getComputedStyle(el.querySelector(".mayor-copy")).translate !== initial.copy
-          && +getComputedStyle(el, "::after").opacity < initial.shade;
-      }, initialMotion);
-      await mayors.evaluate(el => scrollTo({top:el.getBoundingClientRect().top + scrollY, behavior:"instant"}));
-      await page.waitForFunction(() => +getComputedStyle(document.querySelector(".mayors"), "::after").opacity < .01);
-      const label = page.locator(".person-label");
-      const lastLeader = mayors.locator(".person").last();
-      await mayors.locator(".person").first().hover();
-      await page.waitForFunction(() => +getComputedStyle(document.querySelector(".person-label")).opacity > .98);
-      const firstLabel = await label.boundingBox();
-      await lastLeader.hover();
-      assert.equal(await label.locator("b").textContent(), await lastLeader.getAttribute("data-name"));
-      await page.waitForFunction(() => {
-        const label = document.querySelector(".person-label");
-        const focus = document.querySelector(".mayors-focus");
-        return label.hasAttribute("data-travel")
-          && parseFloat(getComputedStyle(focus).getPropertyValue("--mayor-focus-x")) > 80;
-      });
-      assert((await label.boundingBox()).x > firstLabel.x + 100);
-      await page.mouse.move(1, 1);
-      await page.waitForFunction(() => getComputedStyle(document.querySelector(".person-label")).visibility === "hidden");
+      await page.waitForFunction(() => getComputedStyle(document.querySelector(".mayor-copy")).opacity === "1");
+      assert.equal(await mayors.locator(".mayors-title").innerText(), "רמת גן, אז והיום");
       await page.evaluate(() => scrollTo({top:document.documentElement.scrollHeight-innerHeight-150, behavior:"instant"}));
       await page.waitForFunction(() => {
         const chapter = document.querySelector(".next-chapter");

@@ -1,16 +1,10 @@
 import {createScrollVideo} from '../scroll-video.js?rev=115';
-import {filmSource} from '../film-source.js';
-import {opening} from './opening.js?rev=73';
+import {filmSource} from '../film-source.js?rev=118';
+import {opening} from './opening.js?rev=118';
 const root=document.querySelector('.rg-story');
 const el=s=>root.querySelector(s);
 const path=file=>new URL(file+new URL(import.meta.url).search,import.meta.url).href;
 const shot=el('.rg-shot');
-const positions={'עמית':[16,36],'פלד':[28,38],'קריניצי':[42,37],'שאמה':[56,36],'בר':[70,33],'זינגר':[83,35]};
-for(const b of root.querySelectorAll('.person')){
- const key=Object.keys(positions).find(k=>b.dataset.name.includes(k));
- if(!key) continue;
- const [x,y]=positions[key];b.style.setProperty('--x',x+'%');b.style.setProperty('--y',y+'%');
-}
 const gallery=el('.office-gallery');
 gallery.tabIndex=-1;
 const projects=[
@@ -525,7 +519,7 @@ gallery.addEventListener('keydown',event=>{
 });
 function revealSlide(t){
  // Anchor the pins to a real frame even if the network or decoder stalls.
- const filmedDesk=film.classList.contains('ready') && player.time>=8.35;
+ const filmedDesk=film.classList.contains('ready') && player.time>=3.85;
  const fallback=reduced.matches || !filmedDesk;
  const useStill=t>=9.94 || (t>=8.45 && (selected||fallback)) || (t>=6 && !film.classList.contains('ready'));
  deskStill.hidden=!(useStill && deskStill.naturalWidth);
@@ -563,13 +557,8 @@ film.className='rg-film';
 film.muted=true;
 film.playsInline=true;
 film.preload='none';
-film.setAttribute('aria-label','המחשה של המעבר מקבוצת ראשי העיר ללשכה');
-shot.after(film);
-const detail=new Image();
-detail.className="rg-detail-frame";
-detail.alt="";
-detail.decoding="async";
-film.after(detail);
+film.setAttribute('aria-label','כרמל שאמה הכהן ניגש לשולחן ועליו מפת רמת גן');
+el('.pair-divider').before(film);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const intro=opening(root);
 const deskStill=new Image();
@@ -591,15 +580,14 @@ function prime(){
  deskStill.fetchPriority='high';
  deskStill.addEventListener('load',schedule);
  deskStill.src=path('desk-final.webp');
- detail.fetchPriority='low';
- detail.src=path('portrait69.webp');
+ el('.pair-figures').loading='eager';
 }
 function requestFilm(){
  if(film.hasAttribute('src')||reduced.matches||document.hidden)return;
  // A same-origin URL lets Safari and Chromium request individual byte
  // ranges. No full-file fetch, object URL or local-only CSP exception.
  film.preload='auto';
- film.src=filmSource(path('take01.mp4'));
+ film.src=filmSource(path('office-pair.mp4'));
 }
 new IntersectionObserver(([entry],observer)=>{
  if(!entry.isIntersecting)return;
@@ -613,16 +601,17 @@ function sync(){
  const bounds=root.getBoundingClientRect();
  const distance=Math.max(1,bounds.height-scene.offsetHeight);
  const progress=Math.min(15,Math.max(0,-bounds.top/distance*15));
- const time=Math.min(10,Math.max(0,progress-4));
+ // Keep the map choreography on its original clock. The new cut starts at 4.5s.
+ const time=Math.min(10,4.5+Math.max(0,progress-5)*5.5/9);
  const visible=bounds.bottom>0 && bounds.top<innerHeight;
  if(visible){
   prime();
   if(!reduced.matches && time<9.94){
    requestFilm();
-   player.seek(time,.018);
+   player.seek(time-4.5,.018);
   }else player.suspend();
  }else player.suspend();
- intro(reduced.matches?(time===0?.65:1):Math.min(1,progress/4));
+ intro(progress,reduced.matches,film.classList.contains('ready'));
  revealSlide(time);
 }
 addEventListener('scroll',schedule,{passive:true});
@@ -647,7 +636,8 @@ sync();
 
 if(direct){
  prime();
- const jump=()=>requestAnimationFrame(()=>scrollTo({top:scrollY+root.getBoundingClientRect().top+(root.offsetHeight-scene.offsetHeight)*14.2/15,behavior:'instant'}));
+ const target=new URLSearchParams(location.search).get('projects')==='pair'?3:14.2;
+ const jump=()=>requestAnimationFrame(()=>scrollTo({top:scrollY+root.getBoundingClientRect().top+(root.offsetHeight-scene.offsetHeight)*target/15,behavior:'instant'}));
  // Jump when modules have installed the sticky sections, without
  // waiting for unrelated images and videos to finish downloading.
  if(document.readyState==='complete')jump();

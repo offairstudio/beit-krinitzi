@@ -1,6 +1,5 @@
 import { demoFontsRequested, enableDemoFonts } from "./demo-fonts.js";
 import { setupFeatureStories } from "./feature-stories.js";
-import { setupMayors } from "./mayors.js";
 import { enableFilms } from "./motion.js?rev=115";
 
 const root = document.documentElement;
@@ -373,7 +372,6 @@ for (const section of document.querySelectorAll(".comparison")) {
   }
 }
 setupFeatureStories(document.querySelector(".hero .feature"));
-setupMayors(document.querySelector(".mayors"));
 
 const house = document.querySelector(".house, .survey");
 if (house) {
