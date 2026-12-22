@@ -36,9 +36,14 @@ for (const engine of [chromium, webkit]) {
         return film && !film.seeking && Math.abs(film.currentTime - 8.5) < .05;
       });
       assert.equal(await page.locator(".rg-film").evaluate(f => new URL(f.currentSrc).origin), new URL(base).origin);
+      await move(page, 16.4 / 18.5);
+      const preparing = page.locator(".office-gallery[inert]:not([hidden])");
+      await preparing.waitFor({ state: "attached" });
+      assert.equal(await preparing.evaluate(el => getComputedStyle(el).opacity), "0");
       await move(page, .95);
       const pins = page.locator(".office-gallery:not([inert]) .office-tag:visible");
       await pins.first().waitFor();
+      assert.equal(await page.locator(".office-gallery").evaluate(el => getComputedStyle(el).opacity), "1");
       assert.equal(await pins.count(), 9);
       await move(page, 10.25 / 18.5);
       await page.waitForFunction(() => {
@@ -50,8 +55,12 @@ for (const engine of [chromium, webkit]) {
       await page.reload({ waitUntil: "domcontentloaded" });
       await move(page, 12.5 / 18.5);
       await page.waitForFunction(() => document.querySelector(".rg-film")?.error);
+      await move(page, 16.4 / 18.5);
+      await preparing.waitFor({ state: "attached" });
+      assert.equal(await preparing.evaluate(el => getComputedStyle(el).opacity), "0");
       await move(page, .95);
       await pins.first().waitFor();
+      assert.equal(await page.locator(".office-gallery").evaluate(el => getComputedStyle(el).opacity), "1");
       assert.equal(await pins.count(), 9);
       assert(await page.locator(".desk-still").isVisible());
       await page.goto(new URL("/city/", base).href);

@@ -535,7 +535,8 @@ function revealSlide(t){
 
  gallery.hidden=amount===0 || !deskVisible;
  gallery.inert=amount<.65;
- gallery.style.opacity=reduced.matches?Number(amount>=.65):amount;
+ // Layout can warm up early. Reveal only when pin-settle starts.
+ gallery.style.opacity=gallery.inert?'0':'1';
  if(gallery.hidden&&!wasHidden){
   paperRun++;
   board.inert=false;
