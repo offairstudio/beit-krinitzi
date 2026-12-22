@@ -2,7 +2,7 @@
 {% load static wagtailcore_tags wagtailimages_tags museum_links %}
 {% block styles %}{% if interior_page %}<link rel="stylesheet" href="{% museum_asset 'museum/interior.css' %}">
     <link rel="stylesheet" href="{% museum_asset 'museum/chapter.css' %}?rev=122">
-    {% if chronicle %}<link rel="stylesheet" href="{% museum_asset 'museum/chronicle/chronicle.css' %}?rev=122">
+    {% if chronicle %}<link rel="stylesheet" href="{% museum_asset 'museum/chronicle/chronicle.css' %}?rev=123">
     <script defer src="{% museum_asset 'museum/chronicle/chronicle.js' %}?rev=122"></script>{% endif %}
     {% if directory_types %}<link rel="stylesheet" href="{% museum_asset 'museum/directory.css' %}">{% endif %}{% endif %}{% endblock %}
 {% block main %}

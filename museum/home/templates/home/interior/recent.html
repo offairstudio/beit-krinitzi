@@ -3,7 +3,12 @@
 {% for item in recent %}
   <section class="dispatch" id="{{ item.anchor }}" tabindex="-1" aria-labelledby="title-{{ item.subtitle }}">
     {% if item.subtitle == "2018" %}
-      <img width="1200" height="800" src="{% museum_asset 'museum/rg/citypress-6.webp' %}" alt="בית העירייה ברחוב ביאליק" loading="lazy">
+      <div class="scrapbook">
+        {% if mayor.image %}
+          {% include "home/interior/print.html" with photo=mayor.image caption="כרמל שאמה הכהן · אוסף בית קריניצי" %}
+        {% endif %}
+        <img class="council-print" width="1200" height="800" src="{% museum_asset 'museum/rg/citypress-6.webp' %}" alt="בית העירייה ברחוב ביאליק" loading="lazy">
+      </div>
     {% elif item.subtitle == "2023" %}
       <img width="1200" height="675" src="{% museum_asset 'museum/rg/citypress-8.webp' %}" alt="בריכת המים בכיכר רמב״ם" loading="lazy">
     {% elif item.subtitle == "2026" %}
@@ -12,8 +17,6 @@
     <div class="dispatch-copy">
       <span class="year-date">{{ item.subtitle }}</span>
       {% if item.subtitle == "2018" and mayor.image %}
-        {% image mayor.image max-420x290 as portrait %}
-        <img width="{{ portrait.width }}" height="{{ portrait.height }}" class="portrait-photo" loading="lazy" src="{{ portrait.url }}" alt="כרמל שאמה הכהן">
         <small>ראש העיר השישי של רמת גן</small>
       {% endif %}
       <h2 id="title-{{ item.subtitle }}">{{ item.title }}</h2>

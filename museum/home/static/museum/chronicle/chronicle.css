@@ -185,7 +185,7 @@
 #year-2006 { --bg:#efe2c7; color:#232018; --accent:#25493c; }
 #year-2006 .scrapbook { grid-area:1/1; }
 #year-2013 { --bg:#28231f; --accent:#ffb463; color:var(--cream); }
-#year-2013 .print { transform:none; grid-column:2/10; }
+#year-2013 .print,#year-2018 .print { transform:none; grid-column:2/10; }
 #year-2013 .margin-note { grid-column:4/-1; }
 
 /* Modern photographs take over from the paper album. */
@@ -194,15 +194,22 @@
 .dispatch > img { width:100%; height:auto; }
 .dispatch small { display:block; margin-top:30px; }
 .dispatch .year-date { font:300 clamp(90px,10vw,190px)/.95 var(--headline); }
-.portrait-photo { width:26%; float:left; margin:4% 5% 0 0; border:6px solid var(--cream); transform:rotate(-4deg); }
 #year-2017,#year-2019,#year-2024,#year-2025 { display:block; }
 :is(#year-2017,#year-2019,#year-2024,#year-2025) .dispatch-copy { display:grid; grid-template-columns: .9fr 1.1fr; column-gap:6vw; align-items:center; }
 :is(#year-2017,#year-2019,#year-2024,#year-2025) .year-date { grid-row:1/4; font-size:clamp(98px,15vw,250px); }
 #year-2019 { --bg:#163b63; --accent:#ffbf75; color:white; }
 #year-2019 .year-date { border-block:3px solid; padding:12px 0; }
 #year-2018 { --bg:#152d26; --accent:#ffba71; color:var(--cream); }
-#year-2018 > img { grid-column:2; grid-row:1; aspect-ratio:4/5; object-fit:cover; border-radius:50% 50% 0 0; }
 #year-2018 .dispatch-copy { grid-area:1/1; }
+#year-2018 .scrapbook { grid-area:1/2; }
+.council-print {
+  grid-area:2/6/3/-1;
+  width:100%; height:auto;
+  margin-top:-5%;
+  border:clamp(6px,.75vw,12px) solid #faf1dd;
+  box-shadow:0 8px 24px #100d0840;
+  transform:rotate(-6deg);
+}
 .century { background:#110d1c; color:#f8e8d0; display:grid; align-items:center; grid-template-columns:1.6fr 1fr; gap:4vw; padding:6vw var(--edge); }
 .century img { width:100%; }
 .century strong { font:700 clamp(48px,5vw,96px)/1.03 var(--headline); display:block; margin-bottom:20px; }
@@ -234,7 +241,6 @@
   .sports-head span { font-size:14px; }
   .time-dial summary { padding:7px 12px; font-size:14px; min-height:42px; }
   .time-dial { margin-top:3px; }
-  #year-2018 > img { aspect-ratio:1.6; border-radius:0; }
   #year-2018 .dispatch-copy { order:-1; }
   :is(#year-2017,#year-2019,#year-2024,#year-2025) .dispatch-copy { display:block; }
   #year-2026 .dispatch-copy { padding-bottom:64px; }
@@ -294,7 +300,7 @@
   #year-1914 .extra-print { grid-column:5/12; margin-top:-7%; }
   #year-1934 .margin-note { margin-top:8px; }
 }
-.skyline,.century img,.portrait-photo { height:auto; }
+.skyline,.century img { height:auto; }
 #year-1934 .artifact { top:10%; right:-7%; }
 #year-1914 .print:not(.extra-print) figcaption { padding-left:25%; }
 #year-1988 .artifact { width:49%; top:26%; left:-4%; }
@@ -303,3 +309,5 @@
   #year-1914 .print:not(.extra-print) figcaption { padding-left:0; }
   #year-1988 .margin-note { margin-top:10px; }
 }
+/* A year selection can cross 20,000px. Keep native fragment navigation immediate. */
+html:has(.chronicle) { scroll-behavior:auto; }

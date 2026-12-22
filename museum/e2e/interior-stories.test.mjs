@@ -40,6 +40,11 @@ for (const engine of [chromium, webkit]) {
         if (width === 390) assert.equal(await hero.getAttribute("src"), null);
         else await page.waitForFunction(() => document.querySelector(".city-opening video").currentTime > 0);
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        const portraits = page.locator("#year-2013 .print img, #year-2018 .print img");
+        assert.equal(await portraits.count(), 2);
+        const widths = await portraits.evaluateAll(images => images.map(img => img.offsetWidth));
+        assert.equal(widths[0], widths[1]);
+        assert(widths[0] > 0);
         const index = page.locator(".time-dial summary");
         await index.click();
         assert.equal(await page.locator(".time-dial nav a").count(), 19);
