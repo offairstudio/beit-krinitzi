@@ -2,6 +2,8 @@
 {% load static wagtailcore_tags wagtailimages_tags museum_links %}
 {% block styles %}{% if interior_page %}<link rel="stylesheet" href="{% museum_asset 'museum/interior.css' %}">
     <link rel="stylesheet" href="{% museum_asset 'museum/chapter.css' %}?rev=115">
+    {% if chronicle %}<link rel="stylesheet" href="{% museum_asset 'museum/chronicle/chronicle.css' %}">
+    <script defer src="{% museum_asset 'museum/chronicle/chronicle.js' %}"></script>{% endif %}
     {% if directory_types %}<link rel="stylesheet" href="{% museum_asset 'museum/directory.css' %}">{% endif %}{% endif %}{% endblock %}
 {% block main %}
   {% if interior_page %}

@@ -1,0 +1,9 @@
+{% load wagtailimages_tags %}
+{% image photo max-1100x850 as large %}
+<figure class="print{% if large.height > large.width and not extra %} portrait{% endif %}{% if extra %} extra-print{% endif %}">
+  <a href="{{ large.url }}" data-enlarge aria-label="הגדלת התצלום · {{ caption }}">
+    <img src="{{ large.url }}" width="{{ large.width }}" height="{{ large.height }}" alt="{{ caption }}" loading="lazy" decoding="async">
+    <span aria-hidden="true">＋</span>
+  </a>
+  <figcaption>{{ caption }}{% if extra %} · אוסף בית קריניצי{% endif %}</figcaption>
+</figure>

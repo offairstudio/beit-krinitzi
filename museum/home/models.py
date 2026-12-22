@@ -42,6 +42,9 @@ class ArticlePage(Page):
         )
         context.update(chapter_context(self, parts))
         if context["chronicle"]:
+            from .chronicle import illustrated_stories
+
+            context["interior_parts"] = list(illustrated_stories(parts, CollectionEntry.objects))
             context["archive_years"] = sorted(set(CollectionEntry.objects.filter(
                 kind="timeline", year__isnull=False
             ).values_list("year", flat=True)))

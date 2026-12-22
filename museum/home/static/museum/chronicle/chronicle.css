@@ -1,0 +1,236 @@
+.chronicle {
+  --rust: #a43d19;
+  --sheet: #efe4c9;
+  --pine: #203c34;
+  padding: 0;
+  overflow: clip;
+  font-family: Rubik, Arial, sans-serif;
+}
+.chronicle .city-opening {
+  position: relative;
+  isolation: isolate;
+  background: #312519;
+  padding: 0;
+}
+.city-opening video, .city-opening::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.city-opening::after {
+  content: "";
+  background: linear-gradient(0deg,#180e06ba,transparent 54%),linear-gradient(270deg,#1f1109ad,transparent 85%);
+  z-index: -1;
+}
+.city-opening .chapter-wrap {
+  min-height: 94svh;
+  padding-block: calc(var(--mast-clearance) + 4svh) 4svh;
+  display: flex;
+  flex-direction: column;
+}
+.city-opening .chapter-trail { color: var(--cream); }
+.chapter-design .chronicle .city-opening h1 {
+  font: 700 min(14vw,21svh,254px)/.94 "Shomrey Mishkal Display",var(--display);
+  margin: auto 0 0;
+  padding-block: 6svh 2svh;
+}
+.city-opening h1 span { display: block; color: var(--action); }
+.city-opening p { max-width: 38ch; font-size: clamp(18px,1.5vw,25px); }
+.film-foot, .film-foot a, .film-foot span { display:flex; align-items:center; gap:14px; }
+.film-foot { justify-content:space-between; margin-top: 7svh; }
+.film-foot span { font-size: 14px; }
+.film-foot a { text-decoration:none; font-weight:600; color:var(--cream); }
+.film-foot button {
+  border: 1px solid #fde6c575; border-radius:6px; padding: 8px 14px;
+  background:#18130dc9; color:inherit; font:inherit; cursor:pointer; min-height:44px;
+}
+.film-foot button:hover { color:var(--ink); background:var(--action); }
+.chronicle .time-dial {
+  max-width: var(--layout-max);
+  margin:auto;
+  padding-inline: var(--chapter-inset);
+  border-radius:0;
+  background:#191815;
+  scroll-margin-top:0;
+  z-index: 5;
+}
+.time-dial nav a { font-size:clamp(17px,1.4vw,24px); line-height:1.15; }
+.chronicle .year-story {
+  --accent: var(--rust);
+  --ground: var(--sheet);
+  display:grid;
+  grid-template-columns: minmax(0, .93fr) minmax(0,1.07fr);
+  gap:5vw;
+  position:relative;
+  isolation:isolate;
+  color:#2d271f;
+  background: var(--ground);
+  padding:clamp(60px,5.4vw,104px) max(6vw,calc((100vw - 1440px)/2));
+  min-height: 89svh;
+  scroll-margin-top:64px;
+  border:0;
+}
+.chronicle .year-story:nth-of-type(even) { grid-template-columns:minmax(0,1.07fr) minmax(0,.93fr); }
+.year-story:nth-of-type(even) .scrapbook { grid-area:1/1; }
+.chronicle .year-story:nth-of-type(4n+3),.chronicle .year-story:nth-of-type(4n+4) {
+  --ground:var(--pine); --accent:#ffac61; color:var(--cream);
+}
+.year-story::before {
+  content:""; position:absolute; inset:-17px 0 auto; height:19px;
+  background:var(--ground);
+  clip-path:polygon(0 48%,6% 58%,9% 40%,12% 52%,18% 39%,21% 57%,25% 37%,33% 60%,38% 30%,40% 36%,44% 24%,50% 50%,55% 41%,63% 60%,70% 30%,79% 50%,84% 32%,93% 44%,100% 20%,100% 100%,0 100%);
+}
+.year-story:nth-of-type(even)::before { background:currentColor; inset:0 6% auto; height:1px; opacity:.28; clip-path:none; }
+.chronicle .year-date {
+  font:700 clamp(108px,13vw,228px)/.92 "Shomrey Mishkal Display",var(--display);
+  color:var(--accent);
+  width:fit-content;
+  direction:ltr;
+}
+.chapter-design .year-copy h2 { font-size:clamp(46px,4.45vw,82px); }
+.chronicle .year-copy p { margin-block:14px; }
+.chronicle .year-copy a { color:var(--accent); text-underline-offset:5px; }
+.chronicle .year-more { border-color:currentColor; }
+.scrapbook {
+  position:relative;
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  align-items:center;
+  justify-items:center;
+  padding:3% 0;
+}
+.chronicle .scrapbook .print {
+  grid-area:1/1/2/-1;
+  width:80%;
+  background:#fcf2d9;
+  padding: 2.3%;
+  box-shadow:0 2px 3px #1c120b44,0 14px 26px -8px #20170855;
+  transform:rotate(-4deg);
+  position:relative;
+}
+.chronicle .print:before {
+  content:""; position:absolute; top:-12px; left:34%; width:32%; height:27px;
+  background:#cfb887b5; z-index:1; transform:rotate(5deg); pointer-events:none;
+  clip-path: polygon(1% 0,100% 0,98% 48%,100% 100%,0 100%,2% 64%,0 46%);
+}
+.chronicle .print a { padding:0; background:none; box-shadow:none; }
+.chronicle .print img { max-height:43svh; min-height:180px; object-fit:contain; }
+.chronicle .print figcaption { margin:12px 0 2px; font-size:14px; color:#483623; line-height:1.4; }
+.chronicle .print span { bottom:10px; left:10px; }
+.chronicle .print a:hover span { background:var(--action); color:var(--ink); }
+.chronicle .scrapbook .extra-print {
+  grid-area:2/2; width:94%; padding:4%; transform:rotate(-7deg); margin-top:22px;
+}
+.chronicle .extra-print img { max-height:23svh; min-height:0; }
+.margin-note {
+  position:relative; grid-area:2/1/3/3; justify-self:start; width:min(76%,370px);
+  margin-top:22px; padding:22px 24px; background:#f6ce85; color:#372411;
+  box-shadow:1px 7px 15px #2c1b1230; transform:rotate(3deg);
+}
+.extra-print + .margin-note { grid-area:2/1; width:100%; }
+.margin-note h3 { font-size:clamp(26px,2.1vw,38px); }
+.margin-note p { margin-top:8px; font-size:clamp(15px,1.08vw,19px); line-height:1.5; }
+.margin-note a { display:inline-block; margin-top:10px; color:#752d15; }
+.scrapbook .print:focus-within { z-index:3; }
+.film-insert {
+  display:grid; grid-template-columns:1.2fr 1fr; align-items:center; gap:6vw;
+  padding:7vw max(6vw,calc((100vw - 1440px)/2)); background:#1b1916;
+}
+.film-insert video { width:100%; max-height:62svh; background:#100f0c; }
+.film-insert small { color:var(--action); }
+.film-insert h2 { margin:16px 0; }
+.film-insert p { max-width:40ch; font-size:clamp(18px,1.4vw,24px); }
+@media (prefers-reduced-motion:no-preference) {
+  .year-revealed .scrapbook figure { animation:lay-print .8s var(--ease) both; }
+  .year-revealed .scrapbook .extra-print { animation-delay:.2s; }
+  .year-revealed .margin-note { animation:lay-print .65s .32s var(--ease) both; }
+  @keyframes lay-print { from { translate:0 65px; rotate:6deg; opacity:.04; } }
+  .print { transition: scale .3s; }
+  .print:hover { scale:1.035; z-index:2; }
+}
+@media(max-width:900px) {
+  .chronicle .year-story { display:flex; flex-direction:column; align-items:stretch; gap:24px; padding:65px 7vw; min-height:0; }
+  .year-copy p { max-width:100%; }
+  .scrapbook { width:min(100%,560px); margin:auto; }
+  .film-insert { grid-template-columns:1fr; padding-block:65px; }
+}
+@media(max-width:760px) {
+  .chronicle .time-dial { padding:6px 10px; }
+  .chronicle .year-story { scroll-margin-top:112px; }
+  .chapter-design .chronicle .city-opening h1 { font-size:18vw; }
+  .film-foot, .film-foot a, .film-foot span { gap:7px; font-size:13px; }
+  .film-foot button { padding:5px 8px; }
+  .margin-note { padding:16px; }
+  .chronicle .scrapbook .print { width:94%; }
+  .chronicle .scrapbook .extra-print { align-self:start; margin-top:8px; }
+  .chronicle .extra-print figcaption { font-size:12px; }
+}
+@media(max-width:480px) {
+  .scrapbook { grid-template-columns:1.35fr 1fr; }
+  .extra-print + .margin-note { grid-area:3/1/4/3; margin-top:10px; width:88%; }
+  .chronicle .scrapbook .extra-print { grid-area:2/1; margin-top:22px; }
+  .margin-note { width:92%; }
+}
+.film-insert video { height:auto; object-fit:contain; }
+.chronicle .scrapbook .print.portrait { width:62%; }
+.chronicle .scrapbook .extra-print:only-of-type {
+  grid-area:1/1/2/3;
+  width:78%;
+}
+.extra-print:only-of-type img { max-height:38svh; }
+.extra-print:only-of-type + .margin-note { grid-area:2/1/3/3; width:min(84%,370px); }
+#year-1956 .margin-note {
+  background:radial-gradient(circle at 0 42%,transparent 9px,#ffdc9b 10px) left / 51% 100% no-repeat,
+             radial-gradient(circle at 100% 42%,transparent 9px,#ffdc9b 10px) right / 51% 100% no-repeat;
+  filter:drop-shadow(0 5px 5px #22110930); box-shadow:none;
+}
+.match { border-bottom:1px dashed; padding-bottom:12px; margin-bottom:12px; }
+.match strong { display:flex; align-items:center; justify-content:space-between; font-weight:500; }
+.match bdi { font:700 36px/1.3 "Shomrey Mishkal Display",var(--display); color:var(--rust); }
+.tower {
+  float:left; margin:0 14px 5px 0; width:38px; height:184px;
+  background:repeating-linear-gradient(transparent 0 3px,#f6ce85 3px 4px),linear-gradient(#554630 0 116px,#9d3516 116px);
+}
+#year-1970 .margin-note { outline:1px dashed #594221; outline-offset:-7px; }
+@media(min-width:901px) {
+  .year-story:has(.extra-print) .year-copy { position:sticky; top:calc(var(--mast-clearance) + 95px); align-self:start; }
+  .year-story:has(.extra-print:not(:only-of-type)) .scrapbook { row-gap:2.5vw; }
+}
+@media(max-width:480px) {
+  .extra-print:not(:only-of-type) + .margin-note { margin-top:10px; }
+  .chronicle .scrapbook .extra-print:not(:only-of-type) { grid-column:1/3; width:75%; justify-self:end; }
+  .match strong { font-size:14px; }
+  .match bdi { font-size:26px; }
+}
+@supports (animation-timeline:view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .year-story .scrapbook .print,.year-story .margin-note {
+      animation:lay-print linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 78%;
+    }
+    .year-story .margin-note { animation-range:entry 10% entry 90%; }
+    .city-opening .chapter-wrap {
+      animation:lift-title linear both;
+      animation-timeline:view();
+      animation-range:exit 0% exit 100%;
+    }
+    @keyframes lift-title { to { translate:0 -5svh; } }
+  }
+}
+.station-preview {
+  position:absolute;
+  top:calc(100% + 6px);
+  translate:-50% 0;
+  color:var(--ink);
+  background:var(--cream);
+  border-radius:5px;
+  box-shadow:0 4px 12px #180e0630;
+  padding:5px 14px;
+  width:max-content;
+  max-width:90%;
+  pointer-events:none;
+}

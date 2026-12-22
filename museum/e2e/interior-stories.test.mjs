@@ -30,7 +30,16 @@ for (const engine of [chromium, webkit]) {
         await page.locator('label[for="today"]').click();
         await page.locator(".periods .today").waitFor();
         await page.goto(new URL("city/timeline/", base).href);
-        await page.evaluate(() => Promise.allSettled(document.getAnimations().map(a => a.finished)));
+        // Scroll-linked effects only finish when their subject leaves the viewport.
+        await page.evaluate(() => Promise.allSettled(document.getAnimations()
+          .filter(a => a.timeline === document.timeline).map(a => a.finished)));
+        assert.equal(await page.locator(".margin-note").count(), 12);
+        assert.equal(await page.locator(".extra-print").count(), 5);
+        assert.equal(await page.locator(".film-insert video[poster]").count(), 2);
+        const hero = page.locator(".city-opening video");
+        if (width === 390) assert.equal(await hero.getAttribute("src"), null);
+        else await page.waitForFunction(() => document.querySelector(".city-opening video").currentTime > 0);
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         await page.locator('a[href="#year-1956"]').click();
         await page.locator('a[href="#year-1956"][aria-current=step]').waitFor();
         await page.locator("#year-1956 [data-enlarge]").click();

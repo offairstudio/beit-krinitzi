@@ -441,3 +441,9 @@ water.js אחראי להשתקפות המודל באגם הפארק, בכיכר 
 ### לשכה 121 · נעיצת הסיכות
 
 בזמן הכנת המפה [story.js](museum/home/static/museum/rg/story.js) משאיר את הסיכות מוסתרות עד להפעלת המפה. רק אז מתחילה אנימציית הנעיצה המדורגת. בהעדפת תנועה מופחתת הסיכות מוצגות מיד באותה נקודת גלילה.
+
+### ציר הזמן · אלבום העיר
+
+[העמוד](museum/home/templates/home/interior/chronicle.html) שומר את הסיפורים, העוגנים ותפריט השנים של מערכת התוכן. [הערות האלבום](museum/home/chronicle.py) משויכות לעוגן ולשנה ומשלבות עוד חמישה תצלומים מרשומות האוסף. סרט הפתיחה הוא עריכה מקוצרת של street-journey. קטעי גן אברהם והבית הם archive-0 ו־archive-3 מרצועת הדיוקן. השחזורים מסומנים, העמוד תומך בהפחתת תנועה וכל התצלומים נפתחים להגדלה. [קובצי התצוגה](museum/home/static/museum/chronicle/) נטענים בעמוד זה בלבד.
+
+המקורות המשלימים הם [סקר השימור על מפעל עלית](https://apps.land.gov.il/IturTabotData/nispachim/telmer/5051251/71_4.pdf#page=149), [רישום המשחק בהתאחדות](https://www.football.org.il/national-team-game/?game_id=442), [תולדות שנקר](https://www.shenkar.ac.il/about-shenkar/) ו[תולדות הספארי](https://www.safari.co.il/GenericGrid/item/40). העיצוב שואב השראה מקצב המעבר בין תקופות ב[דלתא](https://deltacafes.com/historia/). כרטיס המשחק הוא עיצוב עכשווי על סמך התוצאה.
