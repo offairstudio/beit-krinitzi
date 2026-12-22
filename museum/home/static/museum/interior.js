@@ -42,6 +42,7 @@ if (dial) {
     const story = stories.find(item => item.querySelector(".year-date").textContent === year);
     if (story) {
       event.preventDefault();
+      dial.open = false;
       location.hash = story.id;
       story.focus({ preventScroll: true });
     }
@@ -56,11 +57,7 @@ if (dial) {
     active = index;
     const link = links[index];
     link.setAttribute("aria-current", "step");
-    const box = link.getBoundingClientRect();
-    const rail = track.getBoundingClientRect();
-    if (box.left < rail.left || box.right > rail.right) {
-      track.scrollBy({ left: box.left + box.width / 2 - rail.left - rail.width / 2 });
-    }
+    dial.querySelector("summary b").textContent = link.querySelector("b").textContent;
   }
   function scheduleYear() {
     if (!pending) requestAnimationFrame(updateYear);

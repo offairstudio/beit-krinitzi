@@ -42,9 +42,14 @@ class ArticlePage(Page):
         )
         context.update(chapter_context(self, parts))
         if context["chronicle"]:
-            from .chronicle import illustrated_stories
+            from .chronicle import illustrated_stories, recent_stories
 
             context["interior_parts"] = list(illustrated_stories(parts, CollectionEntry.objects))
+            years = {part["subtitle"] for part in parts}
+            context["recent"] = [s for s in recent_stories() if s["subtitle"] not in years]
+            context["mayor"] = CollectionEntry.objects.filter(
+                key="people-36699166-8d35-4134-99da-67d6cfbd9108"
+            ).select_related("image").first()
             context["archive_years"] = sorted(set(CollectionEntry.objects.filter(
                 kind="timeline", year__isnull=False
             ).values_list("year", flat=True)))

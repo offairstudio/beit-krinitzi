@@ -33,30 +33,22 @@ const observer = new IntersectionObserver(entries => {
 observer.observe(lead);
 clips.forEach(clip => observer.observe(clip));
 
-// Show the story behind a year before committing to a jump.
-const rail = document.querySelector(".time-dial");
-const preview = document.createElement("span");
-preview.className = "station-preview";
-preview.hidden = true;
-preview.setAttribute("aria-hidden", "true");
-rail.append(preview);
-function hidePreview() { preview.hidden = true; }
-for (const link of rail.querySelectorAll("nav a")) {
-  function showPreview() {
-    const heading = document.getElementById(link.hash.slice(1))?.querySelector("h2");
-    if (!heading) return;
-    preview.textContent = heading.textContent;
-    preview.hidden = false;
-    const rect = link.getBoundingClientRect();
-    const middle = rect.left + rect.width / 2 - rail.getBoundingClientRect().left;
-    const inset = preview.offsetWidth / 2 + 8;
-    preview.style.left = Math.max(inset, Math.min(rail.clientWidth - inset, middle)) + "px";
+
+const index = document.querySelector(".time-dial");
+index.addEventListener("toggle", () => {
+  if (!index.open) return;
+  const selected = index.querySelector("[aria-current]");
+  if (selected) selected.parentNode.scrollTop = selected.offsetTop - selected.parentNode.clientHeight / 3;
+});
+index.querySelector("nav").addEventListener("click", event => {
+  if (event.target.closest("a")) index.open = false;
+});
+document.addEventListener("pointerdown", event => {
+  if (!index.contains(event.target)) index.open = false;
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && index.open) {
+    index.open = false;
+    index.querySelector("summary").focus({preventScroll:true});
   }
-  link.addEventListener("pointerenter", event => {
-    if (event.pointerType === "mouse") showPreview();
-  });
-  link.addEventListener("focus", () => { if (link.matches(":focus-visible")) showPreview(); });
-  for (const event of ["blur", "pointerleave", "click"]) link.addEventListener(event, hidePreview);
-}
-rail.querySelector("nav").addEventListener("scroll", hidePreview);
-document.addEventListener("keydown", event => { if (event.key === "Escape") hidePreview(); });
+});

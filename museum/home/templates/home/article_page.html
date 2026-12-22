@@ -1,9 +1,9 @@
 {% extends "home/base.html" %}
 {% load static wagtailcore_tags wagtailimages_tags museum_links %}
 {% block styles %}{% if interior_page %}<link rel="stylesheet" href="{% museum_asset 'museum/interior.css' %}">
-    <link rel="stylesheet" href="{% museum_asset 'museum/chapter.css' %}?rev=115">
-    {% if chronicle %}<link rel="stylesheet" href="{% museum_asset 'museum/chronicle/chronicle.css' %}">
-    <script defer src="{% museum_asset 'museum/chronicle/chronicle.js' %}"></script>{% endif %}
+    <link rel="stylesheet" href="{% museum_asset 'museum/chapter.css' %}?rev=122">
+    {% if chronicle %}<link rel="stylesheet" href="{% museum_asset 'museum/chronicle/chronicle.css' %}?rev=122">
+    <script defer src="{% museum_asset 'museum/chronicle/chronicle.js' %}?rev=122"></script>{% endif %}
     {% if directory_types %}<link rel="stylesheet" href="{% museum_asset 'museum/directory.css' %}">{% endif %}{% endif %}{% endblock %}
 {% block main %}
   {% if interior_page %}
@@ -50,7 +50,7 @@
       </div>
     </article>
     {% museum_interior_end %}
-    <script type="module" src="{% museum_asset 'museum/interior.js' %}"></script>
+    <script type="module" src="{% museum_asset 'museum/interior.js' %}?rev=122"></script>
   {% else %}
     <article class="chapter-page">
       {% if page.image %}{% image page.image width-1728 as pic %}<img class="chapter-cover" src="{{ pic.url }}" alt="">{% endif %}

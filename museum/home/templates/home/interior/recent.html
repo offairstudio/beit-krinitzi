@@ -1,0 +1,34 @@
+{% load museum_links wagtailimages_tags %}
+<div class="today">
+{% for item in recent %}
+  <section class="dispatch" id="{{ item.anchor }}" tabindex="-1" aria-labelledby="title-{{ item.subtitle }}">
+    {% if item.subtitle == "2018" %}
+      <img width="1200" height="800" src="{% museum_asset 'museum/rg/citypress-6.webp' %}" alt="בית העירייה ברחוב ביאליק" loading="lazy">
+    {% elif item.subtitle == "2023" %}
+      <img width="1200" height="675" src="{% museum_asset 'museum/rg/citypress-8.webp' %}" alt="בריכת המים בכיכר רמב״ם" loading="lazy">
+    {% elif item.subtitle == "2026" %}
+      <img width="1200" height="835" src="{% museum_asset 'museum/rg/citypress-5.webp' %}" alt="הפארק הלאומי ושכונות העיר במבט מלמעלה" loading="lazy">
+    {% endif %}
+    <div class="dispatch-copy">
+      <span class="year-date">{{ item.subtitle }}</span>
+      {% if item.subtitle == "2018" and mayor.image %}
+        {% image mayor.image max-420x290 as portrait %}
+        <img width="{{ portrait.width }}" height="{{ portrait.height }}" class="portrait-photo" loading="lazy" src="{{ portrait.url }}" alt="כרמל שאמה הכהן">
+        <small>ראש העיר השישי של רמת גן</small>
+      {% endif %}
+      <h2 id="title-{{ item.subtitle }}">{{ item.title }}</h2>
+      <p>{{ item.body }}</p>
+      {% if item.subtitle == "2026" %}
+        <blockquote>״אין השקעה חשובה יותר מההשקעה בילדות ובילדי רמת גן.״<cite>כרמל שאמה הכהן, פתיחת שנת הלימודים תשפ״ז</cite></blockquote>
+      {% endif %}
+      <a href="{{ item.source }}">{% if item.subtitle == "2017" %}לרשומות האוסף{% else %}לקריאה במקור{% endif %} ↗</a>
+    </div>
+  </section>
+  {% if item.subtitle == "2019" %}
+    <figure class="century">
+      <img width="1200" height="800" loading="lazy" src="{% museum_asset 'museum/rg/citypress-3.webp' %}" alt="מזרקת המאה המוארת בפארק הלאומי">
+      <figcaption><strong>מאה שנים, מאה סילונים</strong>בפארק הלאומי הקדישו סילון מים לכל שנה בחיי העיר. עם רדת הערב מצטרפים למים אור ומוזיקה. <a href="https://sheme.sh/-UBk">מזרקת המאה ↗</a></figcaption>
+    </figure>
+  {% endif %}
+{% endfor %}
+</div>

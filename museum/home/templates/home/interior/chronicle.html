@@ -7,15 +7,18 @@
       <h1>{% if page.title == "רמת גן לאורך השנים" %}רמת גן <span>לאורך השנים</span>{% else %}{{ page.title }}{% endif %}</h1>
       <p>{{ page.introduction }}</p>
       <div class="film-foot">
-        <a href="#stations">לתחנות בזמן <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a>
-        <span>שחזור בעזרת AI <button type="button" hidden data-film-control>הפעלה</button></span>
+        <a href="#{{ interior_parts.0.anchor }}">לתחנות בזמן <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a>
+        <span><button type="button" hidden data-film-control>הפעלה</button></span>
       </div>
     </div>
   </header>
-  <div id="stations" class="time-dial">
+  <div class="station-anchor">
+  <details class="time-dial">
+    <summary><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5h18M3 12h12M3 19h18"/></svg> <span>בחירת שנה</span> <b></b></summary>
+    <div class="index-sheet">
     <nav aria-label="תחנות בציר הזמן">
-      {% for story in interior_parts %}
-        <a href="#{{ story.anchor }}" aria-label="{{ story.subtitle }} · {{ story.title }}">{{ story.subtitle }}</a>
+      {% for story in interior_parts|add:recent %}
+        <a href="#{{ story.anchor }}"><b>{{ story.subtitle }}</b> {{ story.title }}</a>
       {% endfor %}
     </nav>
     <form action="/city/#timeline" method="get">
@@ -25,9 +28,12 @@
       </select>
       <button>מעבר</button>
     </form>
+    </div>
+  </details>
   </div>
   {% for story in interior_parts %}
     <section class="year-story" tabindex="-1" id="{{ story.anchor }}" aria-labelledby="heading-{{ story.anchor }}">
+      {% if story.anchor == "year-1956" %}<div class="sports-head"><span>רמת גן</span>מדור הספורט<span>31.7.1956</span></div>{% endif %}
       <div class="year-copy">
         <span class="year-date">{{ story.subtitle }}</span>
         <h2 id="heading-{{ story.anchor }}">{{ story.title }}</h2>
@@ -35,6 +41,9 @@
         <a class="year-more" href="/city/?year={{ story.subtitle|urlencode }}#timeline">כל אירועי {{ story.subtitle }} באוסף ↗</a>
       </div>
       <div class="scrapbook">
+        <i class="artifact" aria-hidden="true"></i>
+        {% if story.anchor == "year-1999" %}<img width="1200" height="900" class="skyline" loading="lazy" alt="מגדלי הבורסה כיום, צילום דוברות עיריית רמת גן" src="{% museum_asset 'museum/rg/citypress-11.webp' %}">{% endif %}
+        {% if story.anchor == "year-2006" %}<img width="1200" height="675" class="skyline" loading="lazy" alt="כיכר רמב״ם כיום, צילום דוברות עיריית רמת גן" src="{% museum_asset 'museum/rg/citypress-15.webp' %}">{% endif %}
         {% if story.picture %}
           {% include "home/interior/print.html" with photo=story.picture caption=story.caption %}
         {% endif %}
@@ -59,20 +68,24 @@
       <div class="film-insert">
         {% if story.anchor == "year-1941" %}
           <video width="960" height="748" muted playsinline controls preload="none" poster="{% museum_asset 'museum/chronicle/album-0.jpg' %}" src="{% museum_asset 'museum/films/archive-0.mp4' %}" aria-label="קריניצי עם ראובן ואסתר רובין בגן"></video>
-          <div><small>שנות הארבעים · תצלום בהנפשת AI</small><h2>אותו גן, שם חדש</h2>
+          <div><small>שנות הארבעים</small><h2>אותו גן, שם חדש</h2>
           <p>ראובן ואסתר רובין בביקור עם קריניצי. כשהשלושה עמדו על הגשר, ייתכן שעוד קראו למקום גן הניצחון. ב־1946, כשמלאו לקריניצי שישים, קיבל הגן את שמו הפרטי, אברהם.</p></div>
         {% else %}
           <video width="960" height="634" muted playsinline controls preload="none" poster="{% museum_asset 'museum/chronicle/album-3.jpg' %}" src="{% museum_asset 'museum/films/archive-3.mp4' %}" aria-label="יצחק רבין ומוטה גור בבית קריניצי"></video>
-          <div><small>מתוך אלבום הבית · תצלום בהנפשת AI</small><h2>לפני שהבית היה מוזיאון</h2>
+          <div><small>מתוך אלבום הבית</small><h2>לפני שהבית היה מוזיאון</h2>
           <p>יצחק רבין ומוטה גור בבית משפחת קריניצי. התצלום הזה מזמין אותנו להיכנס לסלון פרטי שהיו בו גם פגישות עבודה. בתחנה הבאה ייפתח הבית לקהל.</p></div>
         {% endif %}
       </div>
     {% endif %}
   {% endfor %}
+  {% include "home/interior/recent.html" %}
   <footer class="story-notes chapter-wrap">
-    <h2>בחזרה לבית הספר</h2>
-    <p>ב־1923 נפתח בית הספר הראשון ביישוב. ב־2017, כמעט מאה שנה אחר כך, נפתח בית ספר לחינוך מיוחד בשם ״תום״ במקום שכבר פגשנו בדרך, בספארי של רמת גן.</p>
-    <a class="btn primary" href="/city/?decade=2010&amp;year=2017#timeline">לאירועי 2017 באוסף ←</a>
+    <h2>העיר על המפה</h2>
+    <p>מהפארק הלאומי ועד הבורסה, בחרו סיכה על המפה בלשכת ראש העיר כדי לראות את המקום בתלת־ממד.</p>
+    <a class="btn primary" href="/?projects=map">למפה בלשכה ←</a>
     <a href="/city/directory/">למאגר האנשים והמקומות ←</a>
+    <details><summary>על התצלומים והסרטים</summary>
+      <p>התצלומים ההיסטוריים מאוסף בית קריניצי. תצלומי העיר העכשוויים באדיבות דוברות עיריית רמת גן. סרט הפתיחה וההנפשות באלבום הם המחשות אמנותיות. גזרי העיתון והחפצים הנלווים עוצבו במיוחד לתצוגה.</p>
+    </details>
   </footer>
 </div>
