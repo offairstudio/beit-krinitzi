@@ -19,36 +19,36 @@ for (const engine of [chromium, webkit]) {
       const problems = [];
       page.on("pageerror", error => problems.push(error.message));
       await page.goto(base, { waitUntil: "domcontentloaded" });
-      await move(page, .2);
+      await move(page, 3 / 18.5);
       await page.waitForFunction(() => getComputedStyle(document.querySelector(".mayor-copy")).opacity === "1");
       assert.deepEqual(await page.locator(".pair-name strong").allTextContents(), ["אברהם קריניצי", "כרמל שאמה הכהן"]);
       assert.equal(await page.locator("#leaders, .person").count(), 0);
       assert.equal(await page.locator(".pair-divider").count(), 0);
       assert.match(await page.locator(".rg-shot").getAttribute("src"), /pair-start\.webp/);
-      await move(page, 5 / 15);
+      await move(page, 6 / 18.5);
       await page.waitForFunction(() => {
         const film = document.querySelector(".rg-film.ready");
-        return film && !film.seeking && Math.abs(film.currentTime - 1) < .05 && film.duration > 10;
+        return film && !film.seeking && Math.abs(film.currentTime - 2) < .05 && film.duration > 13.5;
       });
-      await move(page, .6);
+      await move(page, 12.5 / 18.5);
       await page.waitForFunction(() => {
         const film = document.querySelector(".rg-film.ready");
-        return film && !film.seeking && Math.abs(film.currentTime - 5) < .05;
+        return film && !film.seeking && Math.abs(film.currentTime - 8.5) < .05;
       });
       assert.equal(await page.locator(".rg-film").evaluate(f => new URL(f.currentSrc).origin), new URL(base).origin);
       await move(page, .95);
       const pins = page.locator(".office-gallery:not([inert]) .office-tag:visible");
       await pins.first().waitFor();
       assert.equal(await pins.count(), 9);
-      await move(page, .45);
+      await move(page, 10.25 / 18.5);
       await page.waitForFunction(() => {
         const film = document.querySelector(".rg-film.ready");
-        return film && !film.seeking && Math.abs(film.currentTime - 2.75) < .06;
+        return film && !film.seeking && Math.abs(film.currentTime - 6.25) < .06;
       });
       await page.setViewportSize({ width: 390, height: 844 });
       await page.route("**/office-pair.mp4*", route => route.abort());
       await page.reload({ waitUntil: "domcontentloaded" });
-      await move(page, .6);
+      await move(page, 12.5 / 18.5);
       await page.waitForFunction(() => document.querySelector(".rg-film")?.error);
       await move(page, .95);
       await pins.first().waitFor();

@@ -386,7 +386,7 @@ for (const engine of [chromium, webkit]) {
         return shade > .02 && shade < .25;
       });
       await page.locator("#mayors").evaluate(el => scrollTo({
-        top: scrollY + el.getBoundingClientRect().top + .2 * (el.offsetHeight - innerHeight),
+        top: scrollY + el.getBoundingClientRect().top + (3 / 18.5) * (el.offsetHeight - innerHeight),
         behavior: "instant",
       }));
       await page.waitForFunction(() => getComputedStyle(document.querySelector(".mayor-copy")).opacity === "1");

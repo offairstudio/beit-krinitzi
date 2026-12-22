@@ -1,4 +1,4 @@
-.rg-story{height:650svh;position:relative;direction:rtl;color:#ffe7c5;background:#181715}
+.rg-story{height:778svh;position:relative;direction:rtl;color:#ffe7c5;background:#181715}
 .rg-story .mayors{position:sticky;top:0;height:100svh;overflow:clip;background:#181715}
 .rg-story .mayors-art{width:min(100vw,190svh);aspect-ratio:16/9;overflow:visible;top:calc(50% + var(--lift,0svh));mask-image:none}
 .rg-story [hidden]{display:none!important}

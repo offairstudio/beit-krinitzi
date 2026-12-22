@@ -9,10 +9,10 @@ export function opening(root){
  const title=art.querySelector('h2');
  const names=art.querySelector('.mayor-copy');
  const narrow=matchMedia('(max-aspect-ratio:1/1)');
- return (progress,reduced)=>{
+ return (progress,reduced,offset)=>{
   const rise=reduced?1:smooth(0,2,progress);
   const lift=(narrow.matches?42:51)*(1-rise);
-  const exit=reduced?Number(progress>=10):smooth(3.1,4,progress);
+  const exit=reduced?Number(progress>=10+offset):smooth(3.1,4,progress);
   card.style.transform='rotate('+2.2*(1-rise)+'deg) scale('+(.68+.32*rise)+')';
   card.style.borderRadius=24*(1-rise)+'px';
   art.style.setProperty('--lift',lift+'svh');
@@ -22,6 +22,6 @@ export function opening(root){
   names.style.translate='0 '+(18*(1-rise)-exit*12)+'px';
   // The poster and the movie share frame zero. Keep one crop throughout
   // the handoff and ease out on narrow screens as the camera moves.
-  art.style.setProperty('--portrait-scale',reduced?1:1+.32*(1-smooth(4,7,progress)));
+  art.style.setProperty('--portrait-scale',reduced?1:1+.32*(1-smooth(4,7,progress-offset)));
  };
 }

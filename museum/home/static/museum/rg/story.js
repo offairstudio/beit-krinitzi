@@ -1,6 +1,6 @@
 import {createScrollVideo} from '../scroll-video.js?rev=115';
 import {filmSource} from '../film-source.js?rev=118';
-import {opening} from './opening.js?rev=119';
+import {opening} from './opening.js?rev=120';
 const root=document.querySelector('.rg-story');
 const el=s=>root.querySelector(s);
 const path=file=>new URL(file+new URL(import.meta.url).search,import.meta.url).href;
@@ -517,9 +517,13 @@ gallery.addEventListener('keydown',event=>{
  }
  if(event.key==='Escape'&&selected){event.preventDefault();event.stopPropagation();closePlace()}
 });
+// The four-second greeting replaces the original first half-second.
+// Keep all subsequent cues anchored to the approved walking take.
+const greetingOffset=3.5;
+const travel=15+greetingOffset;
 function revealSlide(t){
  // Anchor the pins to a real frame even if the network or decoder stalls.
- const filmedDesk=film.classList.contains('ready') && player.time>=8.35;
+ const filmedDesk=film.classList.contains('ready') && player.time>=8.35+greetingOffset;
  const fallback=reduced.matches || !filmedDesk;
  const useStill=t>=9.94 || (t>=8.45 && (selected||fallback)) || (t>=6 && !film.classList.contains('ready'));
  deskStill.hidden=!(useStill && deskStill.naturalWidth);
@@ -557,7 +561,7 @@ film.className='rg-film';
 film.muted=true;
 film.playsInline=true;
 film.preload='none';
-film.setAttribute('aria-label','כרמל שאמה הכהן ניגש לשולחן ועליו מפת רמת גן');
+film.setAttribute('aria-label','המחשה של מפגש דמיוני בין אברהם קריניצי לכרמל שאמה הכהן. השניים לוחצים ידיים וכרמל ניגש לשולחן המפה.');
 shot.after(film);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const intro=opening(root);
@@ -599,17 +603,18 @@ function sync(){
  frame=0;
  const bounds=root.getBoundingClientRect();
  const distance=Math.max(1,bounds.height-scene.offsetHeight);
- const progress=Math.min(15,Math.max(0,-bounds.top/distance*15));
- const time=Math.min(10,Math.max(0,progress-4));
+ const progress=Math.min(travel,Math.max(0,-bounds.top/distance*travel));
+ const elapsed=Math.min(10+greetingOffset,Math.max(0,progress-4));
+ const time=Math.max(0,elapsed-greetingOffset);
  const visible=bounds.bottom>0 && bounds.top<innerHeight;
  if(visible){
   prime();
   if(!reduced.matches && time<9.94){
    requestFilm();
-   player.seek(time,.018);
+   player.seek(elapsed,.018);
   }else player.suspend();
  }else player.suspend();
- intro(progress,reduced.matches);
+ intro(progress,reduced.matches,greetingOffset);
  revealSlide(time);
 }
 addEventListener('scroll',schedule,{passive:true});
@@ -634,8 +639,8 @@ sync();
 
 if(direct){
  prime();
- const target=new URLSearchParams(location.search).get('projects')==='pair'?3:14.2;
- const jump=()=>requestAnimationFrame(()=>scrollTo({top:scrollY+root.getBoundingClientRect().top+(root.offsetHeight-scene.offsetHeight)*target/15,behavior:'instant'}));
+ const target=new URLSearchParams(location.search).get('projects')==='pair'?3:14.2+greetingOffset;
+ const jump=()=>requestAnimationFrame(()=>scrollTo({top:scrollY+root.getBoundingClientRect().top+(root.offsetHeight-scene.offsetHeight)*target/travel,behavior:'instant'}));
  // Jump when modules have installed the sticky sections, without
  // waiting for unrelated images and videos to finish downloading.
  if(document.readyState==='complete')jump();
