@@ -23,11 +23,17 @@ for (const engine of [chromium, webkit]) {
       await page.waitForFunction(() => getComputedStyle(document.querySelector(".mayor-copy")).opacity === "1");
       assert.deepEqual(await page.locator(".pair-name strong").allTextContents(), ["אברהם קריניצי", "כרמל שאמה הכהן"]);
       assert.equal(await page.locator("#leaders, .person").count(), 0);
-      assert.notEqual(await page.locator(".pair-figures").evaluate(e => getComputedStyle(e).clipPath), "none");
+      assert.equal(await page.locator(".pair-divider").count(), 0);
+      assert.match(await page.locator(".rg-shot").getAttribute("src"), /pair-start\.webp/);
+      await move(page, 5 / 15);
+      await page.waitForFunction(() => {
+        const film = document.querySelector(".rg-film.ready");
+        return film && !film.seeking && Math.abs(film.currentTime - 1) < .05 && film.duration > 10;
+      });
       await move(page, .6);
       await page.waitForFunction(() => {
         const film = document.querySelector(".rg-film.ready");
-        return film && !film.seeking && Math.abs(film.currentTime - 2.444) < .05;
+        return film && !film.seeking && Math.abs(film.currentTime - 5) < .05;
       });
       assert.equal(await page.locator(".rg-film").evaluate(f => new URL(f.currentSrc).origin), new URL(base).origin);
       await move(page, .95);
@@ -37,7 +43,7 @@ for (const engine of [chromium, webkit]) {
       await move(page, .45);
       await page.waitForFunction(() => {
         const film = document.querySelector(".rg-film.ready");
-        return film && !film.seeking && Math.abs(film.currentTime - 1.069) < .06;
+        return film && !film.seeking && Math.abs(film.currentTime - 2.75) < .06;
       });
       await page.setViewportSize({ width: 390, height: 844 });
       await page.route("**/office-pair.mp4*", route => route.abort());

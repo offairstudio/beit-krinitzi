@@ -1,6 +1,6 @@
 import {createScrollVideo} from '../scroll-video.js?rev=115';
 import {filmSource} from '../film-source.js?rev=118';
-import {opening} from './opening.js?rev=118';
+import {opening} from './opening.js?rev=119';
 const root=document.querySelector('.rg-story');
 const el=s=>root.querySelector(s);
 const path=file=>new URL(file+new URL(import.meta.url).search,import.meta.url).href;
@@ -519,7 +519,7 @@ gallery.addEventListener('keydown',event=>{
 });
 function revealSlide(t){
  // Anchor the pins to a real frame even if the network or decoder stalls.
- const filmedDesk=film.classList.contains('ready') && player.time>=3.85;
+ const filmedDesk=film.classList.contains('ready') && player.time>=8.35;
  const fallback=reduced.matches || !filmedDesk;
  const useStill=t>=9.94 || (t>=8.45 && (selected||fallback)) || (t>=6 && !film.classList.contains('ready'));
  deskStill.hidden=!(useStill && deskStill.naturalWidth);
@@ -558,7 +558,7 @@ film.muted=true;
 film.playsInline=true;
 film.preload='none';
 film.setAttribute('aria-label','כרמל שאמה הכהן ניגש לשולחן ועליו מפת רמת גן');
-el('.pair-divider').before(film);
+shot.after(film);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const intro=opening(root);
 const deskStill=new Image();
@@ -580,7 +580,6 @@ function prime(){
  deskStill.fetchPriority='high';
  deskStill.addEventListener('load',schedule);
  deskStill.src=path('desk-final.webp');
- el('.pair-figures').loading='eager';
 }
 function requestFilm(){
  if(film.hasAttribute('src')||reduced.matches||document.hidden)return;
@@ -601,17 +600,16 @@ function sync(){
  const bounds=root.getBoundingClientRect();
  const distance=Math.max(1,bounds.height-scene.offsetHeight);
  const progress=Math.min(15,Math.max(0,-bounds.top/distance*15));
- // Keep the map choreography on its original clock. The new cut starts at 4.5s.
- const time=Math.min(10,4.5+Math.max(0,progress-5)*5.5/9);
+ const time=Math.min(10,Math.max(0,progress-4));
  const visible=bounds.bottom>0 && bounds.top<innerHeight;
  if(visible){
   prime();
   if(!reduced.matches && time<9.94){
    requestFilm();
-   player.seek(time-4.5,.018);
+   player.seek(time,.018);
   }else player.suspend();
  }else player.suspend();
- intro(progress,reduced.matches,film.classList.contains('ready'));
+ intro(progress,reduced.matches);
  revealSlide(time);
 }
 addEventListener('scroll',schedule,{passive:true});

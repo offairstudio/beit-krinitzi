@@ -1,14 +1,10 @@
 {% load static museum_links %}
-<link rel="stylesheet" href="{% static 'museum/rg/story.css' %}?rev=pair118">
+<link rel="stylesheet" href="{% static 'museum/rg/story.css' %}?rev=pair119">
 <div id="mayors" class="rg-story">
 <section class="mayors scene" aria-labelledby="pair-title">
   <div class="mayors-art">
     <div class="rg-card">
-      <div class="pair-portrait">
-        <img class="rg-shot" src="{% static 'museum/rg/council-room.webp' %}" alt="" loading="lazy">
-        <img class="pair-figures" src="{% static 'museum/rg/start70.png' %}" alt="המחשה של אברהם קריניצי וכרמל שאמה הכהן בחדר המועצה" loading="lazy">
-      </div>
-      <div class="pair-divider" aria-hidden="true"></div>
+      <img class="rg-shot" src="{% static 'museum/rg/pair-start.webp' %}" alt="המחשה של אברהם קריניצי וכרמל שאמה הכהן בחדר המועצה" loading="lazy">
     </div>
     <div class="rg-lettering">
       <h2 class="mayors-title" id="pair-title">{% if v.title == 'מי עמדו בראש רמת גן?' %}רמת גן, אז והיום{% else %}{{ v.title }}{% endif %}</h2>
@@ -46,4 +42,4 @@
     </div>
   </div>
 </section></div>
-<script type="module" src="{% static 'museum/rg/story.js' %}?rev=pair118"></script>
+<script type="module" src="{% static 'museum/rg/story.js' %}?rev=pair119"></script>
